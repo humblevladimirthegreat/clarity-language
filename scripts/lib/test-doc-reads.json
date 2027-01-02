@@ -7727,7 +7727,7 @@
     "tracked": true
   },
   "src/interpret/ask.test.ts": {
-    "hash": "2828d64de823",
+    "hash": "299ff18a9c78",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8076,7 +8076,7 @@
     "tracked": true
   },
   "src/interpret/read-told.test.ts": {
-    "hash": "a79e7be43408",
+    "hash": "9c9bf528d1e3",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8208,7 +8208,7 @@
     "tracked": true
   },
   "src/interpret/solve-fill.test.ts": {
-    "hash": "0868aa186927",
+    "hash": "e767d59b3108",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8336,7 +8336,7 @@
     "tracked": true
   },
   "src/interpret/solver-form.test.ts": {
-    "hash": "4b723e416b32",
+    "hash": "43f28becaf62",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8471,7 +8471,7 @@
     "tracked": true
   },
   "src/interpret/translate-bid.test.ts": {
-    "hash": "191be2f9ca35",
+    "hash": "a29ade48e22e",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8560,7 +8560,7 @@
     "tracked": true
   },
   "src/interpret/translate-facts.test.ts": {
-    "hash": "f31a4d81f2da",
+    "hash": "a28d14d6ad83",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8571,7 +8571,7 @@
     "tracked": true
   },
   "src/interpret/translate-feeling.test.ts": {
-    "hash": "94d2712d7529",
+    "hash": "74286525afd6",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8751,7 +8751,7 @@
     "tracked": true
   },
   "src/interpret/translate-sake.test.ts": {
-    "hash": "6871400b0352",
+    "hash": "35f497159623",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8795,7 +8795,7 @@
     "tracked": true
   },
   "src/interpret/translate-speech-acts.test.ts": {
-    "hash": "6c3bfbb21133",
+    "hash": "1071ea5e47b0",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8817,7 +8817,7 @@
     "tracked": true
   },
   "src/interpret/translate-time-bound.test.ts": {
-    "hash": "7decbc0c2edc",
+    "hash": "9f1ce418c27d",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

@@ -27,7 +27,7 @@ Sections named by data:
 - #sometimes-anytime-some-other-time: 1 construction home, 18 grammar row cites (src/grammar/)
 - #time-after-restrictor: 1 construction home, 34 grammar row cites (src/grammar/)
 - #again: 9 grammar row cites (src/grammar/)
-- #on-the-following-adjective-w: 1 interpreter class, 1 frame key, 28 grammar row cites (src/grammar/)
+- #on-the-following-adjective-w: 1 interpreter class, 1 frame key, 31 grammar row cites (src/grammar/)
 - #listed-occasions-open: 27 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 6 grammar row cites (src/grammar/)
 - #beginner-ageben-to-english: 6 grammar row cites (src/grammar/)
@@ -48,7 +48,7 @@ A restrictor is built like a [join](joins.md) word, with the adverb letter `h`{d
 ### Only when / never (`hal`)
 <!-- Agent summary: *only when X* = occasion words (times or cases, each on `/h/` and made from a lexicon root, not a grammar word), then the restrictor `hal` last, as a join closes its list: `zazozon vowurol herulal hal.` Closed `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} = the listed occasions are all the times the claim holds. No occasion → empty closed list → *never*: `zalazun vowurol hal.` The list = the whole run of `/h/` words made from a lexicon root right before the restrictor; with no restrictor after them, `/h/` words are manner adverbs (`zazozon vowurol hadurom halozum.` = quickly and quietly). Near misses: *only Azozon* limits who, not when → single-item join (`zazozon zal vowurol.`); *the guard who sits* picks out a person and is not a restrictor. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #only-when-never-hal | rows ec23b15d2ed5 | prose 7b077eb34e34 | confirmed by agent 2026-12-30, prose unchanged
+stamp: #only-when-never-hal | rows de42e464c920 | prose 7b077eb34e34 | confirmed by agent 2027-01-02, prose unchanged
 rows: 3 (src/grammar/restrictors/core.ts)
 form onlyWhen | set parser.RESTRICTOR_CONSTRUCTIONS
 family occasion | seat body | order text | forms lexReading:restrictor/clause, lexReading:restrictor:nextDescriber/adjective
