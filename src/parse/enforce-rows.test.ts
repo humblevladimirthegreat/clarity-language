@@ -917,6 +917,7 @@ describe("enforce-rows: the jobs of a word's /b/ (hosted)", () => {
       [ab("thebam")]: ["source", "offset", "date"], [ab("thebamazozon")]: ["source", "offset", "date"], [ab("thomamazozon")]: [], [ab("thomam")]: ["anyDate"], [ab("thagom")]: ["laterOffset", "date"],
       [ab("thogem")]: [], [ab("hwuvam")]: ["sayer"], [ab("thudathum")]: ["stake"], [ab("heham")]: ["price"], [ab("thenam")]: ["snapshot", "offset", "date"], [ab("henam")]: ["snapshot", "date"],
       [ab("theguyom")]: [], "th+70": [], [ab("hahelam")]: ["landmark"],
+      [ab("gewuhothel")]: ["landmark"], [ab("hewuhothel")]: ["landmark"],
     };
     for (const [raw, want] of Object.entries(jobs)) assert.deepEqual(hostedJobsOf(word(raw), tables), want, raw);
   });
@@ -944,6 +945,22 @@ describe("enforce-rows: the jobs of a word's /b/ (hosted)", () => {
     assert.throws(() => enforceHosted({ word: word(ab("helam")), after: word("bl_#22,7") }, tables), ab(/a date in \/b\/; helam takes nothing there/, "helam"));
   });
 
+  it("refuses a time after a landmark lateral, on /ɡ/ as on /h/, and takes every landmark", () => {
+    const hosts = [(bound: string) => `${ab("zodozel gewuhothel")} ${bound}.`, (bound: string) => `${ab("glewuhothel")} ${bound} ${ab("zodozel vehohel")}.`, (bound: string) => `${ab("zodozel vehohel hewuhothel")} ${bound}.`];
+    for (const host of hosts) {
+      for (const time of [ab("blral"), ab("blrul"), ab("blugorum grugel"), ab("blazurom gramol"), "bl_#22,7"]) assert.equal(rejectionOf(host(time)), "hostedJob", host(time));
+      for (const landmark of [ab("blohahal"), ab("blalazun"), ab("bluwen"), "bl_5", ab("blugorum grogel"), ab("blodozel grazal")]) assert.equal(rejectionOf(host(landmark)), undefined, host(landmark));
+    }
+    assert.throws(() => parse(ab("zodozel gewuhothel blral."), tables), ab(/gewuhothel blral \(an offset from now in \/b\/; gewuhothel takes a landmark, and nothing else\)/, "gewuhothel blral", "gewuhothel"));
+    assert.throws(() => parse(`${ab("zodozel gewuhothel")} bl_#22,7.`, tables), ab(/\(a date in \/b\/; gewuhothel takes a landmark, and nothing else\)/, "gewuhothel"));
+  });
+
+  it("leaves the other /ɡ/ words' /b/ alone", () => {
+    for (const host of [ab("zodozel gegalom"), ab("zodozel gedam"), ab("zodozel gewuhothazozon"), ab("zodozel gewuhol")]) {
+      for (const time of [ab("blral"), ab("blugorum grugel"), "bl_#22,7"]) assert.equal(rejectionOf(`${host} ${time}.`), undefined, `${host} ${time}`);
+    }
+  });
+
   it("links the section that says what the word's own /b/ holds", () => {
     const anchorOf = (text: string): string | undefined => {
       try {
@@ -962,6 +979,8 @@ describe("enforce-rows: the jobs of a word's /b/ (hosted)", () => {
       [ab("zazozon hwuvam blral vowurol.")]: "permission-consent.md#permission",
       // No section of its page is cited for the /b/, so the link is where the word is taught.
       [ab("zazozon thagom blazozon vowurol.")]: "intention.md#plan",
+      [ab("zodozel gewuhothel blral.")]: "viewpoint.md#landmark-facing",
+      [ab("zodozel vehohel hewuhothel blral.")]: "viewpoint.md#landmark-facing",
     };
     for (const [text, anchor] of Object.entries(links)) assert.equal(anchorOf(text), anchor, text);
   });

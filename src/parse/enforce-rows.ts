@@ -357,14 +357,14 @@ function rulesOfHosted(): HostedRule[] {
   return hostedRules;
 }
 
-/** What the word's own row, or its family's, says of a `/b/` right after a `/th/` or `/h/` word. */
+/** What the word's own row, or its family's, says of a `/b/` right after a word the row `hostedJob` rules. */
 function hostedRuleOf(word: LexWord, tables: ClassifyTables): HostedRule {
   const rule = rulesOfHosted().find(({ slots }) => slots.some((slot) => slotMatches(slot, word, undefined, undefined, tables)));
   invariant(rule, `${word.raw}: no grammar row states the jobs of its /b/ (hosted)`);
   return rule;
 }
 
-/** The jobs a `/th/` or `/h/` word has for a `/b/` right after it, from its own row or its family's. */
+/** The jobs a word the row `hostedJob` rules has for a `/b/` right after it, from its own row or its family's. */
 export function hostedJobsOf(word: LexWord, tables: ClassifyTables): readonly HostedJob[] {
   return hostedRuleOf(word, tables).jobs;
 }
@@ -383,12 +383,14 @@ function hostedKindOf(bound: LexWord, amount: LexWord | undefined, tables: Class
 }
 
 /**
- * The row `hostedJob`: a `/b/` right after a `/th/` or `/h/` word is of a kind a job of that word takes, or the sentence
- * fails, and the message names the kind and the word's jobs, and links the word's own section. A forward stand-in is `standInHost`'s to rule.
+ * The row `hostedJob`: a `/b/` right after a word its slots pick out (a `/th/` or `/h/` word, and a landmark lateral on
+ * `/ɡ/`) is of a kind a job of that word takes, or the sentence fails, and the message names the kind and the word's
+ * jobs, and links the word's own section. A word no slot picks out passes, and a forward stand-in is `standInHost`'s to rule.
  */
 export function enforceHosted(placed: Placed, tables: ClassifyTables): void {
   const { word, after, amount } = placed;
-  if (!after || (word.pos !== ROLE.stance && word.pos !== ROLE.adverb) || isStandIn(after)) return;
+  if (!after || isStandIn(after)) return;
+  if (!rejectionRow("hostedJob", "partner").slots!.some((slot) => slotMatches(slot, word, undefined, undefined, tables))) return;
   const { jobs, anchor } = hostedRuleOf(word, tables);
   const kind = hostedKindOf(after, amount, tables);
   const { thing, english }: HostedKindEntry = HOSTED_KINDS[kind];

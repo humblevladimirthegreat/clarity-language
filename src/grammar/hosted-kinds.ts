@@ -1,4 +1,4 @@
-// What a `/b/` right after a `/th/` or `/h/` word is (`HOSTED_KINDS`), and which kinds each job of a word's `hosted` takes
+// What a `/b/` right after a `/th/` or `/h/` word, or a landmark lateral on `/ɡ/`, is (`HOSTED_KINDS`), and which kinds each job of a word's `hosted` takes
 // (`JOB_KINDS`, `thing` for every kind that names a thing). The row `hostedJob` (knowing/core.ts) refuses a kind no job of
 // the word takes (`enforceHosted`, src/parse/enforce-rows.ts), and its message names the kind and the jobs in this
 // file's English.

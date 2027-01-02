@@ -739,6 +739,7 @@ export function structureVisitor(tables: ClassifyTables, places: { seen: Set<Lex
         case "adjectivePackage":
           enforceBoundRows({ word: node.pkg.word, after: node.pkg.hosted?.bound }, tables);
           enforceHostedShared(node.pkg.hosted, tables);
+          if (node.pkg.hosted) enforceHosted({ ...hostedPlaced(node.pkg.word, node.pkg.hosted), detail: offsetDetail(node.pkg.word, node.pkg.hosted) }, tables);
           // A noun's as-of pair takes no offset either: the `/ɡ/` word hosts its snapshot (as-of.md#as-of).
           if (node.pkg.hosted && isAsOfOverlay(node.pkg.word)) {
             enforceAfterRow("asOfOffset", { ...hostedPlaced(node.pkg.word, node.pkg.hosted), detail: offsetDetail(node.pkg.word, node.pkg.hosted) }, tables);
