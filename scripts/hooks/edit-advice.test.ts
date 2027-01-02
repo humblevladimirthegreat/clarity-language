@@ -56,8 +56,8 @@ describe("edit-advice: this project's advice at an edit or a Bash call", () => {
     const due = (path: string, delivered = new Set<string>()): string[] => warningsFor({ root: repoRoot, edits: [path], runs: [] }, delivered).keys;
     const trial = "src/argument/fixtures/trial.txt";
     assert.deepEqual(bashEdits(ab(`cat > ${trial} <<'EOF'\nzazozon vowurol.\nEOF`, "<<'EOF'\nzazozon vowurol.\nEOF"), repoRoot), [trial]);
-    assert.deepEqual(due(trial), [key]);
-    assert.deepEqual(due(trial, new Set([key])), []);
+    assert.ok(due(trial).includes(key));
+    assert.ok(!due(trial, new Set([key])).includes(key), "once");
     assert.ok(due("src/agent/other/fixtures/log.txt").includes(key), "a deeper folder");
     for (const path of ["src/interpret/fixtures/paid.txt", "src/spec/fixtures/a.txt", "src/agent/permissions/fixtures/log.txt", "src/generic-ui/fixtures/a.json", "src/argument/trial.test.ts", "docs/fixtures/a.txt"]) {
       assert.ok(!due(path).includes(key), path);
@@ -76,6 +76,19 @@ describe("edit-advice: this project's advice at an edit or a Bash call", () => {
     assert.ok(due("scripts/a.ts", 'const x = await import("../.runner/node_modules/story-runner/src/lib/x.ts");'), "a dynamic import");
     assert.ok(!due(hook, 'import { commandsIn } from "../../.runner/node_modules/story-runner/src/exports/hooks.mjs";'), "an export");
     assert.ok(!due("docs/meta/code-layout.md", inner), "no code");
+  });
+
+  it("warns once an edit of a fixture under src/ to run every test that reads it, by a script too", () => {
+    const key = "warning:shared-fixture";
+    const due = (path: string, delivered = new Set<string>()): string[] => warningsFor({ root: repoRoot, edits: [path], runs: [] }, delivered).keys;
+    const spec = "src/spec/fixtures/ir.spec.ab";
+    assert.deepEqual(bashEdits(`python3 - <<'EOF'\np='${spec}'\ns=open(p).read()\nopen(p,'w').write(s)\nEOF`, repoRoot), [spec]);
+    assert.ok(due(spec).includes(key));
+    assert.ok(!due(spec, new Set([key])).includes(key), "once");
+    assert.ok(due("src/generic-ui/fixtures/files.json").includes(key));
+    for (const path of ["src/spec/ir.test.ts", "docs/fixtures/a.txt", "scripts/fixtures/a.txt"]) assert.ok(!due(path).includes(key), path);
+    const warning = WARNINGS.find((rule: { id: string }) => rule.id === "shared-fixture");
+    assert.match(warning.text, /`git grep -l 'FILE NAME' -- '\*\.test\.ts'`/);
   });
 
   it("warns once an edit of an action description file in which order its rules work", () => {

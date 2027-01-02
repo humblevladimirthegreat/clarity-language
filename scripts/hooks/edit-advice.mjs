@@ -191,6 +191,13 @@ export const WARNINGS = [
       "cases in the test file as string literals, which it does respell; a fixture with no Ageben may stay.",
   },
   {
+    id: "shared-fixture",
+    applies: (path) => /^src\/(?:.*\/)?fixtures\//.test(path),
+    text:
+      "shared-fixture: other tests may read this file and pin its ids, counts or lines. List them with `git grep -l 'FILE NAME' -- '*.test.ts'` and run " +
+      "them all before the commit. `verify -- --changed` selects the recorded ones, but only while the edit is uncommitted.",
+  },
+  {
     id: "action-rules",
     applies: (path) => /^src\/interpret\/fixtures\/actions-[^/]*\.txt$/.test(path),
     text:
