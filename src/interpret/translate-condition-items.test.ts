@@ -205,6 +205,28 @@ describe("translate: a pair of tags in the condition of a hinge over two sets (r
     assert.deepEqual(left(said(ab("thohem blarl"), ab("zazozon vowurol xam zalazun vozuyel vul."))), ["noRow overlay:clause_hinge:stance"]);
   });
 
+  it("one denial of several under *because* and *although* is claimed of each (joins.md#negation-u)", async () => {
+    const [sits, A, B, other] = [ab("yel zahelan vehohel."), ab("yel zazozon vowurol."), ab("yel zalazun vowurol."), ab("yel zalon vowurol.")];
+    const because = (cond: string) => said(ab("thahum blarl"), cond);
+    const [closed, open, neither, both] = [ab("zazozon zalazun zal vowurol vul."), ab("zazozon zalazun zam vowurol vul."), ab("zalazun zazozon zul vowurol."), ab("zazozon zalazun zal vowurol.")].map(because);
+    await check([closed!], { [sits]: "yes", [A]: "no", [B]: "no", [other]: "yes", [ab(`yel ${closed}`)]: "yes", [ab(`yel ${open}`)]: "yes", [ab(`yel ${neither}`)]: "yes", [ab(`yel ${both}`)]: "no", [ab(`yel ${because(ab("zazozon vowurol vul."))}`)]: "unknown" });
+    await check([open!], { [sits]: "yes", [A]: "no", [other]: "unknown", [ab(`yel ${closed}`)]: "unknown" });
+    await check([neither!], { [A]: "no", [B]: "no", [ab(`yel ${open}`)]: "yes" });
+    await check([said(ab("thezem blarl"), ab("zazozon zalazun zal vowurol vul."))], { [sits]: "yes", [A]: "no", [other]: "yes" });
+    await check([both!], { [A]: "yes", [other]: "no", [ab(`yel ${closed}`)]: "no" });
+    // An *if* claims nothing of its condition, and a new noun under a denial is nobody yet.
+    assert.deepEqual(left(said(ab("thohem blarl"), ab("zazozon zalazun zam vowurol vul."))), ["noRow overlay:clause_hinge:stance"]);
+    assert.deepEqual(left(because(ab("zodozel zogozel zam vowurol vul."))), ["noRow overlay:clause_hinge:stance"]);
+  });
+
+  it("a denied list in the outcome is denied of each member (joins.md#negation-u)", async () => {
+    const outcome = (hinge: string) => ab(`zazozon zalazun zam vowurol vul ${hinge} zahelan vehohel.`);
+    const [A, B] = [ab("yel zazozon vowurol."), ab("yel zalazun vowurol.")];
+    await check([outcome(ab("thohem blarl")), C_SITS], { [A]: "no", [B]: "no" });
+    await check([outcome(ab("thohem blarl")), A_WALKS], { [ab("yel zahelan vehohel.")]: "no", [B]: "unknown" });
+    for (const hinge of [ab("thahum blarl"), ab("thezem blarl")]) await check([outcome(hinge)], { [A]: "no", [B]: "no", [ab("yel zahelan vehohel.")]: "yes" });
+  });
+
   it("one act is enough for the word of a role compound as a condition (role-parts.md#reach)", async () => {
     const sits = ab("yel zahelan vehohel.");
     const walker = ab("zahelan vehohel thohem blarl. zalazun gwuzowurol.");

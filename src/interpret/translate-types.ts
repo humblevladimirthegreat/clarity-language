@@ -206,6 +206,11 @@ export type Translation = {
    */
   asked: Map<string, TermSource>;
   /**
+   * The conditions that deny something of several (`both(neg(T1), .., neg(Tn))`), each with its sentence's claim, which
+   * *why?* answers with. They are not in `terms`, since a claim fits any list its words are in, a denied one too.
+   */
+  denials: Map<string, TermSource>;
+  /**
    * The adjectives the asked reading puts on a named or a resumed thing, each with the atom that asks it: a question
    * asks them beside its claim, whose own fit leaves them out ({@link askedAlone}). `noun`: the term of a resumed noun,
    * of which every part of the question speaks as one thing.

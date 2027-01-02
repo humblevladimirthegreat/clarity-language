@@ -8,6 +8,7 @@ import { readText } from "./read.js";
 import { follows } from "./solve-questions.js";
 import { warmSolver } from "./solve-warm.js";
 import { fill } from "./solve.js";
+import { translate } from "./translate.js";
 import { ab } from "../ageben-marks.js";
 
 // The solver's start, once per shard: setup, not the first test's time (solve-warm.ts).
@@ -34,6 +35,29 @@ describe("a closed list shuts out everyone it does not name", () => {
   it("of one item, *just X* (joins.md#standalone-phrase)", async () => {
     await check([ab("zazozon zal vowurol.")], { [ab("zalazun vowurol.")]: "no", [ab("zazozon zalazun zel vowurol.")]: "yes" });
     await check([ab("zazozon vowurol.")], { [ab("zazozon zal vowurol.")]: "unknown", [ab("zalazun zahelan zal vowurol.")]: "no" });
+  });
+
+  it("of a denial, the ones it is denied of: everyone else has the claim (joins.md#join-endings)", async () => {
+    const [A, B, C] = [ab("zazozon vowurol."), ab("zalazun vowurol."), ab("zahelan vowurol.")];
+    const neither = { [ab("zazozon zalazun zam vowurol vul.")]: "yes", [ab("zalazun zazozon zul vowurol.")]: "yes", [ab("zazozon zalazun zam vowurol.")]: "no", [ab("zazozon vozuyel.")]: "unknown" };
+    await check([ab("zazozon zalazun zal vowurol vul.")], { [A]: "no", [B]: "no", [C]: "yes", [ab("zazozon zalazun zal vowurol vul.")]: "yes", ...neither, [ab("zazozon zahelan zam vowurol vul.")]: "no" });
+    await check([ab("zazozon zalazun zam vowurol vul.")], { [A]: "no", [B]: "no", [C]: "unknown", [ab("zazozon zalazun zal vowurol vul.")]: "unknown", ...neither });
+    await check([ab("zazozon zal vowurol vul.")], { [A]: "no", [B]: "yes" });
+    await check([ab("zahelan dazozon dalazun dal vayebel vul.")], { [ab("zahelan dazozon vayebel.")]: "no", [ab("zahelan dalon vayebel.")]: "yes", [ab("zalon dazozon vayebel.")]: "unknown" });
+    await check([ab("zazozon vowurol vul. zalazun vowurol vul.")], { [ab("zazozon zalazun zam vowurol vul.")]: "yes", [ab("zazozon zalazun zal vowurol vul.")]: "unknown" });
+    // Of two denied acts, someone else does one at least, and the sentence doesn't say which.
+    await check([ab("zazozon zalazun zal vowurol vozuyel vul.")], { [A]: "no", [ab("zalazun vozuyel.")]: "no", [C]: "unknown", [ab("zazozon zalazun zal vowurol vozuyel vul.")]: "yes" });
+    // *Respectively* denies each pair, and *not both* has a form of its own (set-joins.md#and-or-and-denying-a-whole-list).
+    await check([ab("zazozon zalazun zam dahelan dalon wubam dam vayebel vul.")], { [ab("zazozon dahelan vayebel.")]: "no", [ab("zalazun dalon vayebel.")]: "no", [ab("zazozon dalon vayebel.")]: "unknown" });
+    await check([ab("zazozon zalazun zal zul vowurol.")], { [A]: "unknown", [ab("zazozon zalazun zam vowurol vul.")]: "unknown" });
+  });
+
+  it("a denied list with a new noun, or a closed one with a member no name tells apart, is left out", async () => {
+    for (const said of [[ab("zodozel zogozel zam vowurol vul.")], [ab("zodozel vehohel."), ab("zodozer zazozon zal vowurol vul.")]]) {
+      assert.deepEqual(translate(read(...said), { lexicon: tables }).left.map((l) => `${l.reason} ${l.key}`), ["unused joinSeries:and"]);
+      assert.equal(await ask(said, ab("zazozon vowurol.")), "unknown");
+    }
+    await check([ab("zodozel vehohel."), ab("zodozer zazozon zam vowurol vul.")], { [ab("zazozon vowurol.")]: "no" });
   });
 
   it("what is chosen as the one choice is chosen together (list-verbs.md#list-verbs)", async () => {

@@ -223,6 +223,7 @@ describe("solve: the fill job (R4c-9 to R4c-13, D10)", () => {
     assert.deepEqual(await why(ab("zahelan vehohel thahum blarl zazozon gadamul gul."), sits), [ab("zazozon gadamul gul")]);
     assert.deepEqual(await why(ab("zahelan vehohel thahum blarl zazozon zalazun zal vowurol."), sits), [ab("zazozon zalazun zal vowurol")]);
     assert.deepEqual(await why(ab("zahelan vehohel thahum blarl zazozon vowurol xal zalazun vozuyel."), sits), [ab("zazozon vowurol xal zalazun vozuyel")]);
+    for (const no of [ab("zazozon zalazun zal vowurol vul"), ab("zazozon zalazun zul vowurol"), ab("zazozon vowurol vozuyel vul")]) assert.deepEqual(await why(ab(`zahelan vehohel thahum blarl ${no}.`), sits), [no]);
     assert.deepEqual(await why(ab("zahelan vehohel thahum blarl zazozon vowurol xal zalazun vozuyel vul."), sits), [ab("zazozon vowurol xal zalazun vozuyel vul")]);
     assert.deepEqual(await why(ab("zahelan vehohel vul thahum blarl zazozon vowurol vul."), ab("yel thahum blar zahelan vehohel vul.")), [ab("zazozon vowurol vul")]);
     assert.deepEqual(await why(ab("zahelan vehohel vul thahum blarl zazozon vowurol vul."), sits), []);

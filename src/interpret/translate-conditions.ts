@@ -15,9 +15,9 @@ import { wrapOf } from "./translate-say.js";
 import { type Translator } from "./translate.js";
 import { readingParts } from "./translate-steps.js";
 import { fillRule, rowRules, type RowRule, type RuleFill } from "./translate-rows.js";
-import { conditionItems, conditionText, itemRules, itemSlot, itemTexts, joinedClauses, conditionWith, listTerms, useItems, type ConditionItems } from "./translate-condition-items.js";
+import { conditionItems, conditionText, deniedItems, itemRules, itemSlot, itemTexts, joinedClauses, conditionWith, listTerms, useItems, type ConditionItems } from "./translate-condition-items.js";
 import { open } from "./translate-body.js";
-import { closedLists } from "./translate-closed.js";
+import { closedDenial, closedLists } from "./translate-closed.js";
 import { marginRows } from "./translate-margin.js";
 import { deniedMemberRows, memberRows } from "./translate-members.js";
 import { ENDING, SERIES } from "../grammar/jobs.generated.js";
@@ -75,6 +75,8 @@ type BecauseParts = {
   /** The condition clause, without the `denial` it is said with. */
   cond: Reading | undefined;
   denial: Denial | undefined;
+  /** What a condition that denies something of several denies (*because Azozon and Alazun don't walk*). */
+  several: ConditionItems | undefined;
   /** The condition clause's own frames, a first mention's left out. */
   condFrames: Frame[];
   /** Said under `hual`. */
@@ -105,7 +107,8 @@ function becauseParts(tr: Translator, reading: Reading, frames: Frames, heads: O
   const orCond = !noun && hosted?.kind === "list" && hosted.parts.length <= 1 && isOrList({ ...hosted, parts: [hosted.parts[0] ?? { members: hosted.members }] as ListTerm["parts"] }) ? hosted : undefined;
   const { cond, denial } = splitDenial(noun || named || orCond ? undefined : condition(tr, reading, frame));
   const condFrames = cond?.frames.filter((f) => f.key !== "slot:newMember") ?? [];
-  if (heads.length !== 1 || (!noun && !named && !orCond && (!cond || !rowedCondition(tr, cond, ctx) || claimTerms(cond.claim).some((t) => termFrames(t).length || isOrList(t))))) return undefined;
+  const several = cond && !condFrames.length ? deniedItems(tr, cond, { ...ctx, reading: cond, asserted: false }) : undefined;
+  if (heads.length !== 1 || (!noun && !named && !orCond && (!cond || !rowedCondition(tr, cond, ctx) || (!several && claimTerms(cond.claim).some((t) => termFrames(t).length || isOrList(t)))))) return undefined;
   const orOut = claimTerms(heads[0]!.claim, false).find(isOrList);
   // A named cause with an *or* outcome or a possible outcome would claim the name; it has no row.
   if (named && (orOut || mayOver === "outcome")) return undefined;
@@ -120,7 +123,7 @@ function becauseParts(tr: Translator, reading: Reading, frames: Frames, heads: O
   const bound = memberWords(ctx.every ?? [], cond, undefined);
   // A list beside the member's word would need a rule per item and member.
   if (!bound || (bound.size && claimTerms(cond!.claim).some((t) => t.kind === "list"))) return undefined;
-  return { gloss, denied, noun, named, orCond, orOut, cond, denial, condFrames, always, often, bound };
+  return { gloss, denied, noun, named, orCond, orOut, cond, denial, several, condFrames, always, often, bound };
 }
 
 /**
@@ -134,7 +137,7 @@ function becauseCondition(tr: Translator, frames: Frames, parts: BecauseParts, b
   const subst = bound.size ? new Map([...ctx.subst, ...[...bound].map(([t, set]) => [t, { text: set.variable }] as const)]) : ctx.subst;
   const signed = (t: string): string => (parts.denial ? `neg(${t})` : t);
   if (!condFrames.length) {
-    const own = noun?.text ?? (named ? tr.term(named, frontText(HOSTED), ctx) : orCond ? "" : conditionText(tr, cond, { ...ctx, reading: cond, asserted: false, subst }));
+    const own = noun?.text ?? (named ? tr.term(named, frontText(HOSTED), ctx) : orCond ? "" : conditionText(tr, cond, { ...ctx, reading: cond, asserted: false, subst }, parts.several));
     return parts.denial ? { text: signed(own), inner: own } : { text: own };
   }
   if (denied || mayOver || frames.restrictor || frames.hinge || ctx.wrap || body.length || cond.stanceLists?.length) return undefined;
@@ -162,18 +165,23 @@ function becauseCondition(tr: Translator, frames: Frames, parts: BecauseParts, b
  * same-role words (row 76), what *almost* and *barely* leave of it (row 94), what its closed lists shut out
  * (joins.md#join-endings), and each member's claim of a list (row 98). What it claims of the members, in order. With a
  * `denial`, `neg(text)` is what is claimed, and all it brings is the denial of what a same-role word says of each of its
- * two, and so for each joined clause that is denied.
+ * two, and so for each joined clause that is denied and for each of `several` that one denial is of.
  */
-export function secondClause(tr: Translator, second: Reading, text: string, ctx: Ctx, denial?: Denial): string[] {
+export function secondClause(tr: Translator, second: Reading, text: string, ctx: Ctx, denial?: Denial, several?: ConditionItems): string[] {
   const own: Ctx = { ...ctx, reading: second, asserted: false };
   if (denial) {
     deniedMemberRows(tr, denial.said, { text, claim: second.claim, sign: -1 }, [denial.list], own);
     return [];
   }
-  memberRows(tr, second, text, second.claim, ctx);
-  marginRows(tr, second, text, second.claim, own);
-  closedLists(tr, second, second.claim, own, second.claim.verb);
-  const items = conditionItems(tr, second, true);
+  if (several) {
+    if (!tr.denials.has(text)) tr.denials.set(text, { reading: second.id, claim: second.claim });
+    closedDenial(tr, second, second.claim, several.denials![0]!, several.whole!, own);
+  } else {
+    memberRows(tr, second, text, second.claim, ctx);
+    marginRows(tr, second, text, second.claim, own);
+    closedLists(tr, second, second.claim, own, second.claim.verb);
+  }
+  const items = several ?? conditionItems(tr, second, true);
   if (items) useItems(tr, second, items);
   const texts = items ? itemTexts(tr, items, own) : [];
   return (items?.claims ?? []).map((c, k) => {
@@ -195,8 +203,8 @@ export function secondClause(tr: Translator, second: Reading, text: string, ctx:
 }
 
 /** {@link secondClause} for a *because*'s condition with no frame of its own. */
-function claimedCondition(tr: Translator, { cond, condFrames, denial }: BecauseParts, said: BecauseSaid, ctx: Ctx): string[] {
-  return cond && !condFrames.length ? secondClause(tr, cond, said.inner ?? said.text, ctx, denial) : [];
+function claimedCondition(tr: Translator, { cond, condFrames, denial, several }: BecauseParts, said: BecauseSaid, ctx: Ctx): string[] {
+  return cond && !condFrames.length ? secondClause(tr, cond, said.inner ?? said.text, ctx, denial, several) : [];
 }
 
 /** The marker `-l` or `-r` adds to a *because*'s link: `fault(C, O)`, `share(C, O)`, or none. */
@@ -247,7 +255,7 @@ function becauseItems(tr: Translator, reading: Reading, parts: BecauseParts, lis
     pool(tr, reading, h.text, h.claim, h.sign);
     tr.rule(ctx, out, []);
   } else {
-    pool(tr, cond ?? reading, said.inner ?? condText, noun?.claim ?? cond!.claim, parts.denial ? -1 : 1);
+    if (!parts.several) pool(tr, cond ?? reading, said.inner ?? condText, noun?.claim ?? cond!.claim, parts.denial ? -1 : 1);
     tr.rule(ctx, condText, []);
     claimedCondition(tr, parts, said, ctx);
     closedLists(tr, reading, h.claim, ctx, h.claim.verb === list ? list : undefined);
@@ -315,7 +323,7 @@ export function because(tr: Translator, reading: Reading, frames: Frames, heads:
   // *Only because* adds a hinge, and an open *every* under one has no row (`Translator.body`), nor has one whose condition
   // names the set's member.
   if (!parts || (isOpen && (frames.hinge || parts.bound.size))) return bad;
-  const { gloss, denied, noun, named, cond, denial, bound } = parts;
+  const { gloss, denied, noun, named, cond, denial, several, bound } = parts;
   const said = becauseCondition(tr, frames, parts, body, ctx, mayOver);
   if (!said || (!bound.size && /\bX\b/.test(said.text))) return bad;
   const condText = said.text;
@@ -329,7 +337,7 @@ export function because(tr: Translator, reading: Reading, frames: Frames, heads:
   if (list) return becauseItems(tr, reading, parts, list, h, out, said, ctx) || bad;
 
   if (bound.size) memberCondition(tr, cond!, bound, denial ? -1 : 1, ctx);
-  else if (!named) pool(tr, cond ?? reading, said.inner ?? condText, noun?.claim ?? cond!.claim, denial ? -1 : 1);
+  else if (!named && !several) pool(tr, cond ?? reading, said.inner ?? condText, noun?.claim ?? cond!.claim, denial ? -1 : 1);
   if (!body.length) pool(tr, reading, h.text, h.claim, h.sign);
   if (mayOver === "outcome") {
     becausePossible(tr, parts, said, out, ctx);
@@ -384,9 +392,9 @@ export function outcomeOf(frames: Frames, ctx: Ctx): "hinge" | "because" | "alth
 /**
  * Row 98: an open *and* list in what a hinge, *because* or *although* says (`zazozon zalazun zam vehohel thohem blarl …`,
  * `zazozon vehohel vowurol vam …`): the sentence says of each member what it would say of that one alone, so each has the
- * hinge's rules, with slots of its own. True once they are written, or why the hinge has no row; undefined for any other
- * outcome, one with another frame, a wrap or a denial over it among them, and beside *because* or *although*, which claim
- * it, one with a new noun.
+ * hinge's rules, with slots of its own, and so does each denied head of such a list (`… zam vowurol vul`). True once they
+ * are written, or why the hinge has no row; undefined for any other outcome, one with another frame or a wrap over it among
+ * them, and beside *because* or *although*, which claim it, one with a new noun.
  */
 export function listedOutcomes(tr: Translator, reading: Reading, claim: Claim, frames: Frames, heads: readonly Outcome[], ranked: { verbs?: true; paired?: true } | undefined, ctx: Ctx): true | Why | undefined {
   const kind = outcomeOf(frames, ctx);
@@ -394,8 +402,8 @@ export function listedOutcomes(tr: Translator, reading: Reading, claim: Claim, f
   const verbs = ranked?.verbs && !ranked.paired && claim.verb?.kind === "list" && claim.verb.values["ending"] === ENDING.abstract && !claimMemberLists(claim, reading).size;
   const items = ranked || claim.clauses ? undefined : conditionItems(tr, { ...reading, claim });
   if (!verbs && !items) return undefined;
-  const each: Outcome[] = verbs ? [...heads] : items!.claims.map((c) => ({ text: tr.claim(c, ctx), claim: c, sign: 1 }));
-  if (each.length < 2 || each.some((h) => h.sign < 0)) return undefined;
+  const each: Outcome[] = verbs || heads.every((h) => h.sign < 0) ? [...heads] : items!.claims.map((c) => ({ text: tr.claim(c, ctx), claim: c, sign: 1 }));
+  if (each.length < 2 || (verbs && each.some((h) => h.sign < 0))) return undefined;
   for (const [k, h] of each.entries()) {
     const own: Ctx = { ...ctx, part: k + 1 };
     const done = kind === "hinge" ? hinge(tr, reading, frames.hinge!, [h], [], own) : kind === "because" ? because(tr, reading, frames, [h], [], own) : although(tr, reading, frames, [{ ...h }], [], own);

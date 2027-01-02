@@ -684,7 +684,7 @@ function sameClaim(p: Ready, x: TermSource, y: TermSource): SolveSwitch[] | unde
 
 /**
  * Whether two terms say the same: one text, two claims that fit each other, two groups that do, or one shape over
- * arguments that do. With `sides`, a claim inside the held term `b` is the one its own sentence says: one text may leave
+ * arguments that do, `both`'s in any order. With `sides`, a claim inside the held term `b` is the one its own sentence says: one text may leave
  * out a degree word the question has.
  */
 function sameTerm(p: Ready, a: string, b: string, sides?: Sides): SolveSwitch[] | undefined {
@@ -703,9 +703,12 @@ function sameTerm(p: Ready, a: string, b: string, sides?: Sides): SolveSwitch[] 
   if (a === b && !s.args.length) return [];
   if (!s.args.length || s.name !== t.name || s.args.length !== t.args.length) return undefined;
   const out: SolveSwitch[] = [];
-  for (const [i, arg] of s.args.entries()) {
-    const same = sameTerm(p, arg, t.args[i]!, sides);
+  const left = [...t.args];
+  for (const arg of s.args) {
+    let same: SolveSwitch[] | undefined;
+    const at = (s.name === "both" ? left : left.slice(0, 1)).findIndex((other) => (same = sameTerm(p, arg, other, sides)));
     if (!same) return undefined;
+    left.splice(at, 1);
     out.push(...same);
   }
   return out;

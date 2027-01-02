@@ -559,7 +559,7 @@ function whyFillers(model: Model, p: Extract<Prepared, { ok: true }>, asked: Cla
     const [inner, denied] = args.map((a) => negOf(a!));
     if (!!denied !== !!p.negated) continue;
     const [outcome] = sideSources(model, p.translation, held, denied ?? args[1]!);
-    const [condition] = sideSources(model, p.translation, held, inner ?? args[0]!);
+    const condition = sideSources(model, p.translation, held, inner ?? args[0]!)[0] ?? p.translation.denials.get(args[0]!);
     if (!outcome || !condition || outcome.reading === p.qid) continue;
     const sites = { switches: { widen: !!options.widen }, lexicon: options.lexicon };
     const targetSite = p.translation.site(outcome.reading);

@@ -154,7 +154,8 @@ describe("the one told is who an instruction leaves out", () => {
     const inner = (what: string, to: string) => ab(`zazozon vezuyol balazun darl zahelan vezuyol ${to} dorl ${what}.`);
     await answers(inner(sitsWalks, ab("bazozon balazun bam")), { [inner(sitsWalks, ab("bazozon"))]: "yes", [inner(walksSits, ab("bazozon"))]: "unknown" });
     await answers(several(ab("vehohel xel vowurol")), { [told(ab("vehohel"))]: "unknown" });
-    await answers(ab("zazozon vezuyol vul balazun bahelan bam dorl vehohel xan vowurol."), { [told(ab("vehohel"))]: "unknown", [told(sitsWalks)]: "unknown" });
+    // Neither of two is told the whole (joins.md#negation-u), and a part of it may still be told.
+    await answers(ab("zazozon vezuyol vul balazun bahelan bam dorl vehohel xan vowurol."), { [told(ab("vehohel"))]: "unknown", [told(sitsWalks)]: "no" });
     await answers(ab("zazozon valom darl zalazun zahelan zam vehohel xan zazozon vowurol."), { [ab("zazozon valom darl zalazun vehohel.")]: "unknown" });
   });
 

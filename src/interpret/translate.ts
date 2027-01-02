@@ -34,7 +34,7 @@ import { dropAsides } from "./translate-aside.js";
 import { fillStandIns, useCarried } from "./translate-next-sentence.js";
 import { askedWe, isSoft, SOFT_WE_WHY, softWeOf, softWeRows } from "./translate-soft-we.js";
 import { unsolved } from "./solver-form.js";
-import { bareFrames, becauseDenied, claimTerms, detailRange, existenceClaim, fragment, heldBack, hingeDenied, holderId, isEmptyClaim, isOrList, joinOf, looserCounts, mayDenied, name, nounHinge, over, ownChannel, placeOf, predicatePlace, replaceTerm, SAY_RANK, sayRules, sharedAdjectives, statementAct, str, termDetails, termFrames, undeniedLandmark, unsureVerb, valueTerm, seamVowelOf } from "./translate-helpers.js";
+import { bareFrames, becauseDenied, claimTerms, detailRange, existenceClaim, fragment, heldBack, hingeDenied, holderId, isEmptyClaim, isOrList, joinOf, looserCounts, mayDenied, name, nounHinge, over, ownChannel, placeOf, plainView, predicatePlace, replaceTerm, SAY_RANK, sayRules, sharedAdjectives, statementAct, str, termDetails, termFrames, undeniedLandmark, unsureVerb, valueTerm, seamVowelOf } from "./translate-helpers.js";
 import { type Range } from "./value.js";
 import { answerAgain, clauseList, excepted, linkedListener, namesException, openlyExcepted, pooled, resumedDetails, talkOf, unreadException, withdrawUnread, withdrawn } from "./translate-links.js";
 import { reportedQuestion, zoneOf } from "./translate-say.js";
@@ -47,7 +47,8 @@ import { thing } from "./read-context.js";
 import { ABILITY_TITLE, abilityDetail, abilitySection, abilityTermFrame, detailAbility, predicateAbility, unnamedAct } from "./translate-ability.js";
 import { formerBarOf } from "./translate-climate.js";
 import { bareClaimsOf, marginRows } from "./translate-margin.js";
-import { type ClosedVerb, closedVerbs, everyone, turnPerson } from "./translate-closed.js";
+import { type ClosedVerb, closedDenial, closedVerbs, everyone, turnPerson } from "./translate-closed.js";
+import { deniedEach } from "./translate-condition-items.js";
 import { type Filler, fillers, nobody, noteFiller, onlyFiller, shutOut, unnamed, type Unnamed } from "./translate-unnamed.js";
 import { answerBeside, answeredTurns, withDoer } from "./translate-answers.js";
 import { personTerms } from "./read-reply.js";
@@ -182,6 +183,8 @@ export class Translator {
   readonly terms = new Map<string, TermSource>();
   /** The asked reading's own pooled terms (`TranslateOptions.asked`), and the top-level reading being written. */
   readonly asked = new Map<string, TermSource>();
+  /** The conditions that deny something of several (`Translation.denials`). */
+  readonly denials = new Map<string, TermSource>();
   /** The label each of row 89's sets is named by (`domainLabel`), for {@link findLabels}. */
   readonly setLabels: SoughtLabel[] = [];
   /** {@link Translation.apart}. */
@@ -1025,13 +1028,16 @@ export class Translator {
     // The heads: the claim, or each denied item (row 2); a rank or tie list claims its rank terms (R1-8, R4c-1, R4c-2).
     // R4c-5: a verb join's SHARED part goes into each verb's term; R4c-6, R4c-7: a likeness or a collective word on the members.
     const ranked: Ranked | undefined = denial ? undefined : this.ranked(reading, claim, frames, ctx) ?? this.verbJoin(reading, claim, frames, ctx) ?? toldEach(this, reading, claim, frames, ctx) ?? this.asOne(claim, frames, ctx);
-    const heads: Head[] = second
+    const said: Head[] = second
       ? denial!.members.flatMap((a) => second.members.map((b) => ({ ...substitutedAll(this, claim, [[denial!, a], [second, b]], { ...ctx, asserted: false }), sign: -1 as const })))
       : denial
       ? denial.members.map((m) => ({ ...this.substituted(claim, denial, m, { ...ctx, asserted: false }), sign: -1 as const }))
       : (ranked?.heads ?? [{ text: this.claim(claim, ctx), claim }]).map((h) => ({ ...h, sign: ctx.deny ? -1 : (h.sign ?? sign) }));
-    if (frames.universal && denial) heads.forEach((h) => (h.sign = -1));
-    if (denial) takenAsThere(this, reading, claim, ctx);
+    if (frames.universal && denial) said.forEach((h) => (h.sign = -1));
+    // Row 2 beside an *and* list: each of its members is denied the claim.
+    const apart = denial && !second && !frames.universal && (!ctx.wrap || plainView(ctx.wrap)) ? deniedEach(this, reading, said, ctx) : undefined;
+    const heads = apart?.heads ?? said;
+    if (denial) takenAsThere(this, reading, claim, ctx, apart?.lists);
     if (soft) softWeRows(this, reading, soft, heads, ctx);
     else askedWe(this, reading, claim, heads, ctx);
     if (!denial && !ranked && !frames.universal) labelAct(this, reading, claim, heads[0]!.text, ctx);
@@ -1081,6 +1087,7 @@ export class Translator {
     if (frames.restrictor) return restrictorBody(this, reading, frames, frames.restrictor, heads, ctx, { zone, denial, mayOver });
     this.headRules(reading, frames, ctx, heads, body, { open, list, row, leftovers, kind, too, denial, second, zone, mayOver });
     memberRules(this, reading, claim, frames, ctx, ranked, denial, list && !open && sign === 1 ? { list, kind, leftovers, too, sign: sayOf(ctx.wrap)?.answer === VOWEL.close ? -1 : 1, body } : undefined);
+    if (apart) closedDenial(this, reading, claim, denial!, said.map((h) => h.claim), ctx);
     return true;
   }
 
@@ -1550,5 +1557,5 @@ export function translate(log: Pick<Log, "readings"> & { entries?: readonly LogE
     dropped.restore();
     restore();
   }
-  return { program, readings: t.readings, terms: t.terms, asked: t.asked, apart: t.apart, corrected: t.corrected, results: t.results, slots: t.slots, left: t.left, notes: t.notes, wraps: t.wraps, witnesses: t.witnesses, holders: t.holders, accounting: t.accounting, marks: t.marks, oneOf: t.oneOf, individuals: t.individuals, site: (id) => t.site(id), conditionals: t.conditionals, conditionalFits: t.conditionalFits };
+  return { program, readings: t.readings, terms: t.terms, asked: t.asked, denials: t.denials, apart: t.apart, corrected: t.corrected, results: t.results, slots: t.slots, left: t.left, notes: t.notes, wraps: t.wraps, witnesses: t.witnesses, holders: t.holders, accounting: t.accounting, marks: t.marks, oneOf: t.oneOf, individuals: t.individuals, site: (id) => t.site(id), conditionals: t.conditionals, conditionalFits: t.conditionalFits };
 }

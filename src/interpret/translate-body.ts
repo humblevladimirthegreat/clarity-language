@@ -67,22 +67,23 @@ export function deniedLists(tr: Translator, claim: Claim, ctx: Ctx, frames: Fram
  * none, and the noun keeps its facts as a witness, where a statement's denied claim has a mere kind. A question that
  * denies existence (`vuzuvem vul`) asks just whether there is one. What the sentence calls a name or a resumed noun is so
  * in a statement too: a denial "reaches only the items in its list and the rest of the sentence stands"
- * (joins.md#negation-u).
+ * (joins.md#negation-u), and so is each member of `lists`, which the denial is read over one by one.
  */
-export function takenAsThere(tr: Translator, reading: Reading, claim: Claim, ctx: Ctx): void {
+export function takenAsThere(tr: Translator, reading: Reading, claim: Claim, ctx: Ctx, lists: readonly Term[] = []): void {
   const verbs = claim.verb?.kind === "list" ? claim.verb.members : [claim.verb];
   if (!ctx.asserted || ctx.choice) return;
   const asks = tr.options.asked === reading.id;
   const brings = asks && ctx.asserted === true && !verbs.some(isExistenceVerb);
-  for (const role of CLAIM_ROLES) {
-    const term = claim.roles[role];
-    if (!term) continue;
+  for (const role of CLAIM_ROLES) for (const term of eachOf(claim.roles[role], lists)) {
     const t = throughAntecedent(term);
     const known = t.kind === "thing" && !isNameInstance(t) && (t.named || (term !== t && (tr.consts.has(t) || (asks && !tr.newMembers.has(t)))));
     if (known) tr.term(term, memberText("form.roleLetter", role), ctx);
     else if (brings && term.kind === "thing" && !term.named && tr.newMembers.has(term)) tr.firstMention(term, memberText("form.roleLetter", role), ctx);
   }
 }
+
+/** A role's term, or each member of the list it is, when that is one of `lists`. */
+const eachOf = (term: Term | undefined, lists: readonly Term[]): readonly Term[] => (!term ? [] : term.kind === "list" && lists.includes(term) ? term.members : [term]);
 
 /**
  * The claim's *or* lists and MAY's gate over them or over members: the `mayOver` the body goes on with, an *or*

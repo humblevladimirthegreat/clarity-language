@@ -69,12 +69,15 @@ export const ways = (lists: ReturnType<typeof roleLists>): { subst: [Term, { tex
  * no name tells apart (*a dog*, *I*) may be any named one, so the list keeps only its mark, `holds(only(T)) :- on(Id).`,
  * which a question that closes the same list needs. A verb list's others are written at the end ({@link closedVerbs}).
  * A list none of this closes (paired by *respectively*, a hook's landmarks, one act together) has a mark instead ({@link leftOpen}).
+ *
+ * Where each member's claim is `denied` (*Azozon and Alazun don't walk*), nobody else is one it is denied of, so each
+ * other named one has the claim, `holds(T[X])`. Such a list with a member no name tells apart keeps the mark.
  */
-export function closedLists(tr: Translator, reading: Reading, claim: Claim, ctx: Ctx, verbs?: Term): void {
+export function closedLists(tr: Translator, reading: Reading, claim: Claim, ctx: Ctx, verbs?: Term, denied?: "denied"): void {
   if (ctx.deny || ctx.choice || (ctx.wrap && (ctx.wrap.kind !== "view" || ctx.wrap.say)) || reading.links.some((l) => l.kind === "pairing")) return;
   const lists = roleLists(tr, claim, ctx);
   for (const { list, members } of lists) {
-    if (!closes(list)) continue;
+    if (!closes(list) || (denied && !members.every((m) => isNamed(tr, m)))) continue;
     tr.closed.add(list);
     if (!members.every((m) => isNamed(tr, m))) {
       const whole = tr.claim(claim, ctx);
@@ -87,8 +90,9 @@ export function closedLists(tr: Translator, reading: Reading, claim: Claim, ctx:
     for (const { subst } of ways(others)) {
       const at: Subst = new Map([...ctx.subst, ...subst]);
       const rest = subst.reduce((c, [l, { term }]) => replaceTerm(c, l, term), claim);
-      tr.rule(ctx, tr.w(ctx, `neg(${tr.claim(claim, { ...ctx, subst: new Map(at).set(list, { text: "X" }), asserted: false })})`), body);
-      tr.templates.push({ ctx: { ...ctx, subst: at }, list, claim, matched: rest, sign: -1, leftovers: members, named: true });
+      const other = tr.claim(claim, { ...ctx, subst: new Map(at).set(list, { text: "X" }), asserted: false });
+      tr.rule(ctx, tr.w(ctx, denied ? other : `neg(${other})`), body);
+      tr.templates.push({ ctx: { ...ctx, subst: at }, list, claim, matched: rest, sign: denied ? 1 : -1, leftovers: members, named: true });
     }
   }
   if (closes(verbs) && claim.verb) for (const { subst } of ways(lists)) {
@@ -96,6 +100,15 @@ export function closedLists(tr: Translator, reading: Reading, claim: Claim, ctx:
     const rest = subst.reduce((c, [l, { term }]) => replaceTerm(c, l, term), claim);
     tr.closedVerbs.push({ ctx: { ...ctx, subst: new Map([...ctx.subst, ...subst]) }, reading, claim: rest, verbs: verbs.members.map((m) => listedAction(m) ?? m) });
   }
+}
+
+/**
+ * What a closed list shuts out of a denial of each of its members, `whole` each claim `said` denies by `denial`, its list
+ * in place. The list keeps its mark alone where no rule says what each other one does: of two denied acts one at least, and
+ * with a denied place or person (*walk, and not at the house*) the act there or no such act at all.
+ */
+export function closedDenial(tr: Translator, reading: Reading, said: Claim, denial: Term, whole: readonly Claim[], ctx: Ctx): void {
+  if (whole.length === 1 && (said.verb === denial || said.predicate.includes(denial))) closedLists(tr, reading, whole[0]!, ctx, undefined, "denied");
 }
 
 /** The places of the closed lists a reading's claim has that no rule closes: a hook's landmarks, two lists paired, an act done together. A row of adjectives says as much with its join as without (joins.md#join-endings), and a denial takes in its whole list. */
