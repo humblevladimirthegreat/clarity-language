@@ -11829,5 +11829,621 @@
       "id": "parser-and-realizer-follow-ups-2027-01-01",
       "kind": "story"
     }
+  },
+  {
+    "at": "2027-01-02T11:33:18.734Z",
+    "by": "runner",
+    "command": {
+      "id": "parser-and-realizer-follow-ups-2027-01-01",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 28
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 28
+        },
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 12754,
+    "subject": {
+      "id": "parser-and-realizer-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T11:33:31.161Z",
+    "by": "runner",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2027-01-02T11:33:31.138Z",
+      "reloaded": true,
+      "resumed": false,
+      "runCeiling": 40,
+      "standings": {},
+      "stopAt": null
+    },
+    "seq": 12755,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2027-01-02T11:33:31.787Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T11:33:31.769Z",
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "taken-up"
+    },
+    "seq": 12756,
+    "subject": {
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T11:33:31.819Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T11:33:31.769Z",
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "taken-up"
+    },
+    "seq": 12757,
+    "subject": {
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T11:33:32.028Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T11:33:32.008Z",
+      "id": "full-check-refill-2027-01-02",
+      "kind": "taken-up"
+    },
+    "seq": 12758,
+    "subject": {
+      "id": "full-check-refill-2027-01-02",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T11:33:32.060Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T11:33:32.008Z",
+      "id": "full-check-refill-2027-01-02",
+      "kind": "taken-up"
+    },
+    "seq": 12759,
+    "subject": {
+      "id": "full-check-refill-2027-01-02",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T11:33:35.186Z",
+    "by": "runner",
+    "command": {
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 12760,
+    "subject": {
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T11:33:35.231Z",
+    "by": "runner",
+    "command": {
+      "id": "full-check-refill-2027-01-02",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 12761,
+    "subject": {
+      "id": "full-check-refill-2027-01-02",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T11:33:35.256Z",
+    "by": "runner",
+    "command": {
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "run-started"
+    },
+    "seq": 12762,
+    "subject": {
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T11:33:35.285Z",
+    "by": "runner",
+    "command": {
+      "id": "full-check-refill-2027-01-02",
+      "kind": "run-started"
+    },
+    "seq": 12763,
+    "subject": {
+      "id": "full-check-refill-2027-01-02",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T11:33:36.586Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "moved"
+    },
+    "seq": 12764,
+    "subject": {
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T11:33:37.813Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "full-check-refill-2027-01-02",
+      "kind": "moved"
+    },
+    "seq": 12765,
+    "subject": {
+      "id": "full-check-refill-2027-01-02",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T11:34:31.410Z",
+    "by": "agent",
+    "command": {
+      "after": null,
+      "from": null,
+      "id": "full-check-refill-2027-01-02",
+      "kind": "resize",
+      "phase": "1",
+      "reason": "map forecast: one cluster (run the checks, blame, write the stories, passes and S.md), one phase, as the refill of 2026-12-27 ran",
+      "to": 1
+    },
+    "seq": 12766,
+    "subject": {
+      "id": "full-check-refill-2027-01-02",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T11:36:43.558Z",
+    "by": "agent",
+    "command": {
+      "after": null,
+      "from": null,
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "resize",
+      "phase": "1",
+      "reason": "map: two docs-only clusters, S (about 12 stories from 19 ideas, one batch of probes) and C (idea files removed), in one context",
+      "to": 1
+    },
+    "seq": 12767,
+    "subject": {
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T11:46:38.300Z",
+    "by": "runner",
+    "command": {
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "phase-started"
+    },
+    "seq": 12768,
+    "subject": {
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T11:46:39.927Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 5.05
+      },
+      "finished": "1",
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 28
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 28
+        },
+        "cells": {
+          "opus/session": 5.05
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 5.05
+      }
+    },
+    "seq": 12769,
+    "subject": {
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T11:46:40.327Z",
+    "by": "runner",
+    "command": {
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "finishing"
+    },
+    "seq": 12770,
+    "subject": {
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T11:46:40.403Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T11:46:40.378Z",
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "step-begun",
+      "main": "84faa86d1437f75f833ce954c9503e4cd5c7c607",
+      "step": "audit",
+      "tip": "56abfc1fed54a18de21a43afc4c27dd95ee257bc"
+    },
+    "seq": 12771,
+    "subject": {
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T11:50:30.580Z",
+    "by": "auditor",
+    "command": {
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "priority-staged",
+      "story": "solver-words-on-an-adjective",
+      "value": 25
+    },
+    "seq": 12772,
+    "subject": {
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T11:50:33.141Z",
+    "by": "auditor",
+    "command": {
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "priority-staged",
+      "story": "rulings-graded-hooks-and-small-words",
+      "value": 26
+    },
+    "seq": 12773,
+    "subject": {
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T11:50:34.245Z",
+    "by": "auditor",
+    "command": {
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "priority-staged",
+      "story": "one-every-case-check",
+      "value": 27
+    },
+    "seq": 12774,
+    "subject": {
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T11:50:35.253Z",
+    "by": "auditor",
+    "command": {
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "priority-staged",
+      "story": "one-noun-phrase-after-a-relation-word",
+      "value": 28
+    },
+    "seq": 12775,
+    "subject": {
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T11:50:36.371Z",
+    "by": "auditor",
+    "command": {
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "priority-staged",
+      "story": "one-split-among-processes",
+      "value": 29
+    },
+    "seq": 12776,
+    "subject": {
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T11:50:40.434Z",
+    "by": "runner",
+    "command": {
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "session-added",
+      "session": "a38f7d99133c4a8fc"
+    },
+    "seq": 12777,
+    "subject": {
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T11:50:42.021Z",
+    "by": "runner",
+    "command": {
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 28
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 28
+        },
+        "cells": {
+          "opus/session": 2.31
+        },
+        "shared": true,
+        "step": "audit",
+        "usd": 2.31
+      }
+    },
+    "seq": 12778,
+    "subject": {
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T11:50:42.057Z",
+    "by": "runner",
+    "command": {
+      "auto": 7,
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "refill-recorded",
+      "written": 12
+    },
+    "seq": 12779,
+    "subject": {
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T11:50:42.106Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T11:50:42.084Z",
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "step-begun",
+      "main": "84faa86d1437f75f833ce954c9503e4cd5c7c607",
+      "step": "retro",
+      "tip": "16df29dffd259362d01e6733eff24109ca38e867"
+    },
+    "seq": 12780,
+    "subject": {
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T11:53:12.756Z",
+    "by": "runner",
+    "command": {
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 28
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 28
+        },
+        "cells": {
+          "opus/session": 1.38
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.38
+      }
+    },
+    "seq": 12781,
+    "subject": {
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T11:53:12.801Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T11:53:12.779Z",
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "step-begun",
+      "main": "84faa86d1437f75f833ce954c9503e4cd5c7c607",
+      "step": "rebase",
+      "tip": "43909613eb59a759bd6577fbcdbeba61cb7ba3fc"
+    },
+    "seq": 12782,
+    "subject": {
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T11:53:12.925Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T11:53:12.905Z",
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "step-begun",
+      "main": "84faa86d1437f75f833ce954c9503e4cd5c7c607",
+      "step": "merge",
+      "tip": "86167682e4929893e53e11b52f1944e09bb375b1"
+    },
+    "seq": 12783,
+    "subject": {
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T11:53:13.117Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T11:53:13.097Z",
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "step-begun",
+      "main": "a970946ecd8211717f934d0f1ab67f6c7a7c78db",
+      "step": "fold",
+      "tip": "86167682e4929893e53e11b52f1944e09bb375b1"
+    },
+    "seq": 12784,
+    "subject": {
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T11:53:13.861Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T11:53:13.842Z",
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "step-begun",
+      "main": "a970946ecd8211717f934d0f1ab67f6c7a7c78db",
+      "step": "cleanup",
+      "tip": "86167682e4929893e53e11b52f1944e09bb375b1"
+    },
+    "seq": 12785,
+    "subject": {
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T11:53:14.274Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 10,
+        "files_changed": 33,
+        "lines": {
+          "backlog": {
+            "added": 1459,
+            "moved": 3,
+            "removed": 452
+          },
+          "code": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "test": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          }
+        },
+        "lines_added": 1459,
+        "lines_modified": 1,
+        "lines_removed": 452
+      },
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "done",
+      "optimize": true
+    },
+    "seq": 12786,
+    "subject": {
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "story"
+    }
   }
 ]

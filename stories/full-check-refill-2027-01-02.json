@@ -2,13 +2,32 @@
   "created": "2027-01-02T00:41:28.656Z",
   "last": true,
   "life": {
-    "status": "todo"
+    "finished": [],
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "place": "phase",
+    "rest": false,
+    "status": "running",
+    "takenUp": "2027-01-02T11:33:32.008Z"
   },
   "priority": {
     "at": "2027-01-02T00:41:43.464Z",
     "by": "ui",
     "value": 0.5
   },
+  "sizes": [
+    {
+      "after": null,
+      "at": "2027-01-02T11:34:31.410Z",
+      "by": "agent",
+      "from": null,
+      "phase": "1",
+      "reason": "map forecast: one cluster (run the checks, blame, write the stories, passes and S.md), one phase, as the refill of 2026-12-27 ran",
+      "to": 1
+    }
+  ],
   "skipRetro": false,
   "staged": {}
 }
