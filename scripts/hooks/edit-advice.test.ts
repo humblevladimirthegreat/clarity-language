@@ -129,7 +129,7 @@ describe("edit-advice: this project's advice at an edit or a Bash call", () => {
     assert.match(warning.text, /only adds cites or verdicts, refresh the generated views in one Bash call joined with `&&`/);
     assert.match(warning.text, /`npm run -s grammar-rows -- --render --write` and that `--write` \(in a unit worktree the golden alone\)/);
     assert.match(warning.text, /grep the old id over `src scripts data docs\/meta docs\/grammar` after the edits/);
-    assert.match(warning.text, /`npm test -- src\/lint\/grammar-literals\.test\.ts src\/grammar\/render-reserved\.test\.ts`/);
+    assert.match(warning.text, /a change to what the row check refuses \(`check\.ts`, `cites\.ts`\), or a script that rewrites quotes in many rows, run `npm test -- src\/lint\/grammar-literals\.test\.ts src\/grammar\/render-reserved\.test\.ts src\/grammar\/teaching\.test\.ts scripts\/lib\/grammar-rows-impact\.test\.ts` \(seconds\) before the full `verify`/);
     assert.match(warning.text, /a `same` or `differ` pair of a row, write one side of each pair to a file/);
     assert.match(warning.text, /`npm run -s solver-laws -- --law same differ --sentences FILE`/);
     assert.match(warning.text, /mark it in `KNOWN_BREAKS`/);
