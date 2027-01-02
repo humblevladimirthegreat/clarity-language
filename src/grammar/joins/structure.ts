@@ -274,8 +274,8 @@ export const grammar: GrammarFile = {
             row: 27,
             title: "SHARED details after a join (R4c-5)",
             keys: "`shared:distribute` (link)",
-            anchors: "`list-structure.md#a-word-for-the-whole-list`",
-            program: "After a noun join of first-mention members, a hosting `/ɡ/` word (`gegunum blahelan`), a hook (`om blahelan`, its `hookJob` detail) or a likeness with its `bl-` model is a detail of each, `detail(nm(Id, P), dt(Key, Words, Hosted, w))`, as row 14's adjective; the claim stays row 11's per member. A question with the genitive on one member (`yel zogozel om blahelan vowurol.`) fits, since `match()` reads a clause-level genitive as a detail of the `/z/` noun. After a verb join on a plain claim, a SHARED `/h/` adverb or a `/d/` or `/b/` after it (the `verbShared` link) is in each verb's term: `holds(T[v]) :- on(Id).` per verb (`zazozon vowurol veruvol val hahunom.`)",
+            anchors: "`list-structure.md#a-word-for-the-whole-list`, `social-ties.md#genitive`",
+            program: "After a noun join of first-mention members, a hosting `/ɡ/` word (`gegunum blahelan`), a hook (`om blahelan`, its `hookJob` detail) or a likeness with its `bl-` model is a detail of each, `detail(nm(Id, P), dt(Key, Words, Hosted, w))`, as row 14's adjective; the claim stays row 11's per member. A question with the genitive on one member (`yel zogozel om blahelan vowurol.`) fits, since `match()` reads a clause-level genitive as a detail of the `/z/` noun. An `om` after a rank, tie or order join, past any word the items share there, is put on each item first (`ownedItems`), so the list is read as it is with no `om`: after `zodozel zogozel zol hagamum om blahelan vowurol.` Ahelan's dog walks, and after the same with no `hagamum` nothing says that one item does. After a verb join on a plain claim, a SHARED `/h/` adverb or a `/d/` or `/b/` after it (the `verbShared` link) is in each verb's term: `holds(T[v]) :- on(Id).` per verb (`zazozon vowurol veruvol val hahunom.`)",
           },
         },
         {

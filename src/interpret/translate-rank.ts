@@ -5,7 +5,7 @@ import type { Series } from "../parse/types.js";
 import { openKey, WHILE } from "./looser.js";
 import { claimTerms, placeOf, replaceTerm } from "./translate-helpers.js";
 import { thingKind } from "./translate-numeric.js";
-import { listedAction } from "./steps.js";
+import { asMember, listedAction, type ListTerm } from "./steps.js";
 import { NoRow } from "./translate-speech-acts.js";
 import { rowHead } from "./translate-steps.js";
 import type { Ctx, Subst } from "./translate-types.js";
@@ -22,6 +22,31 @@ export function rankTurned(reading: Reading, f: Frame): boolean {
   const list = f.hosted;
   if (f.key !== "joinSeries:rankLess" || list?.kind !== "list" || !claimTerms(reading.claim, false).includes(list)) return false;
   return !(list.sharedDetails ?? []).some((d) => (d.details ?? []).some((n) => detailNumber(n)));
+}
+
+/** The joins that rank their items or put them in order. */
+const RANKING: ReadonlySet<string | undefined> = new Set([SERIES.rankMore, SERIES.rankLess, SERIES.equalRank, SERIES.inOrder]);
+
+/**
+ * The claim with the `om` after a ranking's join word on each item, as an item with an `om` of its own has it: it
+ * "belongs to every item", and so does one after the word the items share there (social-ties.md#genitive). The ranking
+ * is then read as it is with no `om`. Undefined where none has one. Beside a verb, a ranking with *I* or a pronoun in
+ * it keeps its `om`, which no row writes of them, so the reading is left out, as an *and* list's is.
+ */
+export function ownedItems(tr: Translator, said: Claim): Claim | undefined {
+  const owner = (d: Detail): boolean => d.key === "hookJob:genitive" && d.values["role"] === "distribute" && !!d.hosted;
+  let claim = said;
+  for (const t of claimTerms(said, false)) {
+    if (t.kind !== "list" || !RANKING.has(t.values["series"]) || !t.members.length || t.parts.length !== 1 || t.frames?.length || t.bound) continue;
+    const owners = (t.sharedDetails ?? []).filter(owner);
+    if (!owners.length || (said.verb && !t.members.every((m) => m.kind === "thing"))) continue;
+    const members = t.members.map((m) => asMember(m, { ...t, sharedDetails: owners }));
+    const list: ListTerm = { ...t, members, sharedDetails: t.sharedDetails!.filter((d) => !owner(d)), parts: [{ ...t.parts[0]!, members }] };
+    tr.use(...owners);
+    tr.madeFrom.set(list, t);
+    claim = replaceTerm(claim, t, list);
+  }
+  return claim === said ? undefined : claim;
 }
 
 /**

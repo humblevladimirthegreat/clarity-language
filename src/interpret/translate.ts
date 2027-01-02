@@ -82,7 +82,7 @@ import { caseLines, templateClaims, fitLines, headLines, numberLines } from "./t
 import { everyHingeMembers, type HingePair } from "./translate-hinge-members.js";
 import { CLAIM_ROLES, claimRoleOfCodeIn, type ClaimRole } from "./claim-roles.js";
 import { talkReading, framedReading } from "./translate-reading.js";
-import { sharedAdverbs, substitutedAll, placeHeads, rankHeads, rankTurned, tieHeads } from "./translate-rank.js";
+import { sharedAdverbs, substitutedAll, ownedItems, placeHeads, rankHeads, rankTurned, tieHeads } from "./translate-rank.js";
 
 // ── The program ─────────────────────────────────────────────────────────────
 
@@ -251,6 +251,8 @@ export class Translator {
    * part, and this that the program holds it: a part it lacks is reported dropped (`droppedParts`).
    */
   readonly wrote = new Set<object>();
+  /** The list as said of each list a row reads in its place, as the one with its `om` on each item (translate-rank.ts `ownedItems`). */
+  readonly madeFrom = new Map<object, ListTerm>();
   /** The lists written join by join (translate-nested.ts): each join of a list inside them is read. */
   readonly nested = new Set<ListTerm>();
   /** Row 100: what each reading's words say beside its claim (translate-marks.ts). */
@@ -881,10 +883,17 @@ export class Translator {
     for (const p of parts) if (p) this.used.add(p);
   }
 
-  /** Mark parts used that a row writes by its own path: a list by its members, a detail as an argument of its own. */
+  /**
+   * Mark parts used that a row writes by its own path: a list by its members, a detail as an argument of its own. A list
+   * read in place of the one said writes that one too ({@link madeFrom}).
+   */
   write(...parts: object[]): void {
     this.use(...parts);
-    for (const p of parts) this.wrote.add(p);
+    for (const p of parts) {
+      this.wrote.add(p);
+      const said = this.madeFrom.get(p);
+      if (said) this.wrote.add(said);
+    }
   }
 
   /** Mark a number detail written as its value or its range, with the far end of the range or its error bound. */
@@ -987,7 +996,7 @@ export class Translator {
 
   /** The reading's rules into `ctx.out`; true, or why it is left out. */
   body(reading: Reading, frames: Frames, ctx: Ctx, givenMayOver?: MayOver): true | Why {
-    const claim = existenceClaim(reading) ?? this.sharedPredicate(reading.claim) ?? recastListed(reading.claim) ?? reading.claim;
+    const claim = existenceClaim(reading) ?? this.sharedPredicate(reading.claim) ?? recastListed(reading.claim) ?? ownedItems(this, reading.claim) ?? reading.claim;
     this.use(...reading.frames.filter((f) => rankTurned(reading, f)));
     const nested = nestedLists(this, reading, claim, frames, ctx);
     if (nested) return nested;
@@ -1123,17 +1132,13 @@ export class Translator {
    * - R4c decision 2, D17: with a verb the scale is `/h/` and each member's act holds (comparative-arity.md#manner-scale).
    * Beyond R1-8 the clause has no frame: a denied rank and `zom` wait.
    */
-  ranked(reading: Reading, said: Claim, frames: Frames, ctx: Ctx): { heads: RankHead[]; acts?: ListTerm } | undefined {
-    const whole = said.roles.subject;
-    if (said.predicate.length || said.roles.object || said.roles.extraNoun || said.details.length) return undefined;
-    if (whole?.kind !== "list" || whole.parts.length !== 1 || whole.frames?.length || whole.bound) return undefined;
-    const [scale, ...owners] = whole.sharedDetails ?? [];
-    if (!scale) return undefined;
-    // An `om` after the scale is SHARED too, "still the scale" before it (list-structure.md#a-word-for-the-whole-list):
-    // each member is that owner's, as a member with an `om` of its own is.
-    if (owners.length && (said.verb || !owners.every((d) => d.key === "hookJob:genitive" && d.values["role"] === "distribute" && d.hosted))) return undefined;
-    const z: ListTerm = owners.length ? { ...whole, members: whole.members.map((m) => asMember(m, { ...whole, sharedDetails: owners })), sharedDetails: [scale] } : whole;
-    const claim = owners.length ? replaceTerm(said, whole, z) : said;
+  ranked(reading: Reading, claim: Claim, frames: Frames, ctx: Ctx): { heads: RankHead[]; acts?: ListTerm } | undefined {
+    const z = claim.roles.subject;
+    if (claim.predicate.length || claim.roles.object || claim.roles.extraNoun || claim.details.length) return undefined;
+    if (z?.kind !== "list" || z.parts.length !== 1 || z.frames?.length || z.bound) return undefined;
+    // An `om` after the scale is each member's already (`ownedItems`), so a second SHARED word is one no rank reads.
+    const [scale, ...others] = z.sharedDetails ?? [];
+    if (!scale || others.length) return undefined;
     // The unpicked marker before the tie (knowing.md#when-unsure) leaves its ending in `values.unpicked`: the tie is
     // read as the bare `zoem` tie, as MAY with the marker is read as bare MAY.
     const { series } = z.values;
@@ -1142,7 +1147,7 @@ export class Translator {
     const named: string[] = [];
     const names = (i: number): string => (named[i] ??= this.kind(z.members[i]!, `${memberText("form.roleLetter", ROLE.subject)}${i + 1}`, ctx));
     if (!claim.verb && series === SERIES.rankMore && n === 2 && scale.values["role"] === "scale") {
-      this.write(whole, z, scale, ...owners);
+      this.write(z, scale);
       // Row 69: FORMER as the bar ranks the one name against how it used to be.
       if (formerBarOf(claim)) return { heads: [{ text: rowHead(69, 0, { S: this.detail(scale, ctx), A: names(0) }), claim }] };
       return { heads: [{ text: rowHead(17, 0, { S: this.detail(scale, ctx), A: names(0), B: names(1) }), claim }] };
@@ -1162,7 +1167,7 @@ export class Translator {
     else if ((rank || (series === SERIES.inOrder && !claim.verb)) && role === "scale" && n >= 2) heads = rankHeads(this, scale, ctx, series, n, names, pair);
     else if (series === SERIES.equalRank && role === "equative" && n >= 2 && (ending === ENDING.concrete || ending === ENDING.abstract)) heads = tieHeads(this, claim, scale, ctx, ending, n, names, pair);
     if (!heads) return undefined;
-    this.write(whole, z, scale, ...owners);
+    this.write(z, scale);
     if (!claim.verb) return { heads };
     return { heads: [{ text: this.claim(claim, ctx), claim }, ...heads], acts: z };
   }
