@@ -12445,5 +12445,495 @@
       "id": "agent-ideas-refill-2027-01-02",
       "kind": "story"
     }
+  },
+  {
+    "at": "2027-01-02T11:58:27.392Z",
+    "by": "runner",
+    "command": {
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 28
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 28
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 12787,
+    "subject": {
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T11:58:28.738Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T11:58:28.716Z",
+      "id": "solver-words-on-an-adjective",
+      "kind": "taken-up"
+    },
+    "seq": 12788,
+    "subject": {
+      "id": "solver-words-on-an-adjective",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T11:58:31.491Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-words-on-an-adjective",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 12789,
+    "subject": {
+      "id": "solver-words-on-an-adjective",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T11:58:31.541Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-words-on-an-adjective",
+      "kind": "run-started"
+    },
+    "seq": 12790,
+    "subject": {
+      "id": "solver-words-on-an-adjective",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T11:58:32.601Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "solver-words-on-an-adjective",
+      "kind": "moved"
+    },
+    "seq": 12791,
+    "subject": {
+      "id": "solver-words-on-an-adjective",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T12:41:31.492Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-words-on-an-adjective",
+      "kind": "phase-started"
+    },
+    "seq": 12792,
+    "subject": {
+      "id": "solver-words-on-an-adjective",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T12:41:33.475Z",
+    "by": "runner",
+    "command": {
+      "event": "gate-started",
+      "id": "solver-words-on-an-adjective",
+      "kind": "moved"
+    },
+    "seq": 12793,
+    "subject": {
+      "id": "solver-words-on-an-adjective",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T12:41:33.552Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-words-on-an-adjective",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 28
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 28
+        },
+        "cells": {
+          "opus/session": 5.41
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 5.41
+      }
+    },
+    "seq": 12794,
+    "subject": {
+      "id": "solver-words-on-an-adjective",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T12:41:44.282Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 5.41
+      },
+      "finished": "1",
+      "id": "solver-words-on-an-adjective",
+      "kind": "phase-ended",
+      "next": "2"
+    },
+    "seq": 12795,
+    "subject": {
+      "id": "solver-words-on-an-adjective",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T12:41:45.987Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "solver-words-on-an-adjective",
+      "kind": "moved"
+    },
+    "seq": 12796,
+    "subject": {
+      "id": "solver-words-on-an-adjective",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T13:16:57.979Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "stopAt": "2027-01-02T14:00:00.000Z"
+      },
+      "kind": "settings-set"
+    },
+    "seq": 12797,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2027-01-02T13:17:35.917Z",
+    "by": "ui",
+    "command": {
+      "kind": "settings-stop",
+      "underWay": 2,
+      "when": "after-story"
+    },
+    "seq": 12798,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2027-01-02T13:35:59.343Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-words-on-an-adjective",
+      "kind": "phase-started"
+    },
+    "seq": 12799,
+    "subject": {
+      "id": "solver-words-on-an-adjective",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T13:36:01.019Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 6.47
+      },
+      "finished": "2",
+      "id": "solver-words-on-an-adjective",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 28
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 28
+        },
+        "cells": {
+          "opus/session": 6.47
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 6.47
+      }
+    },
+    "seq": 12800,
+    "subject": {
+      "id": "solver-words-on-an-adjective",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T13:36:01.328Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-words-on-an-adjective",
+      "kind": "finishing"
+    },
+    "seq": 12801,
+    "subject": {
+      "id": "solver-words-on-an-adjective",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T13:36:01.422Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T13:36:01.373Z",
+      "id": "solver-words-on-an-adjective",
+      "kind": "step-begun",
+      "main": "a7aded47334521378273472aed3476638dd5de23",
+      "step": "retro",
+      "tip": "38b3ecbaac3f4b047508e1e194a9b3eb7c3bc4ab"
+    },
+    "seq": 12802,
+    "subject": {
+      "id": "solver-words-on-an-adjective",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T13:44:30.687Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-words-on-an-adjective",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 28
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 28
+        },
+        "cells": {
+          "opus/session": 2.78
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 2.78
+      }
+    },
+    "seq": 12803,
+    "subject": {
+      "id": "solver-words-on-an-adjective",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T13:44:30.788Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T13:44:30.736Z",
+      "id": "solver-words-on-an-adjective",
+      "kind": "step-begun",
+      "main": "a7aded47334521378273472aed3476638dd5de23",
+      "step": "rebase",
+      "tip": "f00257e63422f60586b2ac438f36d40ae689f53b"
+    },
+    "seq": 12804,
+    "subject": {
+      "id": "solver-words-on-an-adjective",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T13:44:32.450Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T13:44:32.411Z",
+      "id": "solver-words-on-an-adjective",
+      "kind": "step-begun",
+      "main": "a7aded47334521378273472aed3476638dd5de23",
+      "step": "verify",
+      "tip": "19cd68d60409cf8249e84da2bf1ad757d6756a44"
+    },
+    "seq": 12805,
+    "subject": {
+      "id": "solver-words-on-an-adjective",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T13:44:48.959Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-words-on-an-adjective",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 28
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 28
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 12806,
+    "subject": {
+      "id": "solver-words-on-an-adjective",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T13:44:49.084Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T13:44:49.048Z",
+      "id": "solver-words-on-an-adjective",
+      "kind": "step-begun",
+      "main": "a7aded47334521378273472aed3476638dd5de23",
+      "step": "merge",
+      "tip": "19cd68d60409cf8249e84da2bf1ad757d6756a44"
+    },
+    "seq": 12807,
+    "subject": {
+      "id": "solver-words-on-an-adjective",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T13:44:49.679Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T13:44:49.633Z",
+      "id": "solver-words-on-an-adjective",
+      "kind": "step-begun",
+      "main": "0825c156f801a3164d726750a5aa4f72ce9bb2e4",
+      "step": "fold",
+      "tip": "19cd68d60409cf8249e84da2bf1ad757d6756a44"
+    },
+    "seq": 12808,
+    "subject": {
+      "id": "solver-words-on-an-adjective",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T13:44:53.145Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T13:44:53.111Z",
+      "id": "solver-words-on-an-adjective",
+      "kind": "step-begun",
+      "main": "0825c156f801a3164d726750a5aa4f72ce9bb2e4",
+      "step": "cleanup",
+      "tip": "19cd68d60409cf8249e84da2bf1ad757d6756a44"
+    },
+    "seq": 12809,
+    "subject": {
+      "id": "solver-words-on-an-adjective",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T13:44:54.210Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 13,
+        "files_changed": 35,
+        "lines": {
+          "backlog": {
+            "added": 247,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 421,
+            "moved": 14,
+            "removed": 167
+          },
+          "data": {
+            "added": 2,
+            "moved": 0,
+            "removed": 2
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 2,
+            "moved": 0,
+            "removed": 2
+          },
+          "meta": {
+            "added": 12,
+            "moved": 0,
+            "removed": 2
+          },
+          "other": {
+            "added": 19,
+            "moved": 0,
+            "removed": 8
+          },
+          "test": {
+            "added": 154,
+            "moved": 0,
+            "removed": 22
+          }
+        },
+        "lines_added": 857,
+        "lines_modified": 89,
+        "lines_removed": 203
+      },
+      "id": "solver-words-on-an-adjective",
+      "kind": "done",
+      "optimize": true
+    },
+    "seq": 12810,
+    "subject": {
+      "id": "solver-words-on-an-adjective",
+      "kind": "story"
+    }
   }
 ]

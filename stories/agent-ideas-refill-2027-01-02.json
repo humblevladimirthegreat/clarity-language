@@ -66,7 +66,6 @@
     "phases": [
       "1"
     ],
-    "place": "optimizing",
     "refill": {
       "at": "2027-01-02",
       "auto": 7,
@@ -128,6 +127,20 @@
         "shared": true,
         "step": "retro",
         "usd": 1.38
+      },
+      {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 28
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 28
+        },
+        "id": "runner-4",
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
       }
     ],
     "status": "done",
