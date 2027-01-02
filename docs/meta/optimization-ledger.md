@@ -17237,3 +17237,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /(?:grep|sed) [^;&|]*src\/grammar\//` or `phase-owner: bash /grammar-rows -- [^;&|]*--show/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-350 Ask only the pairs of a few rows with truth-check --pairs-of
+
+- **Tier:** unattended
+- **Applied:** 2027-01-02, `e174f6446`, `tips-from_solver-follow-ups-2027-01-01.md` #2 (sketch 2)
+- **Cause:** in `solver-follow-ups-2027-01-01` the leaves' brief gave `truth-check -- --rows`, which asks no pairs, so the whole truth check at the end of P2 (call 100) found 106 differences, most made by the story's own rules, and a third phase mapped and fixed them with five fresh leaves that read the solver's files again (8.19M and 96 minutes, of which about 3M and 50 minutes could be spared; high confidence on the cause, low on the amounts)
+- **Change:** `scripts/truth-check.ts` (`--pairs-of ID…`: only the pairs built with a rule of these rows, an even sample of 3000 when there are more, and the count of those left out), `scripts/lib/truth-check-run.ts` (`pairsOfRows`), `scripts/lib/truth-check-run.test.ts`, `scripts/hooks/edit-advice.mjs` (the `interpret-tests` warning names it beside `--rows`), `scripts/hooks/edit-advice.test.ts`, `docs/meta/truth-check.md`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 3M weighted tokens and 50 critical-path minutes per run whose leaves change how the solver reads several rows; one run takes about 40 s for `joinSeries.not`, 3000 of its 8717 pairs
+- **Watch:** leaves that change the solver or a row's `truth`: whether they run `truth-check -- --pairs-of` beside `--rows`, and how many differences the whole truth check still finds after the merge
+- **Harm:** a leaf that takes a clean sample for the whole check, several leaves' runs of 4 GB at once at the memory floor, or a leaf that chases differences other rules made
+- **Probe:** `worker: bash /truth-check -- [^;&|]*--(?:rows|pairs-of)/`
+- **Status:** trial
+- **Runs:**
