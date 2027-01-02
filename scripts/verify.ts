@@ -922,20 +922,31 @@ function keyLines(keys: readonly ErrorKey[], assertions: Map<string, string>, lo
 const UNCOMPARED_KEY = /^grammar rows \| claims and word groups to compare with .* is not compared as it stands$/;
 const UNCOMPARED_TITLE = /^grammar rows \| claims and word groups to compare with [^|]*\.\.\.$/;
 
+/** A key of a section whose stamp is stale (`stampReport` in src/grammar/stamp.ts), the lines of its comparison too, and the lines around those sections. */
+const STALE_SECTION_KEY = /^grammar rows \| docs\/grammar\/(?:\S+\/)?([\w.-]+\.md#[\w-]+) \(src\/grammar\//;
+const STALE_SECTION_FRAME = /^grammar rows \| (?:Section stamps the rows no longer match|confirm \(N\)|… N more line\(s\) in the list)$/;
+/** The key of the stamp of a claimed sentence or group that is gone or changed. */
+const STALE_CLAIM_KEY = /^grammar rows \| claims and word groups to compare with .* \| (\S+): the stamp of .* is of what is no longer there$/;
+
 /**
- * The lines a check prints for its new keys: {@link keyLines} of up to SHOW lines, how many keys that leaves out, and one
- * line that counts the claims not compared yet, which a reader settles after the leaf that wrote them. `listed`: the keys
- * the capped lines are of, of which `shown` fit.
+ * The lines a check prints for its new keys: {@link keyLines} of up to SHOW lines, how many keys that leaves out, and a
+ * line each that counts the stale stamps and the claims not compared yet, which are settled after the leaf that made them.
+ * When these are all, a last line says so. `listed`: the keys the capped lines are of, of which `shown` fit.
  */
 function cappedKeyLines(ordered: readonly ErrorKey[], assertions: Map<string, string>, locations: Map<ErrorKey, string[]>): { lines: string[]; listed: ErrorKey[]; shown: number } {
   const uncompared = ordered.filter((key) => UNCOMPARED_KEY.test(key)).length;
-  const listed = uncompared ? ordered.filter((key) => !UNCOMPARED_KEY.test(key) && !UNCOMPARED_TITLE.test(key)) : [...ordered];
+  const stale = new Set(ordered.flatMap((key) => STALE_SECTION_KEY.exec(key)?.[1] ?? STALE_CLAIM_KEY.exec(key)?.[1] ?? []));
+  const folded = [UNCOMPARED_KEY, STALE_SECTION_KEY, STALE_CLAIM_KEY, ...(uncompared || stale.size ? [UNCOMPARED_TITLE] : []), ...(stale.size ? [STALE_SECTION_FRAME] : [])];
+  const listed = ordered.filter((key) => !folded.some((re) => re.test(key)));
   const { lines, shown } = keyLines(listed, assertions, locations, SHOW);
+  const named = [...stale].slice(0, LOCATIONS).join(", ");
   return {
     lines: [
       ...lines,
       ...(listed.length > shown ? [`... ${listed.length - shown} more new; all of them: npm run verify -- --last`] : []),
+      ...(stale.size ? [`stale stamps of ${stale.size} section(s) or group(s): ${named}${stale.size > LOCATIONS ? ", …" : ""} (${LAST_LOG_REL})`] : []),
       ...(uncompared ? [`${uncompared} claimed sentence(s) or group(s) not compared yet: a reader compares them (${LAST_LOG_REL})`] : []),
+      ...(ordered.length && !listed.length ? ["nothing else is new"] : []),
     ],
     listed,
     shown,

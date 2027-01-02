@@ -302,10 +302,31 @@ describe("verify's new keys", () => {
     const { printed, closing } = reusedFailure("main", "a run", keys, [], [])!;
     assert.match(printed[0]!, /FAIL, 28 new/);
     assert.equal(printed.length, 5);
-    assert.match(printed[1]!, /is of what is no longer there$/);
-    assert.equal(printed[2], `  ${lint}`);
+    assert.equal(printed[1], `  ${lint}`);
+    assert.equal(printed[2], "  stale stamps of 1 section(s) or group(s): a.md#gone (tmp/logs/verify-last.log)");
     assert.match(printed[3]!, /^ {2}25 claimed sentence\(s\) or group\(s\) not compared yet: a reader compares them \(tmp\/logs\/verify-last\.log\)$/);
     assert.equal(closing.match(/a\.md#s\d+: /g)?.length, 25);
+  });
+
+  it("counts the sections with a stale stamp on one line, says when nothing else is new, and still fails with every key in the closing list", () => {
+    const section = (at: string) => [
+      `docs/grammar/beginner/${at} (src/grammar/core.ts): the rows changed since the stamp (first stamp by agent 2026-12-07)`,
+      "  no field the block shows differs: a field it leaves out changed (a later witness, a same or differ pair)",
+      " sentences those rows quote:",
+      '  row.one: "A sentence." (#one)',
+      " agent summary: none",
+      `  confirm: npm run grammar-rows -- --confirm ${at}`,
+    ];
+    const lines = ["Section stamps the rows no longer match; read each section's prose and summary (list in tmp/logs/x.txt):", ...section("a.md#one"), ...section("b.md#two"), "… 3 more line(s) in the list", "confirm (2): npm run grammar-rows -- --confirm a.md#one b.md#two"];
+    const stamps = jobKeys({ label: "grammar rows", ok: false, lines });
+    const alone = reusedFailure("main", "a run", stamps, [], [])!;
+    assert.match(alone.printed[0]!, new RegExp(`FAIL, ${stamps.length} new`));
+    assert.deepEqual(alone.printed.slice(1, 3), ["  stale stamps of 2 section(s) or group(s): a.md#one, b.md#two (tmp/logs/verify-last.log)", "  nothing else is new"]);
+    assert.ok(stamps.every((key) => alone.closing.includes(key)));
+    const other = jobKeys({ label: "grammar rows", ok: false, lines: ["docs/grammar/beginner/a.md#one: the block is missing"] });
+    const beside = reusedFailure("main", "a run", [...stamps, ...other], [], [])!.printed;
+    assert.equal(beside[1], `  ${other[0]}`);
+    assert.ok(!beside.includes("  nothing else is new"));
   });
 
   it("--changed: says that a baseline from before the fork from main may miss main's own errors, and nothing of another", () => {
