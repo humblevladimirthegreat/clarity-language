@@ -67,6 +67,10 @@ Parts, in order: Part 1, Answers, *should* and sakes; Part 2, Conditions, reason
 
 **Files:** `src/interpret/read-terms.ts`, `src/grammar/relations/core.ts`
 
+## Dropped
+
+- "`npm run full-check -- --check truth-check` fails on `main`", the nine answers: fixed by 83f01beed (the rule of `zazozon vowurol hual thawethom.` says that the act always happens, as its page does) and 9eda587e8 (a `derl` clause ends with its sentence, so `har` in the next one is no blank of it). `npm run truth-check -- --rows sake.stance.back` and `--sentences` on the ninth find no difference.
+
 ## Definition of Done
 
 - Part 1: every item is fixed, or listed under `## Dropped` with its reason
