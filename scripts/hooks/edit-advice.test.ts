@@ -118,6 +118,7 @@ describe("edit-advice: this project's advice at an edit or a Bash call", () => {
     assert.match(warning.text, /`UPDATE_GOLDEN=1 npm test -- src\/grammar\/expand-rows\.test\.ts`/);
     assert.match(warning.text, /`npm run grammar-rows -- --render --write`/);
     assert.match(warning.text, /`confirm \(N\):` line/);
+    assert.match(warning.text, /To read a row's fields, run `npm run -s grammar-rows -- --show ID…`/);
     assert.match(warning.text, /`npm run -s grammar-rows -- --check --render --prose > tmp\/scratch\/grammar-rows\.log && npm run -s page-readers && npm run -s grammar-exceptions -- --check && npm run -s verify -- --changed`/);
     assert.match(warning.text, /`grep -nE -A5 '\[1-9\]\[0-9\]\* finding\|no verdict on a judged' tmp\/scratch\/grammar-rows\.log`/);
     assert.match(warning.text, /only gives a reason or an example takes a `prose\.noise` entry, not a row's cite/);

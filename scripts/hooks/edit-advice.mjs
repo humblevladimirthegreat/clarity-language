@@ -228,7 +228,8 @@ export const WARNINGS = [
     text:
       "grammar-row-edit: before the next verify, scoped or full, when you meant the row change, run `UPDATE_GOLDEN=1 npm test -- src/grammar/expand-rows.test.ts` " +
       "(read the golden's diff) and `npm run grammar-rows -- --render --write` (in a unit worktree leave this one to the merge). When it prints a " +
-      "`confirm (N):` line, read those sections, then run that line. After each row edit, an edit of a row's note or a fix after a failed verify included, start " +
+      "`confirm (N):` line, read those sections, then run that line. To read a row's fields, run `npm run -s grammar-rows -- --show ID…`, which clips its long " +
+      "cites, not `grep` or `sed` over `src/grammar/`. After each row edit, an edit of a row's note or a fix after a failed verify included, start " +
       "the next verify as `npm run -s grammar-rows -- --check --render --prose > tmp/scratch/grammar-rows.log && npm run -s page-readers && npm run -s grammar-exceptions -- --check && npm run -s verify -- --changed`, or with " +
       "the full `npm run -s verify` in its place when the last cluster takes no scoped one. When the edit changed a summary's sentence, join `npm run -s lint:agent-summaries` (about 5 s) in front " +
       "of that line, again after each later edit. In a unit worktree, where stale blocks and " +
