@@ -23,16 +23,13 @@ const ask = (text: string, question: string) => follows(logOf(text), readText(qu
 describe("translate: a part the program does not hold is reported, and its reading stays", () => {
   it("names each dropped part by its words", () => {
     const cases: [string, string[]][] = [
-      // A detail of a name, a call or a landmark, and a landmark or a degree on a thing's own word.
+      // A detail of a name, a call or a landmark, and a landmark on a thing's own word.
       [ab("zalazun gaham blazahol vowurol."), [ab('detail overlay:of_relation:adjective "gaham blazahol"', "gaham blazahol")]],
       [ab("yalazun guzemel."), [ab('detail slot:adj "guzemel"', "guzemel")]],
       [ab("zodozel om blazozon gelazem vezuvel."), [ab('detail slot:adj "gelazem"', "gelazem")]],
       [ab("zazozon venumuthel blalazun."), [ab('detail slot:hosted "blalazun"', "blalazun")]],
-      [ab("zededel wegeron gabedul."), [ab('detail slot:nextDescriber "wegeron"', "wegeron")]],
       // How far a cause goes: the cause and what it brought about stay claimed.
       [ab("zahelan vudurul wuhuram thahum blerulal."), [ab('detail slot:nextDescriber "wuhuram"', "wuhuram")]],
-      // A stage on a name's adjective: the quality is written, and *already* is not.
-      [ab("zazozon dahelan wawum guzemel vayebel."), [ab('frame overlay:phasal:nextDescriber "wawum"', "wawum")]],
       // A number that counts nothing, and a set's kind written as its root alone.
       [ab("zodozel growal vowurol."), [ab('detail lexReading:number "growal"', "growal")]],
       [ab("zual gaham blanaham vowurol."), [ab('detail overlay:of_relation:adjective "gaham blanaham"', "gaham blanaham")]],

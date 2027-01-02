@@ -69,7 +69,7 @@ export const impliedStage = (tr: Translator, reading: Reading, stage: PhaseName)
 const STAGED = new WeakMap<Translator, { still: boolean; stopped: { id: string; act: string }[] }>();
 
 /** Record a phase word's stage over the claim `h`, for {@link stageSection}. `id` is the reading's as the program writes it. */
-function noteStage(tr: Translator, reading: Reading, stage: PhaseName, h: Head, id: string): void {
+export function noteStage(tr: Translator, reading: Reading, stage: PhaseName, h: Pick<Head, "text" | "claim">, id: string): void {
   const noted = STAGED.get(tr) ?? { still: false, stopped: [] };
   if (stage === "still") noted.still = true;
   // A question's *no longer* is about the time the log's claims are, so it lapses none.

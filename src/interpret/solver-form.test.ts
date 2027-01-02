@@ -173,19 +173,16 @@ describe("solver form: a restrictor on the one adjective a sentence says (restri
     });
   }
 
-  it("MAY on the one adjective claims nothing of it, and a word with no twin on the clause has no row", async () => {
-    assert.deepEqual(left(ab("zazozon womam guzemel.")), []);
+  it("MAY on the one adjective claims nothing of it, and a word with no twin on the clause stays on the adjective", async () => {
+    for (const said of [ab("zazozon womam guzemel."), ab("zazozon wewom guzemel."), ab("zazozon weyum guzemel.")]) assert.deepEqual(left(said), [], said);
     await check(ab("zazozon womam guzemel."), { [ab("zazozon guzemel.")]: "unknown" });
-    assert.deepEqual([ab("zazozon wewom guzemel."), ab("zazozon weyum guzemel.")].flatMap(left), ["noRow overlay:cause:nextDescriber", "noRow overlay:notional:nextDescriber"]);
+    await check(ab("zazozon wewom guzemel."), { [ab("zazozon wewom guzemel.")]: "yes", [ab("zazozon guzemel.")]: "yes" });
+    await check(ab("zazozon weyum guzemel."), { [ab("zazozon weyum guzemel.")]: "yes", [ab("zazozon guzemel.")]: "unknown" });
   });
 
-  it("beside a word on the clause it limits less than the sentence, and has no row", () => {
-    assert.deepEqual(left(ab("zazozon wal guzemel hanurul.")), ["noRow lexReading:restrictor:nextDescriber"]);
-  });
-
-  it("beside a verb or a second adjective it is no word of the sentence: a noun's adjective has it (adjective-words.ts), and a name's is reported", () => {
-    assert.deepEqual(left(ab("zodozel wal guzemel veruvol.")), []);
-    for (const said of [ab("zazozon wal guzemel vowurol."), ab("zazozon wal guzemel gadamul.")]) assert.deepEqual(left(said), ["dropped slot:adj"], said);
+  it("beside a word on the clause, a verb or a second adjective it limits less than the sentence, and stays on the adjective", async () => {
+    for (const said of [ab("zazozon wal guzemel hanurul."), ab("zodozel wal guzemel veruvol."), ab("zazozon wal guzemel vowurol."), ab("zazozon wal guzemel gadamul.")]) assert.deepEqual(left(said), [], said);
+    await check(ab("zazozon wal guzemel hanurul."), { [ab("zazozon guzemel hanurul.")]: "no", [ab("zazozon guzemel.")]: "unknown" });
   });
 
   it("one under MAY claims nothing of the quality", async () => {

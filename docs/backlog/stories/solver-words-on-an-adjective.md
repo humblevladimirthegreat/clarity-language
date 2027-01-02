@@ -76,6 +76,12 @@ The refill settled these by its own recommendation (`agent-ideas.md#settled-deci
 
 **Files:** `src/interpret/translate.ts`, `src/interpret/match.ts`, `src/interpret/translate-marks.ts`, `docs/meta/solver.md`, and the tests beside them
 
+## Dropped
+
+- `war`, `wer` and `wur` before an adjective, with a `/w/` restrictor on `-m`: the same words on `/h/` have no row either, so `solver-reads-taught-words` gives both their row at once. A word with no entry stays `noRow`.
+- `wual` with occasions (*always sleepy but when it rains*) and a graded restrictor (`wamezem wal`): no page says what either leaves of the one adjective.
+- *Can* on one adjective of a list (`zazozon wodaxam guzemel gelazem gal.`) stays `noRow`: a claim of one adjective with *can* is the clause's own *can*, and the matcher takes the word for that one's.
+
 ## Definition of Done
 
 - Every idea is built, or listed under `## Dropped` with its reason.

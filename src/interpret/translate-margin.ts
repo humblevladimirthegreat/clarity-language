@@ -17,6 +17,7 @@
  * denies nothing of anyone else; `match()` keeps it from answering a question about the plain adjective.
  */
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
+import { wordRows } from "./translate-adjective.js";
 import { pool as poolClaim } from "./translate-conditions.js";
 import { plainView } from "./translate-helpers.js";
 import { only } from "./translate-holder.js";
@@ -89,7 +90,8 @@ export function bareClaimsOf(tr: Translator, reading: Reading, claim: Claim): Ba
 
 /**
  * Row 94 on a claim: `text`, the term of `claim`, brings the claim without the word, denied for *almost*. `member`: the
- * claim about one member of a joined role, which `ctx.subst` writes, as a question is matched against it.
+ * claim about one member of a joined role, which `ctx.subst` writes, as a question is matched against it. What any other
+ * word before its predicate adjective brings comes with it ({@link wordRows}).
  */
 export function marginRows(tr: Translator, reading: Reading, text: string, claim: Claim, ctx: Ctx, member?: Claim): void {
   if (ctx.wrap && !plainView(ctx.wrap)) return;
@@ -100,6 +102,7 @@ export function marginRows(tr: Translator, reading: Reading, text: string, claim
     tr.fromRow(plain, 94, { when: margin.name, values: { M: m, T: text }, wrap: (t) => tr.w(ctx, t) });
     poolClaim(tr, reading, m, members?.[i]?.claim ?? bare, margin.name === "almost" ? -1 : 1);
   }
+  wordRows(tr, reading, text, claim, ctx, member);
 }
 
 /** The margin word right before a restrictor, if it has one. */

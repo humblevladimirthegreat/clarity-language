@@ -62,3 +62,49 @@ describe("adjective words: on a noun's adjective", () => {
     for (const word of [ab("war"), ab("wer"), ab("wur"), ab("wamezem wal")]) assert.deepEqual(leftFor(sees(`${word} ${ab("guzemel")}`)), ["noRow slot:adj"], word);
   });
 });
+
+describe("adjective words: on an adjective a sentence says of someone", () => {
+  const plain = ab("zazozon guzemel.");
+
+  it("a degree word is part of what is said, and the adjective holds beside it (very-and-slightly.md#grading-a-quality)", async () => {
+    for (const word of [ab("wamezem"), ab("welazem"), ab("wuhuram"), ab("wemem"), ab("wagom")]) await answers(`${ab("zazozon")} ${word} ${ab("guzemel.")}`, { [plain]: "yes", [`${ab("zazozon")} ${word} ${ab("guzemel.")}`]: "yes", [ab("zazozon wadowem guzemel.")]: "unknown" });
+    await answers(ab("zazozon waburom guzemel."), { [plain]: "unknown" });
+    await answers(ab("zalazun hewem blazozon vemowul. zazozon wewer guzemel."), { [plain]: "unknown" });
+  });
+
+  it("*not very* leaves the adjective open, and so does *very* in a condition that only the adjective meets", async () => {
+    await answers(ab("zazozon welazem guzemel gul."), { [plain]: "unknown", [ab("zazozon welazem guzemel.")]: "no" });
+    await answers(ab("zalazun vehohel thohem blarl zazozon welazem guzemel. zazozon guzemel."), { [ab("zalazun vehohel.")]: "unknown" });
+    await answers(ab("zalazun vehohel thohem blarl zazozon guzemel. zazozon welazem guzemel."), { [ab("zalazun vehohel.")]: "yes" });
+  });
+
+  it("a word on one of a list is about that one, and a question with it alone finds it", async () => {
+    const listed = (word: string): string => `${ab("zazozon")} ${word} ${ab("guzemel gelazem gal.")}`;
+    const alone = (word: string): string => `${ab("zazozon")} ${word} ${ab("guzemel.")}`;
+    for (const [word, holds] of [[ab("wawum"), "yes"], [ab("wuvum"), "no"], [ab("welom"), "no"], [ab("waram"), "yes"], [ab("welam"), "unknown"]] as const) await answers(listed(word), { [plain]: holds, [alone(word)]: "yes", [ab("zazozon gelazem.")]: "yes" });
+    await answers(listed(ab("wal")), { [plain]: "no", [ab("zazozon gelazem.")]: "yes" });
+    await answers(listed(ab("wevum")), { [plain]: "yes", [ab("zazozon gelazem.")]: "yes" });
+    await answers(listed(ab("womam")), { [plain]: "unknown", [ab("zazozon gelazem.")]: "yes" });
+    // *Can* in a list has no row, since a claim of one adjective with it is the clause's own *can*.
+    assert.deepEqual(leftFor(listed(ab("wodaxam"))), ["noRow xFamily:ability"]);
+  });
+});
+
+describe("adjective words: on a name's adjective beside a verb", () => {
+  const beside = (word: string): string => `${ab("zazozon")} ${word} ${ab("guzemel vezuvel.")}`;
+  const alone = (word: string): string => `${ab("zazozon")} ${word} ${ab("guzemel.")}`;
+
+  it("the name's own claim has the word, and the act stands", async () => {
+    for (const [word, holds] of [
+      [ab("wawum"), "yes"], [ab("wuvum"), "no"], [ab("welom"), "no"], [ab("waram"), "yes"], [ab("welam"), "unknown"], [ab("wal"), "no"], [ab("wual"), "yes"],
+      [ab("wewom"), "yes"], [ab("weyum"), "unknown"], [ab("wodaxam"), "unknown"], [ab("wodaxum"), "no"], [ab("welazem"), "yes"], [ab("waburom"), "unknown"], [ab("wruwul"), "no"],
+    ] as const) await answers(beside(word), { [ab("zazozon guzemel.")]: holds, [alone(word)]: "yes", [beside(word)]: "yes", [ab("zazozon vezuvel.")]: "yes", [ab("zalazun guzemel.")]: "unknown" });
+    await answers(beside(ab("wevum")), { [ab("zazozon guzemel.")]: "yes", [beside(ab("wevum"))]: "yes", [beside(ab("wugem"))]: "unknown" });
+    await answers(beside(ab("womam")), { [ab("zazozon guzemel.")]: "unknown", [ab("zazozon vezuvel.")]: "yes" });
+  });
+
+  it("a word shared by two names is about each, and one under a holder is the holder's", async () => {
+    await answers(ab("zazozon zalazun zal wuvum guzemel vezuvel."), { [ab("zazozon guzemel.")]: "no", [ab("zalazun guzemel.")]: "no" });
+    await answers(ab("theyomalazun zazozon wuvum guzemel vezuvel."), { [ab("zazozon guzemel.")]: "unknown", [ab("theyomalazun zazozon guzemel.")]: "no" });
+  });
+});

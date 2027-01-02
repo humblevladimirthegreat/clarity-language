@@ -31,9 +31,10 @@ type Reach = "every" | "itself" | "plain";
 
 /**
  * A word's term: what stands around the adjective's own, `still("guzemel")`, as the same word's wrap of a claim or, where
- * a claim has no such wrap, as a functor of its own; or `beside` for a word kept as a mark of the sentence (translate-marks.ts).
+ * a claim has no such wrap, as a functor of its own, with the `marker` the word on a claim is written as; or `beside` for a
+ * word kept as a mark of the sentence (translate-marks.ts).
  */
-export type WordTerm = Wrap | { kind: "word"; functor: string } | "beside";
+export type WordTerm = Wrap | { kind: "word"; functor: string; marker?: "always" | "never" } | "beside";
 
 /** One kind of word. */
 type Entry = {
@@ -90,6 +91,9 @@ const bare = (f: Frame): boolean => !f.hosted && !f.inner?.length && !f.content?
 /** Whether a word brings nothing of its own and no word grades it. The unpicked marker (`wohevem womam`) takes back only what the ending says, as the middle ending does. */
 const alone = (f: Frame): boolean => bare(f) && !f.party && !f.details?.some((d) => !d.key.startsWith("overlay:unpicked:"));
 
+/** Read at each seat, in every sentence. */
+const EVERYWHERE: Entry["at"] = { noun: "every", said: "every", listed: "every" };
+
 /**
  * A mood word on `/w/`: "the same word goes on `/w/`" and covers the one adjective (mood-on-one-adjective.md#mood-on-adjective),
  * so it does to the adjective what it does to a whole claim. `plain` is what it leaves of that.
@@ -97,7 +101,7 @@ const alone = (f: Frame): boolean => bare(f) && !f.party && !f.details?.some((d)
 const mood = (plain: Plain, term: (f: Frame) => WordTerm): Entry => ({
   term: (f) => (alone(f) ? term(f) : undefined),
   plain: () => plain,
-  at: { noun: "every" },
+  at: EVERYWHERE,
   name: (f) => glossOf(f).split("-")[0],
   graded: true,
 });
@@ -141,7 +145,7 @@ const WORDS: Readonly<Record<string, Entry>> = {
       return name && bare(f) ? { kind: "phase", name } : undefined;
     },
     plain: (f) => (lapsed(stageOf(f)) ? "denied" : "holds"),
-    at: { noun: "every", listed: "every" },
+    at: EVERYWHERE,
     name: glossOf,
     graded: true,
   },
@@ -160,10 +164,10 @@ const WORDS: Readonly<Record<string, Entry>> = {
   "lexReading:restrictor:nextDescriber": {
     term: (f) => {
       const functor = timesOf(f);
-      return functor && { kind: "word", functor };
+      return functor && { kind: "word", functor, ...(functor !== "only" && { marker: functor }) };
     },
     plain: (f) => ({ never: "denied", always: "holds", only: "open" } as const)[timesOf(f) ?? "only"],
-    at: { noun: "every" },
+    at: EVERYWHERE,
     name: (f) => `${timesOf(f)} ${occasionsOf(f)?.join(" ")}`,
   },
 };
@@ -179,8 +183,8 @@ export function adjectiveWord(d: Detail): AdjectiveWord | undefined {
 /** The words of each kind on an adjective, read or not. */
 const wordsOn = (d: Detail): Map<Entry, Frame> => new Map((d.frames ?? []).flatMap((f): [Entry, Frame][] => (WORDS[f.key] ? [[WORDS[f.key]!, f]] : [])));
 
-/** An adjective graded by `wewem`: it names the scale and claims only the match (relations.md#likeness). */
-const likened = (d: Detail): boolean => d.key === "slot:adj" && !!d.details?.some((x) => x.key === "slot:likeness");
+/** An adjective graded by `wewem`, or by a resume of a likeness (`zalazun hewem blazozon vemowul. zarowel wewer gelazem.`): it names the scale and claims only the match (relations.md#likeness). */
+const likened = (d: Detail): boolean => d.key === "slot:adj" && !!d.details?.some((x) => x.values["gloss"] === "like");
 
 /**
  * Whether a stated adjective says what an asked one asks, by the words before the two: a word asked for is the word
