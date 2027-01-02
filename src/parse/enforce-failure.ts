@@ -4,6 +4,7 @@
 import { tokenMatcher, type IToken } from "chevrotain";
 import type { ConstructionRow, FailurePattern, FailureToken } from "../grammar/types.js";
 import type { RejectionId } from "../grammar/ids.generated.js";
+import type { TokenizeSegment } from "../forms/tokenize.js";
 import { grammarRow } from "./enforce-rows.js";
 import { allTokens, Bang, IslandClose, IslandOpen, Period, QMark, type AgebenTokenType } from "./tokens.js";
 
@@ -29,18 +30,41 @@ function takes(id: string, place: FailureToken, token: IToken): boolean {
   return place.not ? !of : of;
 }
 
+/** What an item of a text is to the island braces: it opens one, closes one, or ends the sentence; any other item is none. */
+export type BraceStep = "open" | "close" | "end" | undefined;
+
+/** A brace fault (`FailurePattern.depth`) and the item it stands at: none when a `{` is still open at the text's end. */
+export type BraceFault<T> = { depth: "below" | "open"; item?: T };
+
 /**
  * The first brace fault in text order (`FailurePattern.depth`): `below` at a `}` with no `{` open, `open` at a
- * sentence's end mark with a `{` open, or at the text's end (no token). None: the braces pair up.
+ * sentence's end mark with a `{` open, or at the text's end (no item). None: the braces pair up. The items are a
+ * sentence's tokens, or the segments of a cite's or an aside's inside ({@link segmentBraceFault}).
  */
-function braceFault(tokens: readonly IToken[]): { depth: "below" | "open"; token?: IToken } | undefined {
+function braceFault<T>(items: readonly T[], stepOf: (item: T) => BraceStep): BraceFault<T> | undefined {
   let depth = 0;
-  for (const token of tokens) {
-    if (tokenMatcher(token, IslandOpen)) depth += 1;
-    else if (tokenMatcher(token, IslandClose) && --depth < 0) return { depth: "below", token };
-    else if ((tokenMatcher(token, Period) || tokenMatcher(token, QMark) || tokenMatcher(token, Bang)) && depth > 0) return { depth: "open", token };
+  for (const item of items) {
+    const step = stepOf(item);
+    if (step === "open") depth += 1;
+    else if (step === "close" && --depth < 0) return { depth: "below", item };
+    else if (step === "end" && depth > 0) return { depth: "open", item };
   }
   return depth > 0 ? { depth: "open" } : undefined;
+}
+
+/** A token's {@link BraceStep}. */
+function tokenStep(token: IToken): BraceStep {
+  if (tokenMatcher(token, IslandOpen)) return "open";
+  if (tokenMatcher(token, IslandClose)) return "close";
+  return [Period, QMark, Bang].some((type) => tokenMatcher(token, type)) ? "end" : undefined;
+}
+
+/** The first brace fault of a text split into segments, as a cite's inside is, which the outer parse reads as one word. */
+export function segmentBraceFault(segments: readonly TokenizeSegment[]): BraceFault<TokenizeSegment> | undefined {
+  return braceFault(segments, (segment) => {
+    if (segment.kind === "islandEdge") return segment.open ? "open" : "close";
+    return segment.kind === "punct" ? "end" : undefined;
+  });
 }
 
 /**
@@ -50,8 +74,8 @@ function braceFault(tokens: readonly IToken[]): { depth: "below" | "open"; token
  */
 function matchTokens(id: string, pattern: FailurePattern, tokens: readonly IToken[], at: number): IToken[] | undefined {
   if (pattern.depth !== undefined) {
-    const fault = braceFault(tokens);
-    return fault?.depth === pattern.depth ? (fault.token ? [fault.token] : []) : undefined;
+    const fault = braceFault(tokens, tokenStep);
+    return fault?.depth === pattern.depth ? (fault.item ? [fault.item] : []) : undefined;
   }
   let named = at;
   const past = typesOf(id, pattern.past ?? []);

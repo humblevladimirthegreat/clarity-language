@@ -91,7 +91,7 @@ The quote trails off as before. Only one span is open here, so that one is what 
 | `d[…|]` | close every open cite and aside | sweep everything | `\|` one bar through every bracket |
 | `d[…#|]` | editorial, then close all | | write `#` first, then `\|` |
 
-`#` is how faulty wording goes into a cite: without it, a cite's words must be Ageben. Each mark is written once, just inside the closing bracket, so a doubled `#` or a stray `|` among the words of a cite or an aside is refused, with `#` or without.
+`#` is how faulty wording goes into a cite: without it, a cite's words must be Ageben. An island opened in a cite must also close in it, unless the cite ends with `#` or `|`. Each mark is written once, just inside the closing bracket, so a doubled `#` or a stray `|` among the words of a cite or an aside is refused, with `#` or without.
 
 Neither mark closes an [opaque span](/spans#loans): its <code>&lt;…&gt;</code> keeps its text as spelled, `#` and `|` included, and closes only at its own <code>&gt;</code>. In this sentence `#` belongs to the name of a programming language:
 

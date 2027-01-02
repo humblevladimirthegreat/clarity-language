@@ -7,12 +7,12 @@ import { describe, it } from "node:test";
 import type { IToken } from "chevrotain";
 
 import type { ConstructionRow, FailurePattern } from "../grammar/types.js";
-import { failureRow, readFailureRows } from "./enforce-failure.js";
+import { failureRow, readFailureRows, segmentBraceFault } from "./enforce-failure.js";
 import { enforceTones } from "./enforce-word.js";
 import { markContext } from "./mark-context.js";
 import { SentenceParseError } from "./sentence-shapes.js";
 import { parseSentenceTokensWithCst } from "./sentence-parser.js";
-import { tokenizeUtterance } from "../forms/tokenize.js";
+import { segmentUtterance, tokenizeUtterance } from "../forms/tokenize.js";
 import { loadDefaultTables } from "./default-tables.js";
 import { ab } from "../ageben-marks.js";
 
@@ -81,6 +81,23 @@ describe("enforce-failure: the failed-parse reader", () => {
     assert.deepEqual(
       cases.map(([rows, text]) => named(rows, text)),
       cases.map(([, , expected]) => expected),
+    );
+  });
+
+  it("finds the same first brace fault in a text's segments", () => {
+    const cases: [string, string | undefined][] = [
+      [ab("zalazun vayebel { hogugem dodozel }."), undefined],
+      [ab("zalazun vayebel { hogugem dodozel"), "open at the end"],
+      [ab("zalazun vayebel { hogugem dodozel. zahelan } vowurol."), "open at punct"],
+      [ab("zalazun vayebel } hogugem dodozel {"), "below at islandEdge"],
+      ["<a { b>", undefined],
+    ];
+    assert.deepEqual(
+      cases.map(([text]) => {
+        const fault = segmentBraceFault(segmentUtterance(text, tables.inventory));
+        return fault && `${fault.depth} at ${fault.item?.kind ?? "the end"}`;
+      }),
+      cases.map(([, expected]) => expected),
     );
   });
 
