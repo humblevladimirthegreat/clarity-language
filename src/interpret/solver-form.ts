@@ -27,8 +27,15 @@
  * nothing of someone but that adjective, the two limit the same claim: `zazozon werulal wal guzemel.` is
  * `zazozon guzemel herulal hal.` (*sleepy only when it rains*). Beside a verb, a second adjective or a word on the clause, the
  * `/w/` one limits less than the clause, and stays as it was read.
+ *
+ * **A mood word on that one adjective.** A word that says how things stand or how you know it covers the sentence on its
+ * own letter, and on `/w/` "covers only that adjective" (already-still-yet.md#stage-of-change), which here is all there is:
+ * `zazozon wuvum guzemel.` is `zazozon huvum guzemel.` (*is no longer sleepy*), and `zazozon wevum guzemel.` is
+ * `thevum zazozon guzemel.` CAUSE is no such word, since on the
+ * sentence it needs a hinge after it, nor is NOTIONAL, whose imagined scene is the whole sentence's.
  */
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
+import { stageOf } from "./adjective-words.js";
 import { inRole } from "../forms/word-reads.js";
 import type { LexWord } from "../parse/types.js";
 import { rowOf } from "./classes.js";
@@ -175,10 +182,23 @@ function soleAdjective({ claim }: Reading): Detail | undefined {
   return rest.length ? undefined : adjective;
 }
 
-/** Rewrites a `/w/` restrictor on a clause's one adjective as the `/h/` restrictor on the clause, as this file's head says. */
-function restrictedAdjective(reading: Reading): void {
+/** The key each `/w/` word has as the clause's own word, by its key before an adjective. */
+const ON_CLAUSE: Readonly<Record<string, string>> = {
+  "lexReading:restrictor:nextDescriber": "lexReading:restrictor",
+  "overlay:phasal:nextDescriber": "overlay:phasal:adverb",
+  "overlay:residue:nextDescriber": "overlay:residue:adverb",
+  "overlay:former_climate:nextDescriber": "overlay:former_climate:adverb",
+  "overlay:evidential:nextDescriber": "overlay:evidential:stance",
+  "overlay:may:nextDescriber": "overlay:may:stance",
+};
+
+/** The key `frame` has as the clause's word: *not yet* is a stance word (`thelom`), as the other stages are not. */
+const clauseKey = (frame: Frame): string => (stageOf(frame) === "notyet" ? "overlay:phasal:stance" : ON_CLAUSE[frame.key]!);
+
+/** Rewrites a restrictor or a mood word on a clause's one adjective as the same word on the clause, as this file's head says. */
+function wordOfAdjective(reading: Reading): void {
   const adjective = soleAdjective(reading);
-  const limits = adjective?.frames?.filter((f) => f.key === "lexReading:restrictor:nextDescriber") ?? [];
+  const limits = adjective?.frames?.filter((f) => ON_CLAUSE[f.key]) ?? [];
   const [frame] = limits;
   // An asked one (`yel war guzemel zahelan`) is the question's blank (fill-ask-jobs.md#when), and says nothing of a time.
   if (!adjective || !frame || limits.length > 1 || frame.values["ask"]) return;
@@ -189,8 +209,9 @@ function restrictedAdjective(reading: Reading): void {
   else delete adjective.frames;
   if (details.length) adjective.details = details;
   else delete adjective.details;
-  const { anchor } = rowOf("lexReading:restrictor");
-  Object.assign(frame, { key: "lexReading:restrictor", anchor, values: { ...frame.values, pos: ROLE.adverb } }, occasions && { occasions });
+  const key = clauseKey(frame);
+  const { anchor } = rowOf(key);
+  Object.assign(frame, { key, anchor, values: { ...frame.values, ...(frame.values["pos"] && { pos: ROLE.adverb }) } }, occasions && { occasions });
   reading.claim.details.push(...(occasions ?? []));
   // On the adjective's own word it limits the least of all, so each other word on the clause covers it.
   for (const over of reading.frames) reading.order.push({ over, under: frame, kind: "rule", anchors: [anchor] });
@@ -201,7 +222,7 @@ function restrictedAdjective(reading: Reading): void {
 export function solverForm(reading: Reading): void {
   zeroCounts(reading);
   listsInLists(reading);
-  restrictedAdjective(reading);
+  wordOfAdjective(reading);
   neverSo(reading);
 }
 

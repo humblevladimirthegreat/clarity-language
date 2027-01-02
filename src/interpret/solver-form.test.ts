@@ -155,6 +155,30 @@ describe("solver form: a restrictor on the one adjective a sentence says (restri
     });
   }
 
+  for (const [onW, onClause, plain] of [
+    [ab("zazozon wavem guzemel."), ab("zazozon havem guzemel."), "yes"],
+    [ab("zazozon wawum guzemel."), ab("zazozon hawum guzemel."), "yes"],
+    [ab("zazozon wuvum guzemel."), ab("zazozon huvum guzemel."), "no"],
+    [ab("zazozon welom guzemel."), ab("zazozon thelom guzemel."), "no"],
+    [ab("zazozon wevum guzemel."), ab("zazozon thevum guzemel."), "yes"],
+    [ab("zazozon webal guzemel."), ab("zazozon thebal guzemel."), "yes"],
+    [ab("zazozon waram guzemel."), ab("zazozon haram guzemel."), "yes"],
+    [ab("zazozon welam guzemel."), ab("zazozon helam guzemel."), "unknown"],
+  ] as const) {
+    it(`${onW} is ${onClause} (mood-on-one-adjective.md#mood-on-adjective)`, async () => {
+      for (const said of [onW, onClause]) {
+        assert.deepEqual(left(said), [], said);
+        await check(said, { [onW]: "yes", [onClause]: "yes", [ab("zazozon guzemel.")]: plain });
+      }
+    });
+  }
+
+  it("MAY on the one adjective claims nothing of it, and a word with no twin on the clause has no row", async () => {
+    assert.deepEqual(left(ab("zazozon womam guzemel.")), []);
+    await check(ab("zazozon womam guzemel."), { [ab("zazozon guzemel.")]: "unknown" });
+    assert.deepEqual([ab("zazozon wewom guzemel."), ab("zazozon weyum guzemel.")].flatMap(left), ["noRow overlay:cause:nextDescriber", "noRow overlay:notional:nextDescriber"]);
+  });
+
   it("beside a word on the clause it limits less than the sentence, and has no row", () => {
     assert.deepEqual(left(ab("zazozon wal guzemel hanurul.")), ["noRow lexReading:restrictor:nextDescriber"]);
   });
