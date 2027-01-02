@@ -17132,3 +17132,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /verify -- [^;&|]*--lints/` or `phase-owner: report /verify: FAIL/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-349 Name grammar-rows --show in the row-edit warning
+
+- **Tier:** unattended
+- **Applied:** 2027-01-02, `b7d4c9845`, `tips-from_parser-follow-ups-2026-12-28.md` #4 (sketch 4)
+- **Cause:** in `parser-follow-ups-2026-12-28` 39 calls that searched or sliced `src/grammar/` returned 6,000 characters or more each and carried about 830k, since a row's claims and quoted cites are long lines; P3 wrote a script to print a row by its id, and P2 to P5 each wrote a `sed` that shortens the quotes (high confidence on the cause, low on the amount). OPT-340 has since added the flag the sketch asks for, `--show`, but no warning named it
+- **Change:** `scripts/hooks/edit-advice.mjs` (the `grammar-row-edit` warning names `grammar-rows -- --show ID…` for reading a row's fields), `scripts/hooks/edit-advice.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 300k weighted tokens per run of some five phases that edit grammar rows
+- **Watch:** phase owners that edit grammar rows: whether they read a row with `grammar-rows -- --show` after the warning, or still print it with `grep` or `sed` over `src/grammar/`
+- **Harm:** a clipped line that hides what the owner needed, so that it reads the row again from its file
+- **Probe:** `phase-owner: bash /(?:grep|sed) [^;&|]*src\/grammar\//` or `phase-owner: bash /grammar-rows -- [^;&|]*--show/`
+- **Status:** trial
+- **Runs:**
