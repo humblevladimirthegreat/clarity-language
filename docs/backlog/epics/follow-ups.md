@@ -98,23 +98,23 @@ The **area rule** gives each item one of five areas: the area of the first file 
    - **Rank and cap.** Rank the stories best first by benefit for the cost, and write at most **Standing:**'s `stories`. The cap is a ceiling, not a target: write fewer when the items fill fewer. The groups of the stories past the cap stay under *Left* for the next refill.
 2. Write each story with `npm run backlog -- new <id> --epic follow-ups.md --kind K --audit auto|review --areas A,B --effort E` (the areas its items change in substance, by the rule of `backlog.md#areas`; an area its items only touch with local additions or fixes is left out; the effort its hardest item needs, by `planning.md#choosing-effort`), after checking the id is free in `docs/backlog/stories/` and `docs/backlog/done/`. Give a story of several groups the kind its most groups share, or `other`. Add `--after` each open story of any epic that a group names; a runner story also goes `--after` every other story it shares a file with. Add `--cloud` only when every group in it is cloud-safe, else `--no-cloud`. Never pass `--priority`: the auditor sets the priority of an `auto` story it passes. Set `size` to the phases it needs. The body after the frontmatter holds, in order:
    - one sentence on what the story does, then: *Its items are quoted as they were found: phase 1 [checks each one](../../../.runner/node_modules/story-runner/docs/conducting.md#check-items) before its work map.*
-   - for a story of one group, `**Items:**`, each item quoted verbatim, the exact line from `## Items` (a later refill's prune matches on it), then `**Files:**`, the files the items name. For a story of several groups, a line naming its parts in order, then a `## Part N: <group name>` section per group with those two.
+   - for a story of one group, `**Items:**`, each item quoted verbatim, the exact line from `## Items` (a later refill's prune matches on it) but for a relative link, whose target gains one `../`, since a story's folder is one deeper (`../meta/a.md` becomes `../../meta/a.md`; the prune compares links without their leading `../`), then `**Files:**`, the files the items name. For a story of several groups, a line naming its parts in order, then a `## Part N: <group name>` section per group with those two.
    - `## Definition of Done`, as `- ` bullets, each prefixed `Part N:` in a story of several parts: for each group, *every item is fixed, or listed under `## Dropped` with its reason*, and the proof its kind asks for in `## Kinds`, as commands; then `npm run verify -- --changed` once, last.
-3. Write `docs/plans/run-state/{story}/S.md` with six sections, each item quoted verbatim as one bullet. Write `None.` under an empty section.
+3. Write `docs/plans/run-state/{story}/S.md` with six sections, each item quoted verbatim as one bullet, the target of a relative link with as many more `../` as its folder is deeper: two in `S.md`, one in an idea in `docs/backlog/ideas/`, and two in one in a folder under that. Write `None.` under an empty section.
    - `## Written`: under a `### <story id>` per story.
    - `## Left`: the groups not written, under their group names.
    - `## Dropped`: with the reason after the quote, on the next line.
    - `## Ideas`: under each idea's file name, the root-cause ideas first, so the user sees each shared cause before the point fixes.
    - `## Clusters`: each cluster by its file, then *shared cause* with the idea's file name, or *no shared cause* with why.
    - `## Urgent`: each group that holds an urgent item, with the reason, and each item whose tag drops, with why.
-4. Run `npm test -- .runner/node_modules/story-runner/src/backlog.test.ts`, then `npm run verify -- --changed`, and commit the stories, the ideas and `S.md` as `{story} S: write N stories`.
+4. Run `npm test -- .runner/node_modules/story-runner/src/backlog.test.ts`, and commit the stories, the ideas and `S.md` as `{story} S: write N stories`.
 
 The refill fixes nothing itself: it writes stories, ideas and its run-state file, and changes no other file before the clean-up. It deletes nothing it did not make. The refill never edits `AGENTS.md`, anything under `.claude/`, `data/`, `docs/grammar/`, `src/` or `scripts/`, `package.json`, or this epic, and never links to a file under `docs/backlog/` or `docs/plans/`: it names it by filename in backticks.
 
 ### The clean-up
 
 1. Remove from `## Items` of `docs/backlog/follow-ups.md` every item `S.md` lists under *Written*, *Dropped* or *Ideas*, matching each line exactly. Leave the items it lists under *Left*, and any item it does not name; report the second kind, since the sort should have placed it.
-2. Run `npm test -- .runner/node_modules/story-runner/src/backlog.test.ts`, then `npm run verify -- --changed`, and commit the edited `follow-ups.md` as `{story} Y: clear N items`.
+2. Run `npm test -- .runner/node_modules/story-runner/src/backlog.test.ts` again, and commit the edited `follow-ups.md` as `{story} Y: clear N items`. Then run `npm run verify -- --since main` once, for the whole branch: no `--changed` comes before it, since it checks the same files.
 
 No style pass, recall check or checkpoint work: nothing under `docs/grammar/`, `say-*.md`, `english.md` or `src/english-helper/` changes. The owner's final report ends with the line `refill: written N, auto N, items per story N to N`, and names anything that needs the user (an `other` or always-review story worth a word).
 
@@ -137,4 +137,4 @@ The `### Definition of Done` below holds with only the tagged items sorted and n
 - No item is quoted by two stories the refill wrote.
 - `## Items` of `docs/backlog/follow-ups.md` holds no item listed under *Written*, *Dropped* or *Ideas*, and still holds every item `S.md` lists under *Left*.
 - Every story the refill wrote has `priority: null`, an `audit` label its groups' tiers allow, its items quoted, the sentence that says phase 1 checks them, and a `## Definition of Done` that lets an item be fixed or dropped with its reason.
-- `npm test -- .runner/node_modules/story-runner/src/backlog.test.ts` and `npm run verify -- --changed` pass after the last edit.
+- `npm test -- .runner/node_modules/story-runner/src/backlog.test.ts` and `npm run verify -- --since main` pass after the last edit.

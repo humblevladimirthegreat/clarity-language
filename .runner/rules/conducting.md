@@ -54,6 +54,7 @@
 
 A story is **docs-only** when every file it changes is Markdown outside `docs/grammar/`. Nothing it changes reaches the site build, and `npm run verify -- --since main` runs every check that reads it (`lint meta docs` and the tests that read a changed doc). When the branch changes only files under `docs/backlog/` and `docs/plans/`, it runs only the lints that read these folders, and its result line says how many it left out. So its owner starts no baseline and edits at once:
 
+- **Fixed on `main` already.** When the map shows that `main` already holds the story's fix and its test, the story is docs-only too: the owner proves each Done item about behavior with its own command, and `npm run verify -- --since main` stands for its `npm test` and full `verify` items.
 - **No full verify.** Wherever a step calls for the `full` check (the full `npm run verify`: a phase's end, a landing, after a rebase onto `main`), it runs `npm run verify -- --since main`.
 - **A FAIL.** With no baseline, every error counts as new. When one is outside the lines the story changed, the owner runs `npm run verify -- --baseline --reuse` then and checks again, so an error already on `main` drops out.
 - **Leaving it.** Before its first other edit (code, data, a grammar page), the owner commits the checked docs work and runs the baseline, and the rules above hold from then on.
@@ -114,7 +115,7 @@ Two steps come between the registry edits the leaves reported and the rebase, in
 1. `npm run round-trip -- --lower` (or `--check` first, when the only question is whether anything rose). When it names a key that rose, sort the rise now, from its log or `npm run round-trip -- --texts KEY`. A failing text on a page this story changed and new in its diff is coverage: record it with `npm run round-trip -- --lower --accept KEY … --reason "coverage: PAGE"`, which refuses a key that is new or at 0. A text that was there before and now fails is a regression: fix it, or send it back to the leaf that caused it. `npm run round-trip` names its saved log on its last line: grep that log, and never rerun round-trip with no edit to see another part of its output.
 2. A [style tail](#style-tail), if the phase has one.
 
-When the phase's full `verify` fails, check the fixes with its `rerun: npm test -- …` line and `npm run verify -- --changed`. When it failed only on stale generated blocks and a Done item names `verify -- --since`, run the generators, commit, and run the full `verify` again, then the item with `--reuse`: with no passing run to take, the item would run whole, which takes longer than the full `verify`.
+When the phase's full `verify` fails, whatever it failed on, fix it (run the generators for a stale block), run its `rerun: npm test -- …` line, commit everything, and run the full `verify` again, never `--changed` in its place. The gate takes over a full run that passed, and so does a Done item that names `verify -- --since`, with `--reuse` added; with none, each runs whole, which takes longer. In a [session build](../node_modules/story-runner/docs/session-builds.md#landing) `--land` runs the second one.
 
 ## Rebasing
 <a id="rebasing-here"></a>

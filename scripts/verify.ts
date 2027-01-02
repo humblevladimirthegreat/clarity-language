@@ -539,6 +539,15 @@ export function backlogOnlyNote(leftOut: number | undefined, since: boolean): st
   return [`backlog-only change: ${leftOut} lint jobs that read none of it left out${since ? `, and ${SINCE_BUILD_JOBS.join(" and ")}` : ""}`];
 }
 
+/**
+ * The line that closes a full run that failed, empty for one that passed and for any other check: a scoped check in the
+ * rerun's place leaves the runner's gate no passing full run to reuse, so that it checks everything itself.
+ */
+export function fullRunAgain(options: Pick<VerifyOptions, "changed" | "fast" | "baseline">, pass: boolean): string[] {
+  if (pass || options.changed || options.fast || options.baseline) return [];
+  return ["next: fix it, run the tests it names, commit everything, and run `npm run verify` again, not --changed"];
+}
+
 /** The summary line of a check; a --lints run says at both ends that it is not the whole scoped check. */
 export function summaryLine(options: Pick<VerifyOptions, "changed" | "lints" | "since">, pass: boolean, parts: readonly string[], notes: readonly string[]): string {
   const flags = options.since ? ` --since ${options.since}` : options.changed ? " --changed" : "";
@@ -1013,6 +1022,7 @@ async function main(options: VerifyOptions): Promise<void> {
     console.log(`verify${options.baseline ? " --baseline" : ""}: FAIL, ${whole.crashed.reason}${options.baseline ? "; no baseline saved" : ""} (${secs})`);
     keepFailedLog(LAST_LOG);
     console.log(`  full log: ${LAST_LOG_REL}`);
+    for (const line of fullRunAgain(options, false)) console.log(`  ${line}`);
     process.exit(whole.crashed.exit);
   }
 
@@ -1094,6 +1104,7 @@ async function main(options: VerifyOptions): Promise<void> {
   for (const line of changed?.notRun ?? []) console.log(`  ${line}`);
   if (options.since === undefined) for (const line of unrecordedWarning(lacking)) console.log(`  ${line}`);
   if (pass) for (const line of uncommittedNote(own)) console.error(`  ${line}`);
+  for (const line of fullRunAgain(options, pass)) console.log(`  ${line}`);
   writeVerifyResult(resultFile, { errors: pass ? [] : verifyErrors(fresh, locations, { unrecorded, missed }) });
   process.exit(pass ? 0 : 1);
 }

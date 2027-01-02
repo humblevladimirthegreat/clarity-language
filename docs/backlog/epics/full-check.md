@@ -111,10 +111,10 @@ Terms are the backlog's (`.runner/node_modules/story-runner/docs/backlog.md`, `.
 
 1. **Group by cause, not by check.** Failures that one merge brought in, or that one rule explains, are one story, even where two checks found them. Read the page section and the row of one case of each group before you name its kind.
 2. **Rank** the stories: `fault`, then `cache`, `question`, `other` and `baseline`. Write at most **Standing:**'s `stories`; the cap is a ceiling, not a target. A cause left out is found again by the next run, so list it under *Left*.
-3. **Write** each with `npm run backlog -- new <id> --epic full-check.md --kind K --audit review --areas A,B --effort E`, with `--cloud` or `--no-cloud` by the [`cloud` field](../../../.runner/node_modules/story-runner/docs/backlog.md#frontmatter-fields)'s rule, after checking the id is free in `docs/backlog/stories/` and `docs/backlog/done/`. Never pass `--priority`. The body holds: one sentence on what is wrong; **Cases:** the shortest failing case with its command and its wrong output, the count of the rest, and up to five more; **Since:** the merge `--blame` named, or that the case is older than the check's last pass; **What the page says:** the sentence, quoted, with its anchor; and a `## Definition of Done` of proof commands as `- ` bullets, the check's run on the failing cases among them.
+3. **Write** each with `npm run backlog -- new <id> --epic full-check.md --kind K --audit review --areas A,B --effort E`, with `--cloud` or `--no-cloud` by the [`cloud` field](../../../.runner/node_modules/story-runner/docs/backlog.md#frontmatter-fields)'s rule, after checking the id is free in `docs/backlog/stories/` and `docs/backlog/done/`. Never pass `--priority`. The body holds: one sentence on what is wrong; **Cases:** the shortest failing case with its command and its wrong output, the count of the rest, and up to five more; **Since:** the merge `--blame` named, or that the case is older than the check's last pass; **What the page says:** the sentence, quoted, with its anchor; and a `## Definition of Done` of proof commands as `- ` bullets, the check's run on the failing cases among them: for `read-records`, `npm run full-check -- --check read-records --only FILE`, never the whole check.
 4. Write the passes with `npm run full-check -- --save-passes`, which records the checks that passed and leaves the others as they were.
 5. Write `docs/plans/run-state/{story}/S.md`: `## Run`, each check with its verdict and time; `## Written`, a `### <story id>` per story with its cases; and `## Left`, each cause left out, with its reason. Write `None.` under an empty section.
-6. Run `npm test -- .runner/node_modules/story-runner/src/backlog.test.ts`, then `npm run verify -- --changed`, and commit the stories, the passes and `S.md` as `{story} S: write N stories`.
+6. Run `npm test -- .runner/node_modules/story-runner/src/backlog.test.ts`, and commit the stories, the passes and `S.md` as `{story} S: write N stories`. Then run `npm run verify -- --since main` once, for the whole branch: no `--changed` comes before it, since it checks the same files.
 
 A run with no failure and no fall worth locking in writes no story: it saves the passes, and it is done.
 
@@ -126,7 +126,7 @@ The refill fixes nothing itself: it writes stories, the passes and its run-state
 - The refill wrote at most **Standing:**'s `stories` stories, each with one cause, a kind of `## Kinds`, a failing case with its command, and a `## Definition of Done` of proof commands.
 - Every story the refill wrote has `priority: null` and `audit: "review"`.
 - `scripts/lib/full-check-passes.json` names this run's commit of `main` for each check that passed, and is unchanged for each that did not.
-- `npm test -- .runner/node_modules/story-runner/src/backlog.test.ts` and `npm run verify -- --changed` pass after the last edit.
+- `npm test -- .runner/node_modules/story-runner/src/backlog.test.ts` and `npm run verify -- --since main` pass after the last edit.
 
 ## Open decisions
 
