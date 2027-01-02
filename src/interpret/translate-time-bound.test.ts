@@ -75,6 +75,32 @@ describe("translate: *always* beside a time (restrictors.md#always-hual, restric
   });
 });
 
+describe("translate: *always* and *never* over a denial (joins.md#negation-u, clause.md#which-covers-which)", () => {
+  const [walks, runs, always, never] = [ab("zahelan vowurol."), ab("zahelan veruvol."), ab("zahelan hual vowurol."), ab("zahelan vowurol hal.")];
+
+  it("*always doesn't walk* is *never walks*, and *never doesn't walk* is *always walks*", async () => {
+    const said = ab("zahelan hual vowurol vul.");
+    await check(said, { [walks]: "no", [always]: "no", [never]: "yes", [said]: "yes", [ab("zazozon vowurol.")]: "unknown" });
+    await check(ab("hual zahelan vowurol vul."), { [walks]: "no", [never]: "yes" });
+    await check(ab("zahelan zul vowurol hual."), { [walks]: "no", [never]: "yes", [ab("zazozon vowurol.")]: "unknown" });
+    await check(never, { [said]: "yes" });
+    await check(ab("zahelan vowurol vul."), { [said]: "unknown", [never]: "unknown" });
+    await check(ab("zahelan hal vowurol vul."), { [walks]: "yes", [always]: "yes", [never]: "no" });
+    assert.equal(await clashed(`${always} ${said}`), true);
+  });
+
+  it("each item of a denied list is never so, and a time beside it bounds it", async () => {
+    await check(ab("hual zahelan vowurol veruvol vul."), { [walks]: "no", [runs]: "no", [never]: "yes", [ab("zahelan vozuyel.")]: "unknown" });
+    await check(ab("zahelan h_9 hual vowurol vul."), { [walks]: "unknown", [ab("zahelan vowurol h_9.")]: "no" });
+    await check(ab("zahelan hual vowurol vul herom blarl zazozon vehohel."), { [walks]: "unknown", [ab("zazozon vehohel.")]: "unknown" });
+  });
+
+  it("MAY between the two, listed occasions, *usually*, a new noun and *never neither* leave it out", () => {
+    for (const text of [ab("zahelan hual vowurol vul thomam."), ab("zahelan herulal hual vowurol vul."), ab("zahelan huam vowurol vul."), ab("hual zodozel vowurol vul."), ab("hal zahelan vowurol veruvol vul.")])
+      assert.deepEqual(left(text), ["noRow lexReading:restrictor"], text);
+  });
+});
+
 describe("translate: a sentence at another time than now", () => {
   it("*before that* bounds what its sentence says (verb-and-stance-joins.md#combining-verb-clause-and-stance-joins)", async () => {
     await check(ab("zazozon vozuyel. xuon hal zazozor vozuyel."), { [ab("zazozon vozuyel.")]: "yes", [ab("zazozon vozuyel hal.")]: "no" });

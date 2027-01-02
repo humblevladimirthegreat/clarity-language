@@ -542,16 +542,23 @@ export function bodyZone(tr: Translator, reading: Reading, frames: Frames, ctx: 
   return zone;
 }
 
-/** A restrictor over the head (`hual`, `hal`, `huam`; restrictors.md); true, or why it has no row. */
+/**
+ * A restrictor over the head (`hual`, `hal`, `huam`; restrictors.md); true, or why it has no row. A denial "reaches only
+ * the items in its list" (joins.md#negation-u), so a restrictor on the clause is about the denied claim: *always doesn't
+ * walk* (`zahelan hual vowurol vul.`) is *never walks*, and *never doesn't walk* is *always walks*.
+ */
 export function restrictorBody(tr: Translator, reading: Reading, frames: Frames, restrictor: Frame, heads: Head[], ctx: Ctx, shape: Pick<HeadShape, "zone" | "denial" | "mayOver">): true | Why {
   const { zone, denial, mayOver } = shape;
   const v = restrictor.values;
   const bound = timeBound(restrictor);
   const after = exceptedOccasion(reading.claim, restrictor);
   const listed = !!restrictor.occasions?.length || !!after.length;
-  const always = v["series"] === SERIES.everythingBut && v["ending"] === ENDING.concrete;
+  const all = v["series"] === SERIES.everythingBut && v["ending"] === ENDING.concrete;
   // *Never except at night* leaves the night open, which no marker says (hooks.md#except-ul).
-  const never = v["series"] === SERIES.and && v["ending"] === ENDING.concrete && !after.length;
+  const no = v["series"] === SERIES.and && v["ending"] === ENDING.concrete && !after.length;
+  // *Never neither walks nor runs* says of no one act that it always is so.
+  const turned = !!denial && denies(denial, "joinSeries:not") && (all || (no && heads.length === 1 && !heads[0]!.each)) && !listed && !zone && mayOver !== "outcome" && !reading.frames.some((f) => f.key === "slot:newMember");
+  const [always, never] = turned ? [no, all] : [all, no];
   const usually = v["series"] === SERIES.everythingBut && v["ending"] === ENDING.abstract;
   const bad = { construction: restrictor.construction, key: restrictor.key, reason: "noRow" };
   const periods = periodsOf(restrictor);
@@ -575,7 +582,7 @@ export function restrictorBody(tr: Translator, reading: Reading, frames: Frames,
       return true;
     }
   }
-  if (denial || !(always || never || usually) || (listed && (usually || bound)) || (restrictor.hosted && !bound)) return bad;
+  if ((denial && !turned) || !(always || never || usually) || (listed && (usually || bound)) || (restrictor.hosted && !bound)) return bad;
   // R4b-22: MAY over bare `hual` / `hal` gates row 15 (the gate is already on ctx); `huam` has no row there.
   if (frames.may && usually) return bad;
   if (frames.may && mayOver === "outcome") {
@@ -593,6 +600,8 @@ export function restrictorBody(tr: Translator, reading: Reading, frames: Frames,
   tr.use(restrictor);
   // A restrictor whose hook points back (`hurxal`) hosts its landmark pronoun (hooked-joins.md#hooked-joins-time).
   if (restrictor.hosted?.kind === "pronoun") tr.resume(restrictor.hosted, ctx);
+  // Each item of a denied list is denied, so each is never so.
+  if (heads.length > 1 && turned) for (const h of heads.slice(1)) restrictorBody(tr, reading, frames, restrictor, [h], ctx, shape);
   const h = heads[0]!;
   // What the reading resumes ("there") is on its own claim only, so a copy with other details takes it along.
   const details = [...h.claim.details, ...resumedDetails(tr, h.claim, reading)];
