@@ -79,7 +79,7 @@ describe("self-answer counts", () => {
   const example = (text: string): WholeExample => ({ file: "f.md", text, reading: buildLog([{ speaker: "s", at: 0, text }], tables).readings[0]! });
   // The first answers its own question, and its denial answers no. The second answers too, its question's *I* the
   // turn's speaker; with no verb, its denial is not tried. The third misses: the program leaves the turn out (`left`).
-  const fixture = [example(ab("zazozon vowurol.")), example(ab("zuwen gonumul.")), example(ab("zazozon wal guzemel hanurul."))];
+  const fixture = [example(ab("zazozon vowurol.")), example(ab("zuwen gonumul.")), example(ab("zazozon wodaxam guzemel gelazem gal."))];
 
   it(ab("asks with yel after any call, and denies a lone verb with vul after it, keeping the end mark", "yel", "vul"), () => {
     assert.equal(questionOf(ab("zazozon vowurol."), fixture[0]!.reading, tables), ab("yel zazozon vowurol."));
@@ -100,7 +100,7 @@ describe("self-answer counts", () => {
     assert.deepEqual(counts.tried, { asserted: 3, denied: 1 });
     const misses = Object.keys(counts.self!);
     assert.ok(misses.length > 0 && misses.every((k) => k.startsWith("asserted:left")), misses.join(", "));
-    assert.deepEqual(selfTexts(self.misses, ["asserted"]).map((r) => r.text), [ab("zazozon wal guzemel hanurul.")]);
+    assert.deepEqual(selfTexts(self.misses, ["asserted"]).map((r) => r.text), [ab("zazozon wodaxam guzemel gelazem gal.")]);
     assert.ok(formatCounts(counts).includes("self-answer, tried: asserted 3, denied 1; missed: 1"));
   });
 
