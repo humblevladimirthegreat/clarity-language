@@ -64,6 +64,7 @@ Parts, in order: Part 1, The test runs and what they record; Part 2, The scoped 
 
 - Part 1, *it hides a check's failure: a failed test shard's output can lose its end in the build's log*: fixed by `5ec38f807` on 2026-12-27. `defineCli` writes stdout and stderr blocking (`writeInFull`), with a test of 1 MB into a pipe in `src/define-cli.test.ts`. Measured: a failing test of 3 MB, read slowly through `TEST_REPORT=raw node scripts/test.mjs`, arrived whole, its last line too; a plain script with no `defineCli` lost all but 146 KB.
 - Part 2, *a scoped check whose `grammar rows` job fails lists the passing line*: fixed by `2746e5a6a` on 2026-12-31. `NOISE` in `scripts/lib/verify.ts` takes in the summary line of each `grammar-rows` flag, so the `--render` one gets no key, and a stale stamp beside it keeps its own (both tried with `jobKeys`).
+- Part 1, *the scoped check of a lexicon edit runs out of heap*: fixed by `ebb6d73b0` on 2027-01-01, which runs a list of over 100 test files in three shards. Measured: with one alias added in `data/lexicon-published.csv`, `npm run verify -- --changed` ran 428 test files and ended with its verdict in 277 s under the default heap limit, naming only the WordNet index that the edit makes stale.
 
 ## Definition of Done
 
