@@ -11,7 +11,7 @@
     "tooling"
   ],
   "kind": "root-cause",
-  "audit": "auto"
+  "audit": "review"
 }
 ---
 Has the truth check read what a rule's sentence denies from its parse, in place of four patterns over its words.
@@ -47,19 +47,13 @@ Has the truth check read what a rule's sentence denies from its parse, in place 
 
 The refill settled these by its own recommendation (`agent-ideas.md#settled-decisions`).
 
-1. **The general change, or case by case.**
-   - (a) One record for each rule, read from its parse. About two phases, once.
-   - (b) Go on as before. Each pattern is a small edit, but until it is written the check holds the solver to wrong answers: more than a third of the 106 differences that one story settled were a denial the count had not seen.
-
-   **Class:** autonomous, General fix or case by case. **Confidence:** high.
-   **Pick:** (a).
-2. **Whether `phraseOf` and `itemPlace` move to the record too.**
+1. **Whether `phraseOf` and `itemPlace` move to the record too.**
    - (a) Yes, where they read a fact that the record holds.
    - (b) No: they keep reading the pattern's words.
 
    **Class:** autonomous, Code shape. **Confidence:** medium.
    **Pick:** (a). Two readers of one fact can differ. What only they read stays with them.
-3. **A pair whose truth the change moves.**
+2. **A pair whose truth the change moves.**
    - (a) It stands when a page's sentence explains it, and otherwise the record is wrong and is fixed.
    - (b) The old truth stands as a listed exception.
 
@@ -69,6 +63,17 @@ The refill settled these by its own recommendation (`agent-ideas.md#settled-deci
 **The change.** As the Sketch has it. The list of every pair with its truth is saved before the first edit and compared after the last.
 
 **Files:** `src/truth-check/reach.ts`, `src/truth-check/pairs.ts`, `docs/meta/truth-check.md`, and the tests beside them
+
+## Open decisions
+
+1. **Whether the truth check may read a denial from the parser's tree.** The check finds the solver's wrong answers by working the right one out another way. So `src/truth-check/reach.ts` reads the rows' spellings "and no code of the parser or the solver, so that both cannot share a mistake", and `src/truth-check/pairs.ts` says that no parser has a part in a truth. The solver works from the same parse. Where the parser gives a denial the wrong reach, the solver and the count would then agree on the wrong answer, and the check would say nothing. The price of the four patterns is the other way round: until a pattern is written for a new kind of denial, the check holds the solver to a wrong answer, as in more than a third of the 106 differences that one story settled.
+   - (a) One record for each rule, read from its parse. About two phases, once. The comments and `truth-check.md` then say that a fault of the parser in a denial's reach can go unseen.
+   - (b) One record for each rule, read from the words of its pattern by one function in `src/truth-check/`, with no code of the parser. The four patterns go, and the check stays apart from the parser.
+   - (c) Go on as before, with one more pattern for each new kind of denial.
+
+   **Class:** blocking, Weaker checks.
+   **Recommendation (low):** (b). It keeps the check able to catch a wrong answer that a learner would get from a fault of the parser, and still has one place for every denial.
+   **Settled by:** whether one function over a pattern's words can tell where a clause ends and what a denial reaches in every rule there is now, without growing into a second parser.
 
 ## Definition of Done
 
@@ -80,3 +85,5 @@ The refill settled these by its own recommendation (`agent-ideas.md#settled-deci
 - `npm run engine-diff -- --save --reuse` ran before the first edit, and `npm run engine-diff -- --diff` shows no change.
 - `npm run round-trip -- --check` and `npm test` pass.
 - `npm run verify -- --changed` passes.
+
+**Audit:** moved to review: its first settled decision has the truth check read denials from the parse, though `src/truth-check/reach.ts` and `src/truth-check/pairs.ts` keep the parser out of a truth so that the check and the solver cannot share a mistake. That may weaken a check, which is on the always-review list and of the blocking class (`decisions.md#decision-classes`, *Weaker checks*), so the decision now stands under **Open decisions**. Its areas and its effort hold.
