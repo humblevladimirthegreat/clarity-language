@@ -45,6 +45,11 @@ describe("a closed list shuts out everyone it does not name", () => {
     await check([ab("zazozon zal vowurol vul.")], { [A]: "no", [B]: "yes" });
     await check([ab("zahelan dazozon dalazun dal vayebel vul.")], { [ab("zahelan dazozon vayebel.")]: "no", [ab("zahelan dalon vayebel.")]: "yes", [ab("zalon dazozon vayebel.")]: "unknown" });
     await check([ab("zazozon vowurol vul. zalazun vowurol vul.")], { [ab("zazozon zalazun zam vowurol vul.")]: "yes", [ab("zazozon zalazun zal vowurol vul.")]: "unknown" });
+    // *And not* before the clause denies as a denial after its verb does (clause-sequence.md#clause-sequence).
+    const sings = (end: string): Record<string, string> => ({ [ab("zazozon vozuyel.")]: end, [ab("zalazun vozuyel.")]: "no", [ab("zahelan vozuyel.")]: "no", [A]: "yes" });
+    for (const said of [ab("zazozon vowurol xun zalazun zahelan zal vozuyel."), ab("zazozon vowurol xan zalazun zahelan zal vozuyel vul.")]) await check([said], sings("yes"));
+    await check([ab("zazozon vowurol xun zalazun zahelan zam vozuyel.")], sings("unknown"));
+    await check([ab("zazozon vowurol xun zalazun zal vozuyel.")], { [ab("zalazun vozuyel.")]: "no", [ab("zahelan vozuyel.")]: "yes" });
     // Of two denied acts, someone else does one at least, and the sentence doesn't say which.
     await check([ab("zazozon zalazun zal vowurol vozuyel vul.")], { [A]: "no", [ab("zalazun vozuyel.")]: "no", [C]: "unknown", [ab("zazozon zalazun zal vowurol vozuyel vul.")]: "yes" });
     // *Respectively* denies each pair, and *not both* has a form of its own (set-joins.md#and-or-and-denying-a-whole-list).
@@ -69,6 +74,20 @@ describe("a closed list shuts out everyone it does not name", () => {
   it("on verbs, every other act of the log (joins.md#and-lists-a)", async () => {
     await check([ab("zazozon vowurol val.")], { [ab("zazozon vozuyel.")]: "no", [ab("zalazun vozuyel.")]: "unknown", [ab("zazozon vowurol vozuyel vel.")]: "yes" });
     await check([ab("zazozon vowurol vozuyel vam.")], { [ab("zazozon vezuvel.")]: "unknown", [ab("zazozon vowurol vozuyel vel vul.")]: "yes" });
+  });
+
+  it("on verbs with a word they share, every other act with that word, and of the plain act nothing (list-structure.md#a-word-for-the-whole-list)", async () => {
+    const [plain, almost] = [ab("zazozon vezuvel."), ab("zazozon vezuvel hruwul.")];
+    for (const list of [ab("vowurol vozuyel val"), ab("vowurol vozuyel vel"), ab("vowurol vozuyel vael")]) {
+      await check([ab(`zazozon ${list}.`)], { [plain]: "no" });
+      await check([ab(`zazozon ${list} hruwul.`)], { [plain]: "unknown", [almost]: "no", [ab("zalazun vezuvel hruwul.")]: "unknown" });
+      await check([ab(`zazozon ${list} hrawul.`)], { [plain]: "unknown" });
+      await check([ab(`zazozon ${list} han.`)], { [plain]: "unknown", [ab("zazozon vezuvel han.")]: "no" });
+    }
+    await check([ab("zazozon vowurol vozuyel vel hruwul.")], { [ab("zazozon vowurol hruwul.")]: "unknown" });
+    await check([ab("zazozon vowurol vozuyel vem hruwul.")], { [plain]: "unknown", [almost]: "unknown" });
+    await check([ab("zazozon vowurol vozuyel vel hruwul."), plain], { [plain]: "yes" });
+    await check([ab("zazozon vowurol vozuyel vel hruwul thahum blarl zahelan vehohel.")], { [plain]: "unknown", [almost]: "no" });
   });
 
   it("on verbs, an act with a reach too, since a verb with one is still the verb (label-seams.md#reach-vowels)", async () => {

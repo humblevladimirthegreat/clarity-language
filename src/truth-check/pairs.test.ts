@@ -167,8 +167,33 @@ test("each person of a list does each act, and whoever a closed list shuts out d
     assert.deepEqual(only(both, ab("zahelan vowurol."), ab("zazozon vezuvel.")), [people === ab("zal") ? "no" : "unknown", acts === ab("val") ? "no" : "unknown"]);
   }
   assert.deepEqual(only(sentence(ab("zazozon zal vowurol vozuyel val."), ab("{A} zal {P}."), ab("{A} {P} {Q} val.")), ab("zalazun vowurol."), ab("zalazun vozuyel."), ab("zazozon vezuvel."), ab("zalazun vezuvel.")), ["no", "no", "no", "unknown"]);
+  // So with a list inside the list of acts, an *or* list too: nobody else does any of them.
+  for (const inner of [ab("val"), ab("vam"), ab("vel")]) {
+    const nested = sentence(ab(`zazozon zal vowurol vozuyel ${inner} vezuvel vam.`), ab("{A} zal {P} {Q} vam."), ab(`{A} {P} {Q} ${inner}.`));
+    assert.deepEqual(only(nested, ab("zalazun vowurol."), ab("zalazun vozuyel."), ab("zalazun vezuvel."), ab("zazozon vezuvel.")), ["no", "no", "no", "yes"], inner);
+  }
   // *Nobody just walks* says of no other act that someone does it.
   assert.deepEqual(only(sentence(ab("zal vowurol val."), ab("zal {P}."), ab("{A} {P} val.")), ab("zazozon vowurol."), ab("zazozon vozuyel.")), ["no", "unknown"]);
+});
+
+test("*and not* between two clauses denies the act of the later one, so its people are denied it one by one, as by a denial after the verb", () => {
+  const then = ab("{A} {P} xun {B} {Q}.");
+  const asked = [ab("zazozon vozuyel."), ab("zalazun vozuyel."), ab("zahelan vozuyel."), ab("zalon vozuyel.")];
+  const cases: [people: string, rule: string, right: Verdict[]][] = [
+    [ab("zalazun zahelan zal"), ab("{A} {B} zal {P}."), ["yes", "no", "no", "yes"]],
+    [ab("zalazun zahelan zam"), ab("{A} {B} zam {P}."), ["unknown", "no", "no", "unknown"]],
+    [ab("zalazun zahelan zel"), ab("{A} {B} zel {P}."), ["yes", "unknown", "unknown", "yes"]],
+    [ab("zalazun zahelan zul"), ab("{A} {B} zul {P}."), ["unknown", "no", "no", "unknown"]],
+    [ab("zalazun zal"), ab("{A} zal {P}."), ["yes", "no", "yes"]],
+    [ab("zual"), ab("zual {P}."), ["no", "no"]],
+  ];
+  for (const [people, rule, answers] of cases) {
+    assert.deepEqual(only(sentence(ab(`zazozon vowurol xun ${people} vozuyel.`), then, rule), ...asked.slice(0, answers.length)), answers, people);
+    // The first clause is claimed as it stands.
+    assert.deepEqual(only(sentence(ab(`zazozon vowurol xun ${people} vozuyel.`), then, rule), ab("zazozon vowurol.")), ["yes"], people);
+  }
+  // Two acts of one person are denied together: not both.
+  assert.deepEqual(only(sentence(ab("zazozon vowurol xun zalazun vozuyel vezuvel vam."), then, ab("{A} {P} {Q} vam.")), ab("zalazun vozuyel.")), ["unknown"]);
 });
 
 test("*instead* replaces every item of an and-list, and a denial or *not yet* beside it is said of B alone", () => {

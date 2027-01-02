@@ -6,7 +6,7 @@ import { ENDING } from "../grammar/jobs.generated.js";
 import { membersOf } from "../grammar/sets.generated.js";
 import type { GrammarFile } from "../grammar/types.js";
 import { FIRST_SEATS, fillPattern, gapsOf, isOneSentence, type FiledRule } from "./rules.js";
-import { DENIED_ACT, HOOK_ROW, JOIN_WORD, LINES, SAME_ROLE_ROW, WHOLE_DENIALS, deniesAct, eachDenied, innerCovers, joinOn, sortOf, widthOf, wordOf, type PhraseSort, type Word, type WordKind } from "./reach.js";
+import { ACT_DENIAL, DENIED_ACT, HOOK_ROW, JOIN_WORD, LINES, SAME_ROLE_ROW, WHOLE_DENIALS, deniesAct, eachDenied, innerCovers, joinOn, sortOf, widthOf, wordOf, type PhraseSort, type Word, type WordKind } from "./reach.js";
 import { GAPS, type Gap, type Truth } from "./truth.js";
 import { SPEAKER, partsOf, rangesOf, rightAnswer, type Phrase, type Said } from "./world.js";
 
@@ -217,7 +217,7 @@ function phraseFor(spoken: Spoken, around: readonly Around[]): Phrase {
     truth, hole: HOLE[sort], width: widthOf(word),
     seats: { T: 0, K: 0, ...Object.fromEntries(Object.entries(seats).map(([name, member]) => [name, typeof member === "number" ? member : phraseFor(member, within)])) },
     ...(refused ? { refused } : {}),
-    ...(shut ? { shut: { all: named.map((name): Truth => ({ not: { does: name as "P", who: "A" } })) } } : {}),
+    ...(shut ? { shut: { all: named.map((name): Truth => ({ not: { does: name as "P", who: "X" } })) } } : {}),
   };
 }
 
@@ -254,6 +254,12 @@ function besidePeople(acts: Member, people: Member): Member[] {
   if (typeof acts === "number" || typeof people === "number") return [acts];
   const line = LINES[acts.word.kind];
   return "denied" in line && "unsettled" in line.denied && line.denied.unsettled === people.word.kind ? [acts, { ...acts, refused: { not: acts.truth } }] : [acts];
+}
+
+/** The clause of a phrase on who acts where a word before the clause denies its act, as a denial after the verb does (`ACT_DENIAL`). */
+function actDenied(people: Spoken, act: number): Said[] {
+  const acts: Spoken = { word: { kind: "denial", denies: true, closes: false, offers: false }, truth: { not: DOES }, sort: "act", seats: { P: act } };
+  return besidePeople(acts, people).map((one) => clauseOf(people, one));
 }
 
 /** A phrase in a gap of another phrase of its role, whose items around do not count the gap. Two of them where no page says what *instead* puts another in the place of: the whole phrase, or each it names. */
@@ -329,7 +335,9 @@ function inside(outer: FiledRule, gap: Gap, sort: PhraseSort, inner: FiledRule, 
   // A clause of the sentence with a word of its own is read as that word's rule alone is, and the rest beside it.
   const parts = "all" in outerTruth ? outerTruth.all : [outerTruth];
   const own = [...phrases.values()].find(({ filed: { rule } }) => gapsOf(rule.says).includes(gap) && says.includes(rule.says.slice(0, -1)) && parts.some((part) => JSON.stringify(part) === JSON.stringify(rule.truth)));
-  const rest: Truth = own ? { all: parts.filter((part) => JSON.stringify(part) !== JSON.stringify(own.filed.rule.truth)) } : outerTruth;
+  const [denied] = sort === "person" && ACT_DENIAL.word.test(says) ? parts.flatMap((part) => ("not" in part && "does" in part.not && part.not.who === gap ? [{ part, act: seats[part.not.does as "P"]! }] : [])) : [];
+  const apart = own?.filed.rule.truth ?? denied?.part;
+  const rest: Truth = apart ? { all: parts.filter((part) => JSON.stringify(part) !== JSON.stringify(apart)) } : outerTruth;
   // A word about its own act or noun leaves the clause after a hinge claimed (`LINES.adverb`).
   const truth = reach === "own" && HINGE.test(says) && "event" in rest ? { all: rest.event } : rest;
   // Its words around the phrase; an exception takes out only whom it names (`LINES.every`), and an inner list closes itself alone.
@@ -338,7 +346,7 @@ function inside(outer: FiledRule, gap: Gap, sort: PhraseSort, inner: FiledRule, 
   const listed = place === "first" || (place === "only" && itemsIn(spoken) > 1) || (outer.row === EXCEPT_ROW && sort === "person");
   const filled = phraseFor(listed ? bare(spoken) : spoken, [around]);
   const pointed = back ? { [OTHER[gap as "A"]]: phraseFor({ ...spoken, truth: back.also }, []) } : {};
-  const beside = own ? clause(own.filed.rule.says)! : [undefined];
+  const beside = own ? clause(own.filed.rule.says)! : denied ? actDenied(spoken, denied.act) : [undefined];
   return { said, readings: beside.map((also) => ({ truth, seats: { ...fixed, ...seats, ...pointed, [gap]: filled }, ...(also ? { also } : {}) })) };
 }
 

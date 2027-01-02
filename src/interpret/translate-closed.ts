@@ -7,6 +7,7 @@ import { type ListTerm, collective, compoundHeads, listedAction } from "./steps.
 import { pool as poolClaim } from "./translate-conditions.js";
 import { placeOf, replaceTerm } from "./translate-helpers.js";
 import { rootName } from "./translate-numeric.js";
+import { sharedAdverbs } from "./translate-rank.js";
 import type { Ctx, Literal, Subst } from "./translate-types.js";
 import type { Translator } from "./translate.js";
 import type { Claim, Reading, ReadingId, Term } from "./types.js";
@@ -68,15 +69,18 @@ export const ways = (lists: ReturnType<typeof roleLists>): { subst: [Term, { tex
  * What the claim's closed lists shut out. A role's list whose members are all named denies the claim of each other
  * named one, `holds(neg(T[X])) :- named(X), X != m, on(Id).`, beside each member of the claim's other lists. A member
  * no name tells apart (*a dog*, *I*) may be any named one, so the list keeps only its mark, `holds(only(T)) :- on(Id).`,
- * which a question that closes the same list needs. A verb list's others are written at the end ({@link closedVerbs}).
+ * which a question that closes the same list needs. A verb list's others are written at the end ({@link closedVerbs}), each with
+ * the adverbs the list's verbs share: *almost walks or almost sings* says that nothing else is almost done, and leaves open what is done.
  * A list none of this closes (paired by *respectively*, a hook's landmarks, one act together) has a mark instead ({@link leftOpen}).
  *
  * Where each member's claim is `denied` (*Azozon and Alazun don't walk*), nobody else is one it is denied of, so each
  * other named one has the claim, `holds(T[X])`. Such a list with a member no name tells apart keeps the mark. Where the
  * denial is beside an *always*, before the verb or after its join, each other one always has it: `always(T[X])` too.
  */
-export function closedLists(tr: Translator, reading: Reading, claim: Claim, ctx: Ctx, verbs?: Term, denied?: "denied" | "always"): void {
+export function closedLists(tr: Translator, reading: Reading, said: Claim, ctx: Ctx, verbs?: Term, denied?: "denied" | "always"): void {
   if (ctx.deny || ctx.choice || (ctx.wrap && (ctx.wrap.kind !== "view" || ctx.wrap.say)) || reading.links.some((l) => l.kind === "pairing")) return;
+  const shared = said.verb === verbs ? sharedAdverbs(verbs) : undefined;
+  const claim = shared?.length ? { ...said, details: [...said.details, ...shared] } : said;
   const lists = roleLists(tr, claim, ctx);
   for (const { list, members } of lists) {
     if (!closes(list) || (denied && !members.every((m) => isNamed(tr, m)))) continue;

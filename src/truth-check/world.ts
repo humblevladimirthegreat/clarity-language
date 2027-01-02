@@ -242,8 +242,8 @@ function ground(truth: Truth, seats: Seats, here: Here, facts: Facts, bound: Bou
     const denied = truth.not;
     if ("does" in denied) {
       const [who, act, there] = [seat(denied.who), seat(denied.does), { plain: time(denied.when ?? "plain"), way: here.way }];
-      // `X` is here whoever a closed list shuts out: a rule's `every` with a `but`.
-      if (denied.who === "X" && typeof act === "object" && act.shut) return ground(act.shut, { ...act.seats, A: who }, there, facts);
+      // `X` is here whoever a closed list shuts out: a rule's `every` with a `but`. A list of acts in this one shuts them out of its own acts.
+      if (denied.who === "X" && typeof act === "object" && act.shut) return ground(act.shut, act.seats, there, facts, bound);
       // Of two phrases the wider one says what is denied, or the other where the wider says nothing of its own.
       const over = [covering(who, act), who, act].find((one): one is Phrase => typeof one === "object" && !!one.refused);
       if (over && denied.to === undefined) return ground(over.refused!, holding(over, who, act), there, facts);

@@ -172,8 +172,14 @@ export const DENIED_ACT = {
   ],
 } as const satisfies { join: RegExp; cites: readonly Cite[] };
 
+/** The word between two clauses that denies the act of the later one, as a denial after its verb does, so that a phrase on who acts covers the denial. */
+export const ACT_DENIAL = {
+  word: new RegExp(` ${THEN_NOT} `),
+  cites: [{ anchor: "clause-sequence.md#clause-sequence", quote: "It says the same as `xan` with `vul` after the later clause: `zazozon vehohel xan zazozor vowurol vul.`" }],
+} as const satisfies { word: RegExp; cites: readonly Cite[] };
+
 /** Every page sentence the count rests on. */
-export const REACH_CITES: readonly Cite[] = [...Object.values(LINES).flatMap(({ cites }): readonly Cite[] => cites), ...WHOLE_DENIALS.cites, ...DENIED_ACT.cites];
+export const REACH_CITES: readonly Cite[] = [...Object.values(LINES).flatMap(({ cites }): readonly Cite[] => cites), ...WHOLE_DENIALS.cites, ...DENIED_ACT.cites, ...ACT_DENIAL.cites];
 
 /** The rows of the hooks between two phrases of one role, of the words that put a second member beside the first in one, of the lists that deny their items, and of those that offer anything else. */
 export const HOOK_ROW = "hookJob.clause";
