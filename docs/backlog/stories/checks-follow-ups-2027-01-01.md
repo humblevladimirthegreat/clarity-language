@@ -60,6 +60,11 @@ Parts, in order: Part 1, The test runs and what they record; Part 2, The scoped 
 
 **Files:** `scripts/lib/meta-docs-identifiers.ts`, `scripts/lint-anchors.ts`, `scripts/page-refs.ts`, `scripts/lib/meta-docs-code-cites.ts`
 
+## Dropped
+
+- Part 1, *it hides a check's failure: a failed test shard's output can lose its end in the build's log*: fixed by `5ec38f807` on 2026-12-27. `defineCli` writes stdout and stderr blocking (`writeInFull`), with a test of 1 MB into a pipe in `src/define-cli.test.ts`. Measured: a failing test of 3 MB, read slowly through `TEST_REPORT=raw node scripts/test.mjs`, arrived whole, its last line too; a plain script with no `defineCli` lost all but 146 KB.
+- Part 2, *a scoped check whose `grammar rows` job fails lists the passing line*: fixed by `2746e5a6a` on 2026-12-31. `NOISE` in `scripts/lib/verify.ts` takes in the summary line of each `grammar-rows` flag, so the `--render` one gets no key, and a stale stamp beside it keeps its own (both tried with `jobKeys`).
+
 ## Definition of Done
 
 - Part 1: every item is fixed, or listed under `## Dropped` with its reason
