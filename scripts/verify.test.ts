@@ -13,7 +13,7 @@ import type { GitRun } from "./lib/git-run.ts";
 import { hasFlock } from "../.runner/node_modules/story-runner/src/exports/testing.ts";
 import { jobKeys } from "./lib/verify.ts";
 import { READER_JOBS } from "./lib/verify-reuse.ts";
-import { backlogOnlyNote, buildCrash, buildEnv, decideSnapshot, importersNotRun, leftNote, lintJobsAtOnce, lintStep, missingPackageHint, missingPackageRefusal, oldBaselineLine, readOptions, rerunsInSnapshot, reusedFailure, reuseFiledMeanwhile, runJobs, runTestJob, scopedSteps, shToFile, start, summaryLine, unrecordedChanged, unrecordedRefusal, unrecordedWarning } from "./verify.ts";
+import { backlogOnlyNote, buildCrash, buildEnv, decideSnapshot, importersNotRun, leftNote, lintJobsAtOnce, lintStep, missingPackageHint, missingPackageRefusal, oldBaselineLine, readOptions, rerunsInSnapshot, reusedFailure, reuseFiledMeanwhile, runJobs, runTestJob, scopedSteps, shToFile, start, summaryLine, uncommittedNote, unrecordedChanged, unrecordedRefusal, unrecordedWarning } from "./verify.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -249,6 +249,11 @@ describe("verify's new keys", () => {
     const [line, ...rest] = unrecordedWarning(["b.test.ts", "c.test.ts"]);
     assert.match(line!, /^warning: .*npm run test-doc-reads -- --write b\.test\.ts c\.test\.ts$/);
     assert.deepEqual([rest, unrecordedWarning([])], [[], []]);
+  });
+
+  it("--since: says how many uncommitted paths it covered, and nothing on a clean tree", () => {
+    assert.deepEqual(uncommittedNote(["a.md", "b.ts"]), ["note: this check covered 2 uncommitted path(s) too; committing them unchanged needs no second run"]);
+    assert.deepEqual(uncommittedNote([]), []);
   });
 
   it("--baseline: names a listed package the build stopped at tsc for want of, with the repair, and nothing for another stop", () => {

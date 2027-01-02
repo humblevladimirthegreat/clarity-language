@@ -398,10 +398,12 @@ function pathsSince(rev: string, run: GitRun = gitRaw): string[] {
   return changedFilesBetween(REPO_ROOT, run, base.out.trim(), "HEAD");
 }
 
-/** The paths a scoped check covers: the tree's own changes, untracked files included, and with `since` the commits' since it (`pathsSince`). */
+/** The paths of the tree's uncommitted changes, untracked files included. */
+const ownPaths = (run: GitRun = gitRaw): string[] => changedPaths(statusEntries(REPO_ROOT, run, "--untracked-files=all"));
+
+/** The paths a scoped check covers: the tree's own changes (`ownPaths`), and with `since` the commits' since it (`pathsSince`). */
 function scopedPaths(since?: string, run: GitRun = gitRaw): string[] {
-  const own = changedPaths(statusEntries(REPO_ROOT, run, "--untracked-files=all"));
-  return [...new Set([...own, ...(since ? pathsSince(since, run) : [])])];
+  return [...new Set([...ownPaths(run), ...(since ? pathsSince(since, run) : [])])];
 }
 
 /** The recorded doc-reads map (scripts/lib/test-doc-reads.json), empty when there is none. */
@@ -435,6 +437,11 @@ export function unrecordedChanged(paths: readonly string[], testFiles: ReadonlyS
 /** --changed without --since: the warning that names the change's test files with no current doc-reads record; none when each has one. */
 export function unrecordedWarning(tests: readonly string[]): string[] {
   return tests.length ? [`warning: this change's own test(s) lack a current doc-reads record; before the commit: npm run test-doc-reads -- --write ${tests.join(" ")}`] : [];
+}
+
+/** --since: the advisory line for a check that passed on a tree with uncommitted changes, `own` their paths; none for a clean tree. */
+export function uncommittedNote(own: readonly string[]): string[] {
+  return own.length ? [`note: this check covered ${own.length} uncommitted path(s) too; committing them unchanged needs no second run`] : [];
 }
 
 /** --baseline: the last line for a build that stopped at `tsc` (`missed` names the jobs it left) for want of a package in `listed`, package.json's names: the packages and the repair; none otherwise. It fails nothing. */
@@ -972,6 +979,7 @@ async function main(options: VerifyOptions): Promise<void> {
   // A full run records its keys against the HEAD it started on, when that HEAD describes the tree it checks.
   const full = !options.changed && !options.fast;
   const startState = full || options.baseline ? gitState() : undefined;
+  const own = options.since !== undefined && !options.lints ? ownPaths() : [];
   const changed = options.changed ? await runChanged(options.since, options.lints) : undefined;
   const whole = changed ?? (await run(options.fast, options.baseline));
   const { ran, failedJobs, warnings, assertions, testFiles, locations } = whole;
@@ -1074,6 +1082,7 @@ async function main(options: VerifyOptions): Promise<void> {
   }
   for (const line of changed?.notRun ?? []) console.log(`  ${line}`);
   if (options.since === undefined) for (const line of unrecordedWarning(lacking)) console.log(`  ${line}`);
+  if (pass) for (const line of uncommittedNote(own)) console.error(`  ${line}`);
   writeVerifyResult(resultFile, { errors: pass ? [] : verifyErrors(fresh, locations, { unrecorded, missed }) });
   process.exit(pass ? 0 : 1);
 }

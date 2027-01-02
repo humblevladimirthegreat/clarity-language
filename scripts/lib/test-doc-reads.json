@@ -3369,7 +3369,7 @@
     "tracked": true
   },
   "scripts/verify.test.ts": {
-    "hash": "fe03187a0995",
+    "hash": "f19bad0f90ca",
     "reads": [
       ".runner/project.json",
       "package.json",
