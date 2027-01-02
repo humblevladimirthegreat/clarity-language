@@ -403,6 +403,10 @@ export const grammar: GrammarFile = {
       sharedAfter: { series: "parser.JOIN_SERIES" },
       predicate: "classifySharedRole",
       reads: { class: "link", classKey: "shared:ordinary" },
+      truth: [
+        { says: "{A} {B} zael {K}.", truth: { all: [{ some: [{ isA: "K", who: "A" }, { isA: "K", who: "B" }] }, { every: "X", of: "people", but: ["A", "B"], holds: { not: { isA: "K", who: "X" } } }] }, cite: { anchor: "set-joins.md#and-or-and-denying-a-whole-list", quote: "It says that at least one of them is true, without saying how many." } },
+        { says: "{A} {B} zel {K}.", truth: { all: [{ oneOf: [{ isA: "K", who: "A" }, { isA: "K", who: "B" }] }, { every: "X", of: "people", but: ["A", "B"], holds: { not: { isA: "K", who: "X" } } }] }, cite: { anchor: "joins.md#join-endings", quote: "`zazozon zalazun zel` is exactly one of the two, and nobody else." } },
+      ],
       status: "allowed",
       cite: { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "When an adjective or extra noun is meant for the whole list (*both challenging*, *Azozon's dog and cat*), write it immediately after the join word." },
       accept: ["zodozel zogozel zel garolem.", { text: "zodozel zogozel zal garolem.", teach: true }],

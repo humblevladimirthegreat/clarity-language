@@ -4,7 +4,7 @@
  */
 import { ENDING, SERIES } from "../grammar/jobs.generated.js";
 import { claimMemberLists, throughAntecedent, type ListTerm } from "./steps.js";
-import { claimTerms, denied, held, placeOf, replaceTerm, termFrames } from "./translate-helpers.js";
+import { claimTerms, denied, deniedClaim, held, placeOf, replaceTerm, termFrames } from "./translate-helpers.js";
 import { excepted } from "./translate-links.js";
 import type { Ctx, HingeSet } from "./translate-types.js";
 import type { Translator } from "./translate.js";
@@ -15,9 +15,10 @@ export type ConditionList = { word: Term; list: ListTerm };
 
 /**
  * The condition's lists (two when *respectively* pairs them), and the condition with each member in the list's place. Of
- * two joined clauses, `joined` is the join and `sites` the clause that each claim is.
+ * two joined clauses, `joined` is the join and `sites` the clause that each claim is, without its denial, whose list is in
+ * `denials`.
  */
-export type ConditionItems = { lists: readonly ConditionList[]; claims: readonly Claim[]; joined?: ListTerm; sites?: readonly Reading[] };
+export type ConditionItems = { lists: readonly ConditionList[]; claims: readonly Claim[]; joined?: ListTerm; sites?: readonly Reading[]; denials?: readonly (ListTerm | undefined)[] };
 
 /** The endings of a list whose members' claims are its own: an open list's, and in a claimed condition a closed one's too. */
 const OPEN: readonly (string | undefined)[] = [ENDING.abstract];
@@ -46,7 +47,9 @@ export function conditionItems(tr: Translator, cond: Reading, claimed = false): 
 
 /**
  * The clauses of a condition that is two or more under one open *and* join (*if Azozon walks and Alazun sings*), each a
- * plain claim with no list or frame of its own; undefined for any other joined sentence.
+ * plain claim with no list or frame of its own; undefined for any other joined sentence. In a claimed condition one may be
+ * denied (*because Azozon walks and Alazun doesn't sing*), since "each clause in a join is a claim of its own"
+ * (joins.md#clause-joins).
  */
 export function joinedClauses(tr: Translator, cond: Reading, claimed = false): ConditionItems | undefined {
   const { clauses, verb, roles, predicate, details } = cond.claim;
@@ -54,20 +57,24 @@ export function joinedClauses(tr: Translator, cond: Reading, claimed = false): C
   if (verb || Object.keys(roles).length || predicate.length || details.length || cond.frames.length || cond.stanceLists?.length) return undefined;
   if (!(claimed ? CLAIMED : OPEN).includes(clauses.values["ending"])) return undefined;
   const sites = clauses.members.map((m) => (m.kind === "clause" ? m.reading : undefined));
-  const plain = (m: Reading | undefined): m is Reading =>
-    !!m && !m.claim.clauses && !tr.unrowed(m) && !m.stanceLists?.length && m.frames.every((f) => f.key === "slot:newMember") && claimTerms(m.claim).every((t) => t.kind !== "list" && !termFrames(t).length);
+  const split = sites.map((m) => (claimed && m ? deniedClaim(m.claim) : undefined));
+  const plain = (m: Reading | undefined, k: number): m is Reading =>
+    !!m && !m.claim.clauses && !tr.unrowed(m) && !m.stanceLists?.length && m.frames.every((f) => f.key === "slot:newMember") && claimTerms(split[k]?.claim ?? m.claim).every((t) => t.kind !== "list" && !termFrames(t).length);
   if (!sites.every(plain)) return undefined;
-  return { lists: [], claims: sites.map((m) => m.claim), joined: clauses, sites };
+  return { lists: [], claims: sites.map((m, k) => split[k]?.claim ?? m.claim), joined: clauses, sites, denials: split.map((no) => no?.list) };
 }
 
-/** The condition's own term: its claim's, or for joined clauses `both(T1, .., Tn)`, which their items' slots give or deny. */
+/**
+ * The condition's own term: its claim's, or for joined clauses `both(T1, .., Tn)`, which their items' slots give or deny,
+ * a denied one's `neg(..)`.
+ */
 export function conditionText(tr: Translator, cond: Reading, ctx: Ctx): string {
   const joined = joinedClauses(tr, cond, true);
   if (!joined) return tr.claim(cond.claim, ctx);
-  return `both(${itemTexts(tr, joined, ctx).join(",")})`;
+  return `both(${itemTexts(tr, joined, ctx).map((t, k) => (joined.denials?.[k] ? `neg(${t})` : t)).join(",")})`;
 }
 
-/** Each item's own term; a joined clause's as that clause says it. */
+/** Each item's own term, without its denial; a joined clause's as that clause says it. */
 export const itemTexts = (tr: Translator, { claims, sites }: ConditionItems, ctx: Ctx): string[] => claims.map((claim, k) => tr.claim(claim, sites ? { ...ctx, reading: sites[k]! } : ctx));
 
 /** The slot of item `k` (from 0) of the condition whose own slot is `c`. */
@@ -97,8 +104,9 @@ export function itemRules(tr: Translator, ctx: Ctx, whole: string, slots: readon
 }
 
 /** Marks the lists read by their members, with the *respectively* that pairs them. */
-export function useItems(tr: Translator, cond: Reading, { lists, joined, sites }: ConditionItems): void {
+export function useItems(tr: Translator, cond: Reading, { lists, joined, sites, denials }: ConditionItems): void {
   if (joined) tr.use(joined);
+  for (const list of denials ?? []) if (list) tr.write(list);
   for (const m of sites ?? []) if (!tr.visited.includes(m)) tr.visited.push(m);
   tr.write(...lists.map(({ list }) => list));
   tr.use(...cond.links.filter((l) => l.kind === "pairing" && lists.some(({ list }) => list.join && l.words.includes(list.join))));

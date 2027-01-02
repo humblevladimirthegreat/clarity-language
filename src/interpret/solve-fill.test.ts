@@ -171,6 +171,13 @@ describe("solve: the fill job (R4c-9 to R4c-13, D10)", () => {
     assert.deepEqual([await knows(ab("zar dwuzor vayebel."), ab("zar dwuzor vayebel.")), await knows(ab("zar dar vayebel."), ab("zar dwuzor vayebel.")), await knows(ab("zar dwuzor vayebel."), ab("zar dar vayebel."))], ["yes", "unknown", "unknown"]);
   });
 
+  it("one of two with a word of the whole list fills *who?* only once the other is not so (list-structure.md#a-word-for-the-whole-list)", async () => {
+    const who = async (...said: string[]) => (await filled([], ab("yel zar gadamul."), {}, said)).terms.map((t) => t.join(" "));
+    assert.deepEqual(await who(ab("zalazun zazozon zael gadamul.")), []);
+    assert.deepEqual(await who(ab("zalazun zazozon zael gadamul."), ab("zalazun gadamul gul.")), [ab("zazozon")]);
+    assert.deepEqual(await who(ab("zalazun zazozon zel gadamul."), ab("zalazun gadamul.")), [ab("zalazun")]);
+  });
+
   it("why binds a cause's condition, never a met if (R4c-13)", async () => {
     const why = await fill(log("fill", ["f9"]), q(ab("yel thahum blar zazozon vowurol.")), base);
     assert.deepEqual([why.verdict, why.fillers], ["filled", [{ at: ["bl"], term: [ab("zalazun vezuvel")], because: ["t:0.0"] }]]);
@@ -216,6 +223,7 @@ describe("solve: the fill job (R4c-9 to R4c-13, D10)", () => {
     assert.deepEqual(await why(ab("zahelan vehohel thahum blarl zazozon gadamul gul."), sits), [ab("zazozon gadamul gul")]);
     assert.deepEqual(await why(ab("zahelan vehohel thahum blarl zazozon zalazun zal vowurol."), sits), [ab("zazozon zalazun zal vowurol")]);
     assert.deepEqual(await why(ab("zahelan vehohel thahum blarl zazozon vowurol xal zalazun vozuyel."), sits), [ab("zazozon vowurol xal zalazun vozuyel")]);
+    assert.deepEqual(await why(ab("zahelan vehohel thahum blarl zazozon vowurol xal zalazun vozuyel vul."), sits), [ab("zazozon vowurol xal zalazun vozuyel vul")]);
     assert.deepEqual(await why(ab("zahelan vehohel vul thahum blarl zazozon vowurol vul."), ab("yel thahum blar zahelan vehohel vul.")), [ab("zazozon vowurol vul")]);
     assert.deepEqual(await why(ab("zahelan vehohel vul thahum blarl zazozon vowurol vul."), sits), []);
   });

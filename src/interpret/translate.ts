@@ -34,7 +34,7 @@ import { dropAsides } from "./translate-aside.js";
 import { fillStandIns } from "./translate-next-sentence.js";
 import { askedWe, isSoft, SOFT_WE_WHY, softWeOf, softWeRows } from "./translate-soft-we.js";
 import { unsolved } from "./solver-form.js";
-import { bareFrames, becauseDenied, claimTerms, detailRange, existenceClaim, fragment, heldBack, hingeDenied, holderId, isEmptyClaim, joinOf, looserCounts, mayDenied, name, nounHinge, over, ownChannel, placeOf, predicatePlace, replaceTerm, SAY_RANK, sayRules, sharedAdjectives, statementAct, str,termDetails, termFrames, undeniedLandmark, valueTerm, seamVowelOf } from "./translate-helpers.js";
+import { bareFrames, becauseDenied, claimTerms, detailRange, existenceClaim, fragment, heldBack, hingeDenied, holderId, isEmptyClaim, isOrList, joinOf, looserCounts, mayDenied, name, nounHinge, over, ownChannel, placeOf, predicatePlace, replaceTerm, SAY_RANK, sayRules, sharedAdjectives, statementAct, str,termDetails, termFrames, undeniedLandmark, valueTerm, seamVowelOf } from "./translate-helpers.js";
 import { type Range } from "./value.js";
 import { answerAgain, clauseList, excepted, linkedListener, namesException, openlyExcepted, pooled, resumedDetails, talkOf, unreadException, withdrawUnread, withdrawn } from "./translate-links.js";
 import { reportedQuestion, zoneOf } from "./translate-say.js";
@@ -1282,13 +1282,14 @@ export class Translator {
 
   /**
    * Row 1 over row 11: named members with a SHARED `/ɡ/` adjective and no verb (`zazozon zalazun zal gamayam.`) are
-   * each of its kind, `isa(X, K)`, as one name with the word is (`zazozon gamayam.`). The claim with the word as its
-   * predicate, carrying the word as its detail as the reader gives a lone `/ɡ/` word; undefined for any other shape.
+   * each of its kind, `isa(X, K)`, as one name with the word is (`zazozon gamayam.`); on an *or* list (`zazozon zalazun
+   * zael gadamul.`) that is each item's claim ({@link orList}). The claim with the word as its predicate, carrying the
+   * word as its detail as the reader gives a lone `/ɡ/` word; undefined for any other shape.
    */
   sharedPredicate(claim: Claim): Claim | undefined {
     const z = claim.roles.subject;
     if (claim.verb || claim.predicate.length || claim.roles.object || claim.roles.extraNoun || claim.details.length) return undefined;
-    if (z?.kind !== "list" || z.values["series"] !== SERIES.and || z.parts.length !== 1 || z.frames?.length || z.bound) return undefined;
+    if (z?.kind !== "list" || (z.values["series"] !== SERIES.and && !isOrList(z)) || z.parts.length !== 1 || z.frames?.length || z.bound) return undefined;
     const shared = sharedAdjectives(z);
     if (shared?.length !== 1 || !z.members.every((m) => m.kind === "thing" && m.named)) return undefined;
     const word = shared[0]!.words[0]!;

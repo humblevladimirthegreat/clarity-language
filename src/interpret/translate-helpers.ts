@@ -358,10 +358,14 @@ export function joinOf(word: LexWord | undefined): { series: string; ending: str
   return word?.family.kind === "joinMarker" ? { series: word.family.series, ending: word.ending ?? "" } : undefined;
 }
 
-/** A list's SHARED `/ɡ/` adjectives that reach each member (`slot:adj`, role `distribute`), when every SHARED detail is one with no frame of its own (`zal wal gonumul`, *never angry*). */
+/**
+ * A list's SHARED `/ɡ/` adjectives that reach each member (`slot:adj`, role `distribute`, or `ordinary` on an *or* list),
+ * when every SHARED detail is one with no frame of its own (`zal wal gonumul`, *never angry*).
+ */
 export function sharedAdjectives(list: ListTerm): Detail[] | undefined {
   const shared = list.sharedDetails ?? [];
-  return shared.length && shared.every((d) => d.key === "slot:adj" && d.values["role"] === "distribute" && !d.hosted && !d.details?.length && !d.frames?.length) ? shared : undefined;
+  const each = isOrList(list) && !oneOf(list) ? "ordinary" : "distribute";
+  return shared.length && shared.every((d) => d.key === "slot:adj" && d.values["role"] === each && !d.hosted && !d.details?.length && !d.frames?.length) ? shared : undefined;
 }
 
 /** An *or* list (R3-1 row 8): one `e` or `ae` part, no frame on it; or *one of these* ({@link oneOf}), which needs one of its items as `ae` does. With no items (`zel`, *no options*) there is nothing to choose. */

@@ -160,8 +160,9 @@ function becauseCondition(tr: Translator, frames: Frames, parts: BecauseParts, b
 /**
  * What a hinge's second clause says beside its own term `text`, where it is claimed as a statement is: the claims of its
  * same-role words (row 76), what *almost* and *barely* leave of it (row 94), what its closed lists shut out
- * (joins.md#join-endings), and each member's claim of a list (row 98). The members' terms, in order. With a `denial`,
- * `neg(text)` is what is claimed, and all it brings is the denial of what a same-role word says of each of its two.
+ * (joins.md#join-endings), and each member's claim of a list (row 98). What it claims of the members, in order. With a
+ * `denial`, `neg(text)` is what is claimed, and all it brings is the denial of what a same-role word says of each of its
+ * two, and so for each joined clause that is denied.
  */
 export function secondClause(tr: Translator, second: Reading, text: string, ctx: Ctx, denial?: Denial): string[] {
   const own: Ctx = { ...ctx, reading: second, asserted: false };
@@ -178,6 +179,13 @@ export function secondClause(tr: Translator, second: Reading, text: string, ctx:
   return (items?.claims ?? []).map((c, k) => {
     const member = texts[k]!;
     const from = items!.sites?.[k] ?? second;
+    const no = items!.denials?.[k];
+    if (no) {
+      tr.rule(ctx, tr.w(ctx, `neg(${member})`), []);
+      pool(tr, from, member, c, -1);
+      deniedMemberRows(tr, from, { text: member, claim: c, sign: -1 }, [no], { ...own, reading: from });
+      return `neg(${member})`;
+    }
     tr.rule(ctx, tr.w(ctx, member), []);
     pool(tr, from, member, c, 1);
     memberRows(tr, from, member, c, ctx);

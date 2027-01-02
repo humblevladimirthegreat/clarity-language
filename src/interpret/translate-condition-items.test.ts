@@ -182,6 +182,29 @@ describe("translate: a pair of tags in the condition of a hinge over two sets (r
     await check([ab("zalazun gebayol."), ab("zual gebayol vowurol thahum blarl zebayor vozuyel vul.")], { [ab("yel zalazun vowurol.")]: "yes", [ab("yel zalazun vozuyel.")]: "no", [ab("yel zahelan vozuyel.")]: "unknown" });
   });
 
+  it("a denied one of the joined clauses of *because* is claimed as a denial (joins.md#clause-joins)", async () => {
+    const [no, plain] = [said(ab("thahum blarl"), ab("zazozon vowurol xal zalazun vozuyel vul.")), said(ab("thahum blarl"), ab("zazozon vowurol xal zalazun vozuyel."))];
+    await check([no], {
+      [ab("yel zahelan vehohel.")]: "yes",
+      [ab("yel zazozon vowurol.")]: "yes",
+      [ab("yel zalazun vozuyel.")]: "no",
+      [ab("yel zahelan vozuyel.")]: "unknown",
+      [ab(`yel ${no}`)]: "yes",
+      [ab(`yel ${plain}`)]: "no",
+      [ab(`yel ${said(ab("thahum blarl"), A_WALKS)}`)]: "unknown",
+    });
+    await check([plain], { [ab(`yel ${no}`)]: "no", [ab("yel zalazun vozuyel.")]: "yes" });
+    // The link is a claim too, and the closed join says that nothing else is the reason.
+    await check([C_SITS, A_WALKS, ab("zalazun vozuyel vul.")], { [ab(`yel ${no}`)]: "unknown" });
+    await check([no.replace(ab("xal"), ab("xam"))], { [ab(`yel ${no}`)]: "unknown" });
+    await check([said(ab("thahum blarl"), ab("zazozon vowurol vul xam zalazun vozuyel."))], { [ab("yel zazozon vowurol.")]: "no", [ab("yel zalazun vozuyel.")]: "yes" });
+    await check([said(ab("thahum blarl"), ab("zazozon vowurol vul xam zalazun vozuyel vul."))], { [ab("yel zazozon vowurol.")]: "no", [ab("yel zalazun vozuyel.")]: "no" });
+    await check([said(ab("thahum thul blarl"), ab("zazozon vowurol xam zalazun vozuyel vul."))], { [ab("yel zahelan vehohel.")]: "yes", [ab("yel zalazun vozuyel.")]: "unknown" });
+    await check([said(ab("thezem blarl"), ab("zazozon vowurol xal zalazun vozuyel vul."))], { [ab("yel zazozon vowurol.")]: "yes", [ab("yel zalazun vozuyel.")]: "no" });
+    // A condition nothing claims has no row with a denied clause.
+    assert.deepEqual(left(said(ab("thohem blarl"), ab("zazozon vowurol xam zalazun vozuyel vul."))), ["noRow overlay:clause_hinge:stance"]);
+  });
+
   it("one act is enough for the word of a role compound as a condition (role-parts.md#reach)", async () => {
     const sits = ab("yel zahelan vehohel.");
     const walker = ab("zahelan vehohel thohem blarl. zalazun gwuzowurol.");
