@@ -258,34 +258,45 @@ const ability = (d: Detail): string | undefined => d.frames?.find((f) => f.key =
 /** The sake word on `/ɡ/` that a detail is, with the `bl-` party it may name (`gawethal blalazun`). */
 const sakeWord = (d: Detail): Frame | undefined => d.frames?.find((f) => f.key === "lexReading:sake:adjective");
 
-/** The reading each sake word on `/ɡ/` was said in first: one that carries it from there has the same word. */
+/** The sake word on `/w/` right before `goyom` (`wawethal goyom`), with the `bl-` party after `goyom`. */
+function stimulusWord(d: Detail): Frame | undefined {
+  const word = d.key === "overlay:stimulus:adjective" ? d.frames?.find((f) => f.key === "lexReading:sake") : undefined;
+  const party = word && d.frames?.find((f) => f.key === d.key)?.party;
+  return word && party ? { ...word, party } : word;
+}
+
+/** The reading each sake word of a noun was said in first: one that carries it from there has the same word. */
 export function sakeSayers(readings: Iterable<Reading>): (sake: Detail) => ReadingId | undefined {
   const first = new Map<LexWord, ReadingId>();
   for (const { id, claim } of readings) {
     for (const term of [...Object.values(claim.roles), ...claim.predicate]) {
       for (const t of term?.kind === "list" ? [term, ...term.members] : term ? [term] : []) {
-        for (const word of termDetails(t).flatMap((d) => sakeWord(d)?.words ?? [])) if (!first.has(word)) first.set(word, id);
+        for (const word of termDetails(t).flatMap((d) => (sakeWord(d) ?? stimulusWord(d))?.words ?? [])) if (!first.has(word)) first.set(word, id);
       }
     }
   }
-  return (sake) => sakeWord(sake)?.words.map((word) => first.get(word)).find((id) => id !== undefined);
+  return (sake) => (sakeWord(sake) ?? stimulusWord(sake))?.words.map((word) => first.get(word)).find((id) => id !== undefined);
 }
 
 /**
  * Whether two sake words on `/ɡ/` are about one person's noun and one stake. The word "says the noun is yours"
  * (sakes.md#personal-possession), so two speakers' are about two nouns. The stake is the `bl-` party's, else the speaker's
- * (for-a-sake.md#whose-stake), who may be named too (`gawethal bluwen`, or the speaker's own name).
+ * (for-a-sake.md#whose-stake), who may be named too (`gawethal bluwen`, or the speaker's own name). Before `goyom` the
+ * noun is nobody's, so the sake word and the stake are what two have to share.
  */
 function sakesFit(query: Detail, target: Detail, state: State, at: string): boolean {
-  const [asked, stated] = [sakeWord(query), sakeWord(target)];
+  const unowned = stimulusWord(query) && stimulusWord(target);
+  const [asked, stated] = unowned ? [stimulusWord(query), stimulusWord(target)] : [sakeWord(query), sakeWord(target)];
   if (!asked || !stated) return true;
+  if (unowned && raws(asked.words) !== raws(stated.words)) return false;
   const { querySite, targetSite } = state.options;
   const sayer = (d: Detail, site: TermSite | undefined): string | undefined => (site?.sayer ? site.sayer(d) : site?.speaker);
   const [asker, teller] = [sayer(query, querySite), sayer(target, targetSite)];
-  if (asker !== undefined && teller !== undefined && asker !== teller) return false;
+  const two = asker !== undefined && teller !== undefined && asker !== teller;
+  if (two && !unowned) return false;
   const [party, theirs] = [asked.party, stated.party];
   const own = (p: Term | undefined): boolean => p === undefined || throughAntecedent(p).kind === "speaker";
-  if (own(party) && own(theirs)) return true;
+  if (own(party) && own(theirs)) return !two;
   if (party && theirs) return termMatch(party, theirs, state, `${at}/party`);
   const named = party ? personText(throughAntecedent(party), querySite) : personText(throughAntecedent(theirs!), targetSite);
   return named !== undefined && named === (party ? teller : asker);

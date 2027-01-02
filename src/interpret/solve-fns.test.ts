@@ -8,7 +8,7 @@ import type { TranslationRow } from "../grammar/solver-types.js";
 import { SOLVE_FNS } from "./solve-fns.js";
 
 /** The translation table's rows, 1 to this. */
-const TABLE_ROWS = 108;
+const TABLE_ROWS = 110;
 
 /** Every `fn` a row's `solve` names, with the file and row that name it. */
 function fnNames(files: readonly GrammarFile[]): { file: string; row: string; fn: string }[] {

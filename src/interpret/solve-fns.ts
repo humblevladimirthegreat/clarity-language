@@ -14,7 +14,7 @@ import { dropAsides } from "./translate-aside.js";
 import { builtKind, prefixedKind } from "./translate-numeric.js";
 import { feelingMarks, loneWrap } from "./translate-feeling.js";
 import { filledAnswer } from "./translate-filled.js";
-import { motiveRow, prescriptionRow, sakeRow } from "./translate-sake.js";
+import { motiveRow, nounSakeOf, prescriptionRow, sakeRow } from "./translate-sake.js";
 import { abilityOf } from "./translate-ability.js";
 import { bidRow } from "./translate-bid.js";
 import { climateOf } from "./translate-climate.js";
@@ -80,6 +80,7 @@ export const SOLVE_FNS: Readonly<Record<string, SolveFn>> = {
   phaseOf,
   nounCondition,
   nounHinge,
+  nounSakeOf,
   ownActOf,
   prefixedKind,
   prescriptionRow,

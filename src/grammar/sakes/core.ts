@@ -266,18 +266,28 @@ export const grammar: GrammarFile = {
       shape: "word",
       summary: "met tha",
       slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "stance.open" }],
-      solve: {
+      solve: [{
         fn: "sakeRow",
         table: {
           row: 48,
           title: "A sake word on a noun: how that belonging stands toward a sake, and whose stake it is",
           keys: "`lexReading:sake:adjective` (a sake word on `/ɡ/` as the only predicate)",
           anchors: "`sakes.md#met`, `for-a-sake.md#whose-stake`",
-          program: "`holds(sake(Thing, Who, Sake, Stance, Ending)) :- on(Id).`, `Who` the `bl-` party after the sake word, else the turn's speaker; the root, stance vowel and ending kept as said, and no `isa` for the sake word (`zohahal guwatham.`: `sake(nm(Id, z), sp(\"a\"), uwa, open, m)`). A sake word in a list, beside a verb, a feeling word, or a sake word with any frame or detail of its own stays left",
+          program: "`holds(sake(Thing, Who, Sake, Stance, Ending)) :- on(Id).`, `Who` the `bl-` party after the sake word, else the turn's speaker; the root, stance vowel and ending kept as said, and no `isa` for the sake word (`zohahal guwatham.`: `sake(nm(Id, z), sp(\"a\"), uwa, open, m)`). On a word that goes back to a noun (`zewar gawethal blazozon.`) it is said of that noun, so it answers `zewal gawethal blazozon.` A sake word in a list, a feeling word, or a sake word with any frame or detail of its own stays left",
         },
-      },
+      }, {
+        fn: "nounSakeOf",
+        table: {
+          row: 109,
+          title: "A sake word on a noun beside a verb: how that belonging stands toward a sake, and whose stake it is",
+          keys: "`lexReading:sake:adjective` on a noun in a role of a verb's claim",
+          anchors: "`for-a-sake.md#attachment-sites`, `for-a-sake.md#whose-stake`, `holder.md#what-the-holder-covers`",
+          program: "Row 48's term of that noun, wherever a plain adjective is said of it: `zazozon vanuvel dewal gawethal.` gives `holds(sake(nm(Id, d), sp(\"a\"), awe, open, l)) :- on(Id).` beside the act, and answers `zewal gawethal.` A noun that is no new thing (denied, held, in a condition) keeps the word as its detail, `dt(Key, Word, Who, w(Owner))`: `Who` the `bl-` party, else the owner, and `Owner` whoever says it or the holder, so a denial of one speaker's gift leaves another's be. Two on one noun are each said of it. On a noun of *every*, and with a feeling word, it stays left",
+        },
+      }],
+      noTruth: [{ line: 48, why: "Whether a belonging serves a sake is how the one whose sake it is takes it, which is not true or false of a small world." }],
       truth: [
-        { says: "{A} guwatham {P}.", truth: { does: "P", who: "A" }, cite: { anchor: "sakes.md#word-shape", quote: "On `/ɡ/` after `zazozon`, the sake word would describe Azozon instead." } },
+        { says: "{A} guwatham {P}.", line: 109, truth: { all: [{ does: "P", who: "A" }, { fact: "yoursServes", who: "A" }] }, cite: { anchor: "sakes.md#word-shape", quote: "On `/ɡ/` after `zazozon`, the sake word would describe Azozon instead." } },
       ],
       status: "allowed",
       cite: [{ anchor: "sakes.md#met", quote: "To say that a belonging of yours *serves* a sake (pays it off), write that thing as a noun, then a `/ɡ/` word: sake root, mid-word `th`, `a`, then an ending." }, { anchor: "sakes.md#word-shape", quote: "The stance vowel is `a` when the thing pays the sake off and `u` when it subtracts from it." }],
@@ -464,18 +474,30 @@ export const grammar: GrammarFile = {
       shape: "word",
       slots: [{ roles: ["adjective"], set: "overlay.stimulus", root: "stimulus" }],
       reads: { class: "frame:sake", family: "sake", classKey: "overlay:stimulus:adjective", reach: "noun" },
-      solve: {
+      solve: [{
         fn: "sakeRow",
         table: {
           row: 105,
           title: "A sake word before `goyom`: how a noun that is not yours stands toward a sake, and whose stake it is",
           keys: "`overlay:stimulus:adjective` as the only predicate, with one plain `lexReading:sake` on `/w/` right before it",
           anchors: "`sakes.md#personal-possession`, `for-a-sake.md#attachment-sites`, `for-a-sake.md#whose-stake`",
-          program: "Row 48's term, `Who` the `bl-` party after `goyom`, else the turn's speaker, and the mark `stimulus(Who, Sake, Stance, Ending)` (row 100): the match compares `goyom` and not the word before it, and the mark says which sake it is. A noun of yours has the sake word itself as its adjective, so neither answers a question about the other (`zewal wawethal goyom.` and `zewal gawethal.`). `goyom` with no sake word before it, with two, or with one that has a degree, a feeling tail or another detail stays left",
+          program: "Row 48's term, `Who` the `bl-` party after `goyom`, else the turn's speaker. The match compares the sake word and the stake, so neither another sake nor another person's stake answers. A noun of yours has the sake word itself as its adjective, so neither answers a question about the other (`zewal wawethal goyom.` and `zewal gawethal.`). `goyom` with no sake word before it, with two, or with one that has a degree, a feeling tail or another detail stays left",
         },
-      },
+      }, {
+        fn: "nounSakeOf",
+        table: {
+          row: 110,
+          title: "A sake word before `goyom` on a noun beside a verb: how a noun that is not yours stands toward a sake, and whose stake it is",
+          keys: "`overlay:stimulus:adjective` with one plain `lexReading:sake` on `/w/` right before it, on a noun in a role of a verb's claim",
+          anchors: "`sakes.md#personal-possession`, `for-a-sake.md#attachment-sites`, `for-a-sake.md#whose-stake`",
+          program: "Row 109's terms, with no owner: `zazozon vanuvel dewal wawethal goyom.` gives `holds(sake(nm(Id, d), sp(\"a\"), awe, open, l)) :- on(Id).` beside the act. A noun that is no new thing has the detail `dt(Key, \"goyom\", Who, w(Word))`, `Word` the sake word, so a denial of one is about that sake and that stake alone. What row 105 leaves, this row leaves",
+        },
+      }],
+      truth: [
+        { says: "{A} wawethal goyom {P}.", line: 110, truth: { all: [{ does: "P", who: "A" }, { fact: "othersServes", who: "A" }] }, cite: { anchor: "for-a-sake.md#attachment-sites", quote: "Before `goyom` *as stimulus*, it takes the same stances on a noun that isn't yours ([personal possession](/sakes#personal-possession))." } },
+      ],
       noTruth: [
-        { why: "Whether a thing serves a sake is how the one whose sake it is takes it, which is not true or false of a small world." },
+        { line: 105, why: "Whether a thing serves a sake is how the one whose sake it is takes it, which is not true or false of a small world." },
       ],
       status: "allowed",
       cite: [
@@ -587,6 +609,7 @@ export const grammar: GrammarFile = {
     { cite: { anchor: "sakes.md#personal-possession", quote: "`goyom` with no `/w/` sake word before it names no sake." }, untestable: "That it names no sake: the solver has no reading of `goyom` with no sake word before it." },
     { cite: { anchor: "for-a-sake.md#attachment-sites", quote: "Before `goyom` *as stimulus*, it takes the same stances on a noun that isn't yours ([personal possession](/sakes#personal-possession))." }, worksIn: "zobeval … gohamul.", soWorksIn: "zobeval … goyom.", fill: [{ group: "sakeWord", as: "nextDescriber" }] },
     { cite: { anchor: "for-a-sake.md#attachment-sites", quote: "Before `goyom` *as stimulus*, it takes the same stances on a noun that isn't yours ([personal possession](/sakes#personal-possession))." }, given: "zewal … goyom.", follows: "zewal … goyom.", fill: [{ group: "sakeWord", as: "nextDescriber" }] },
+    { cite: { anchor: "for-a-sake.md#attachment-sites", quote: "Before `goyom` *as stimulus*, it takes the same stances on a noun that isn't yours ([personal possession](/sakes#personal-possession))." }, given: "zazozon vanuvel dewal … goyom.", follows: "zewal … goyom.", fill: [{ group: "sakeWord", as: "nextDescriber" }] },
     { cite: { anchor: "for-a-sake.md#attachment-sites", quote: "Before `goyom` *as stimulus*, it takes the same stances on a noun that isn't yours ([personal possession](/sakes#personal-possession))." }, given: "zewal … goyom.", notFollows: "zewal gawethal.", answer: "unknown", yesFrom: "zewal gawethal.", fill: [{ group: "sakeWord", as: "nextDescriber" }] },
     { cite: { anchor: "for-a-sake.md#attachment-sites", quote: "Before `goyom` *as stimulus*, it takes the same stances on a noun that isn't yours ([personal possession](/sakes#personal-possession))." }, given: "zewal ….", notFollows: "zewal wawethal goyom.", answer: "unknown", yesFrom: "zewal wawethal goyom.", fill: [{ group: "sakeWord", as: "adjective" }] },
     { cite: { anchor: "for-a-sake.md#attachment-sites", quote: "Before `goyom` *as stimulus*, it takes the same stances on a noun that isn't yours ([personal possession](/sakes#personal-possession))." }, untestable: "That the stance means the same there: no question of the solver compares a noun of yours with one that isn't." },
@@ -603,7 +626,9 @@ export const grammar: GrammarFile = {
     { cite: { anchor: "for-a-sake.md#attachment-sites", quote: "For several sakes, write several `/ɡ/` or `/th/` words (`guwathal gawethal`), one sake each." }, works: "zewal ….", fill: [[{ group: "sakeWord", as: "adjective" }, { group: "sakeWord", as: "adjective" }, { group: "sakeWord", as: "adjective" }]] },
     { cite: { anchor: "for-a-sake.md#attachment-sites", quote: "For several sakes, write several `/ɡ/` or `/th/` words (`guwathal gawethal`), one sake each." }, given: "zazozon vowurol … thuwathem.", follows: "zazozon vowurol thuwathem.", fill: [{ group: "sakeWord", as: "stance" }] },
     { cite: { anchor: "for-a-sake.md#attachment-sites", quote: "For several sakes, write several `/ɡ/` or `/th/` words (`guwathal gawethal`), one sake each." }, given: "zazozon vowurol thuwathem ….", follows: "zazozon vowurol ….", fill: [{ group: "sakeWord", as: "stance", only: [{ said: "`/th/`", stanceVowel: ["front"] }] }] },
-    { cite: { anchor: "for-a-sake.md#attachment-sites", quote: "For several sakes, write several `/ɡ/` or `/th/` words (`guwathal gawethal`), one sake each." }, untestable: "That each of two met, unmet or motive words, or of two on a noun, says its own sake: a question with one on the clause asks only about the act, and the solver has no reading of two on one noun yet." },
+    { cite: { anchor: "for-a-sake.md#attachment-sites", quote: "For several sakes, write several `/ɡ/` or `/th/` words (`guwathal gawethal`), one sake each." }, untestable: "That each of two met, unmet or motive words says its own sake: a question with one on the clause asks only about the act." },
+    { cite: { anchor: "for-a-sake.md#attachment-sites", quote: "For several sakes, write several `/ɡ/` or `/th/` words (`guwathal gawethal`), one sake each." }, given: "zazozon vanuvel dewal … gawethal.", follows: "zewal gawethal.", fill: [{ group: "sakeWord", as: "adjective" }] },
+    { cite: { anchor: "for-a-sake.md#attachment-sites", quote: "For several sakes, write several `/ɡ/` or `/th/` words (`guwathal gawethal`), one sake each." }, given: "zazozon vanuvel dewal gawethal ….", follows: "zazozon vanuvel dewal ….", fill: [{ group: "sakeWord", as: "adjective" }] },
     { cite: { anchor: "for-a-sake.md#attachment-sites", quote: "For several sakes, write several `/ɡ/` or `/th/` words (`guwathal gawethal`), one sake each." }, works: "zuwen vezuyol ….", fill: [[{ group: "sakeWord", as: "stance" }, { group: "sakeWord", as: "stance" }, { group: "sakeWord", as: "stance" }]] },
     { cite: { anchor: "for-a-sake.md#whose-stake", quote: "A met or unmet sake word on the clause, or a motive, with or without a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word, is your own remark on what the act serves, so it is one of the words that [stay yours](/clause#which-covers-which): a question or a command asks only about the act." }, works: "yel zazozon vowurol ….", fill: [{ group: "sakeWord", as: "stance", only: [{ said: "A met or unmet sake word on the clause, or a motive", stanceVowel: ["open", "close", "back"] }] }] },
     { cite: { anchor: "for-a-sake.md#whose-stake", quote: "A met or unmet sake word on the clause, or a motive, with or without a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word, is your own remark on what the act serves, so it is one of the words that [stay yours](/clause#which-covers-which): a question or a command asks only about the act." }, given: "yel zazozon vowurol thobatham. ….", follows: "zazozon vowurol.", fill: [{ set: "closed.polar", root: "yes" }] },

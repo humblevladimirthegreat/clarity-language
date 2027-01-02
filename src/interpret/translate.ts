@@ -39,7 +39,7 @@ import { type Range } from "./value.js";
 import { answerAgain, clauseList, excepted, linkedListener, namesException, openlyExcepted, pooled, resumedDetails, talkOf, unreadException, withdrawUnread, withdrawn } from "./translate-links.js";
 import { reportedQuestion, zoneOf } from "./translate-say.js";
 import { filledHeads, filledRules, viewClashes, viewWrap, type RuleFill } from "./translate-rows.js";
-import { detailSake, loneSakeOf, loneSakeRow, prescriptionOf, prescriptionRow, propertySakes, sakeOf, sakeRow } from "./translate-sake.js";
+import { detailSake, loneSakeOf, loneSakeRow, nounSakeOf, prescriptionOf, prescriptionRow, propertySakes, sakeBesideVerb, sakeOf, sakeParts, sakeRow, stimulusSake } from "./translate-sake.js";
 import { bidOf, bidRow, openingBidRow, openingBids } from "./translate-bid.js";
 import { although } from "./translate-although.js";
 import { soResult } from "./translate-result.js";
@@ -386,9 +386,11 @@ export class Translator {
     return { ...this.persons(id), person: (t) => said(t) ?? youIn(reading, at.turn, t), own: (t) => this.front.has(t), sayer };
   }
 
-  /** Who said a sake word on `/ɡ/` that the reading `id` has ({@link sakeSayers}); undefined when the log names no one, as for a question with no asker. */
+  /** Who said a sake word on `/ɡ/` that the reading `id` has ({@link sakeSayers}); undefined when the log names no one, as for a question with no asker. In a holder's view it is the holder (holder.md#what-the-holder-covers). */
   sakeSayer(sake: Detail, id: ReadingId): string | undefined {
     const from = (this.sakeWords ??= sakeSayers(this.byId.values()))(sake) ?? id;
+    const wrap = this.wraps.get(from);
+    if (wrap?.kind === "view") return wrap.holder;
     const named = this.turnOf.has(from.split("/")[0]!) || (this.options.asker !== undefined && this.isAsked(from));
     return named ? this.persons(from).speaker : undefined;
   }
@@ -589,6 +591,12 @@ export class Translator {
         }
         continue;
       }
+      // Rows 109 and 110: a sake word on a noun says how the thing stands toward the sake, as it does in a sentence of its own.
+      const sake = nounSakeOf(this, t, text, detail, ctx);
+      if (sake) {
+        this.witness(ctx, sake.atom);
+        if (!this.terms.has(sake.atom)) this.terms.set(sake.atom, { reading: ctx.reading.id, claim: sake.claim });
+      }
       this.witness(ctx, `detail(${text},${this.detail(detail, ctx)})`, "detail");
     }
     return text;
@@ -622,9 +630,13 @@ export class Translator {
         continue;
       }
       const adj = plainLabel(d);
-      if (!adj) continue;
+      // Rows 109 and 110: a sake word is said of a name, or of what a resume goes back to, as an adjective is, with its own term.
+      const sake = verb ? nounSakeOf(this, { ...t, details: [] }, text, d, ctx) : undefined;
+      if (!adj && !sake) continue;
       this.wrote.add(d);
-      const isa = `isa(${text},${thingKind(this, adj)})`;
+      if (sake) d.frames!.forEach((f) => this.wrote.add(f));
+      const isa = sake?.atom ?? `isa(${text},${thingKind(this, adj!)})`;
+      const predicate = sake?.claim.predicate ?? [adj!];
       const head = view ? `view(${view},${isa})` : isa;
       if (asks && !says) this.apart.set(d, { atom: head, ...(of.kind === "thing" && !of.named ? { noun: text } : {}) });
       const probe: string[] = [];
@@ -632,8 +644,8 @@ export class Translator {
       if (ctx.out.includes(probe[0]!)) continue;
       if (says || asks) this.rule(ctx, head, []);
       else this.witness(ctx, head);
-      if (asks && !this.asked.has(isa)) this.asked.set(isa, { reading: ctx.reading.id, claim: { roles: { subject: { ...t, details: [] } }, predicate: [adj], details: [] } });
-      if (!this.terms.has(isa)) this.terms.set(isa, { reading: ctx.reading.id, claim: { roles: { subject: t }, predicate: [adj], details: [] } });
+      if (asks && !this.asked.has(isa)) this.asked.set(isa, { reading: ctx.reading.id, claim: { roles: { subject: { ...t, details: [] } }, predicate, details: [] } });
+      if (!this.terms.has(isa)) this.terms.set(isa, { reading: ctx.reading.id, claim: { roles: { subject: t }, predicate, details: [] } });
     }
   }
 
@@ -651,15 +663,17 @@ export class Translator {
     // it as a mark beside the claim (translate-marks.ts). Any other (`blugorum womam grugel`,
     // *maybe three hours*) takes something back, and has no row.
     for (const f of detail.frames ?? []) {
-      if (!able && !stage && !detailSake(detail) && !f.words.every((w) => detail.words.includes(w))) throw new NoRow({ construction: f.construction, key: f.key, reason: "noRow" });
+      if (!able && !stage && !detailSake(detail) && !stimulusSake(detail) && !f.words.every((w) => detail.words.includes(w))) throw new NoRow({ construction: f.construction, key: f.key, reason: "noRow" });
       this.wrote.add(f);
     }
     const staged = stage && wrapText({ kind: "phase", name: stage }, plain);
     const words = able ? wrapText({ kind: "ability", vowel: seamVowelOf(able, "stanceVowel")! }, plain) : staged ? (gradeOf(detail.frames![0]!, staged) ?? staged) : plain;
-    const hosted = detail.hosted ? this.term(detail.hosted, `${detail.kind}`, { ...ctx, asserted: false }) : undefined;
+    // A sake word on a noun is about one person's stake, and on `/ɡ/` about their noun, so its detail names both (rows 109 and 110).
+    const sake = sakeParts(this, detail, ctx);
+    const hosted = detail.hosted ? this.term(detail.hosted, `${detail.kind}`, { ...ctx, asserted: false }) : sake?.who;
     // Between several things (`hedam bledavolx`) the landmark is the group as one, as an adjective's on `-x` is.
     const landmark = hosted && betweenSeveral(detail) ? `joint(${hosted})` : hosted;
-    const nested = detail.details?.length ? `w(${detail.details.map((d) => this.detail(d, ctx)).join(",")})` : undefined;
+    const nested = detail.details?.length ? `w(${detail.details.map((d) => this.detail(d, ctx)).join(",")})` : sake && `w(${sake.apart})`;
     const rest = landmark || nested ? `,${landmark ?? "none"},${nested ?? "w"}` : "";
     return `dt(${str(detail.key)},${words}${rest})`;
   }
@@ -829,9 +843,9 @@ export class Translator {
       // Row 61: the ability vowel in the verb, and on an adjective (also a verbless claim's one predicate word), where
       // the normal reading puts `oda` on `/w/` too. Row 69: FORMER as the bar.
       // Row 72: a phase word on `/w/` before an adjective of a role's noun; on a predicate's it would cover the claim.
-      // Row 100: a sake word there, on either.
+      // Row 100: a sake word there, on either. Rows 109 and 110: a sake word on `/ɡ/` or before `goyom`, on a noun beside a verb.
       for (const f of termFrames(t)) if (!(t.kind === "list" && (f.key === "joinSeries:not" || (f.key === "joinSeries:anythingBut" && reading.claim.verb))) && !abilityTermFrame(reading, t, f, own) && f !== formerBarOf(reading.claim)) return { construction: f.construction, key: f.key, reason: "noRow" };
-      for (const d of termDetails(t)) if ((d.frames?.length && !abilityDetail(reading.claim, t, d, own) && !(t.kind === "thing" && !reading.claim.predicate.includes(t) && detailPhase(d)) && !(own && detailSake(d) && propertySakes(reading))) || (d.content?.length && d !== verbContent(reading.claim))) {
+      for (const d of termDetails(t)) if ((d.frames?.length && !abilityDetail(reading.claim, t, d, own) && !(t.kind === "thing" && !reading.claim.predicate.includes(t) && detailPhase(d)) && !(own && detailSake(d) && propertySakes(reading)) && !sakeBesideVerb(reading.claim, t, d)) || (d.content?.length && d !== verbContent(reading.claim))) {
         const { construction, key } = detailAbility(d) ?? d;
         return { construction, key, reason: "noRow" };
       }

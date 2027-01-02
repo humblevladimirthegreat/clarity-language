@@ -11,23 +11,29 @@
  *   by its job (`concrete`, `abstract`, `resume`: the time horizon on met, the changeability on unmet), kept as said.
  *
  * `holds(sake(nm("t:0.0",z),sp("A"),uwa,open,abstract)) :- on("t:0.0").` A sake word in a list (`zanal godethur guwathal gal.`),
- * beside a verb, a feeling word, or a sake word with any frame or detail of its own stays left.
+ * a feeling word, or a sake word with any frame or detail of its own stays left.
+ *
+ * Rows 109 and 110 ({@link nounSakeOf}): on a noun beside a verb (`zazozon vanuvel dewal gawethal.`, or `dewal wawethal
+ * goyom`) either says the same of that noun, wherever a plain adjective is said of it, and the noun's detail names
+ * whose it is and whose stake, so a denied, held or conditional noun keeps both.
  *
  * Row 105 (sakes.md#personal-possession): on a noun that is not yours the sake word goes on `/w/` right before `goyom`,
- * with the same term and a mark that names the sake ({@link stimulusSake}).
+ * with the same term ({@link stimulusSake}).
  */
 import { pool } from "./translate-conditions.js";
 import { invariant } from "../assert.js";
 import { carriedOf } from "./reply-record.js";
-import { accountReading, claimTerms, deniedClaim, isEmptyClaim, name, over, plainView, str, termFrames, seamVowelOf } from "./translate-helpers.js";
+import { accountReading, claimTerms, deniedClaim, isEmptyClaim, name, over, plainView, str, termDetails, termFrames, seamVowelOf } from "./translate-helpers.js";
 import { only } from "./translate-holder.js";
 import { besidePair, readingPair } from "./translate-pairs.js";
 import type { Ctx, Frames, Why } from "./translate-types.js";
 import { type Translator } from "./translate.js";
+import { throughAntecedent } from "./steps.js";
 import { readingParts } from "./translate-steps.js";
 import { termWords } from "./translate-dropped.js";
 import { filledAnswer } from "./translate-filled.js";
 import { readingFrames } from "./translate-frames.js";
+import { thing } from "./read-context.js";
 import { besideFeeling, heldBy, imagined, isFeeling, loneWrap, sakeWords, stakeCtx, stakeOf, stakeWords, strengthOf } from "./translate-feeling.js";
 import { markRows } from "./translate-marks.js";
 import type { Claim, Detail, Frame, Link, Reading, Term } from "./types.js";
@@ -82,19 +88,61 @@ export function propertySakes(reading: Reading): boolean {
   return plain && !reading.stanceLists?.length && !claimTerms(reading.claim, false).some((t) => t.kind === "list");
 }
 
-/** The verbless claim the sake row takes: one thing in `/z/` and one sake word, on `/ɡ/` or right before `goyom`, or undefined. */
+/** The verbless claim the sake row takes: one thing in `/z/`, or a word that goes back to one (`zewar gawethal.`), and one sake word, on `/ɡ/` or right before `goyom`, or undefined. */
 export function sakeOf(reading: Reading): SakeClaim | undefined {
   const { claim } = reading;
   const thing = claim.roles.subject;
   const pred = claim.predicate[0];
   if (reading.unread.length || claim.verb || claim.clauses || claim.roles.object || claim.roles.extraNoun || claim.details.length || claim.predicate.length !== 1) return undefined;
-  if (thing?.kind !== "thing" || pred?.kind !== "thing" || termFrames(thing).length || termFrames(pred).length) return undefined;
+  if (!thing || throughAntecedent(thing).kind !== "thing" || pred?.kind !== "thing" || termFrames(thing).length || termFrames(pred).length) return undefined;
   if (reading.stanceLists?.length || reading.frames.some((f) => f.key !== "slot:newMember")) return undefined;
-  if (thing.details.some((d) => d.frames?.length || d.content?.length || d.hosted)) return undefined;
+  if (termDetails(thing).some((d) => d.frames?.length || d.content?.length || d.hosted)) return undefined;
   const [detail, ...rest] = pred.details;
   if (!detail || rest.length || detail.content?.length || detail.details?.length || detail.hosted) return undefined;
   const sake = ownSake(detail) ?? stimulusSake(detail);
   return sake && { thing, ...sake };
+}
+
+/** Row 48's term for a noun's sake word, `sake(Thing, Who, Sake, Stance, Ending)`, `Who` the `bl-` party, else `speaker`. */
+function nounSakeText(tr: Translator, thing: string, s: NounSake, speaker: string, ctx: Ctx): string {
+  const { root, ending } = s.frame.values;
+  const who = s.party ? tr.term(s.party, memberText("form.roleLetter", ROLE.extraNoun), ctx) : speaker;
+  return `sake(${thing},${who},${name(root!)},${seamVowelOf(s.frame, "stanceVowel")!},${name(ending as Ending)})`;
+}
+
+/** Whether `d` is a sake word that rows 109 and 110 read on `t`, a noun in a role of a verb's claim: a denial with no verb (`zewal gawethal vul.`) has an empty verb list. */
+export const sakeBesideVerb = ({ verb, predicate }: Claim, t: Term, d: Detail): boolean =>
+  !!verb && !(verb.kind === "list" && !verb.members.length) && !predicate.includes(t) && throughAntecedent(t).kind === "thing" && !!(ownSake(d) ?? stimulusSake(d));
+
+/**
+ * Rows 109 and 110: what the sake word of a noun beside a verb says of the noun (`zazozon vanuvel dewal gawethal.`): row 48's
+ * term, and the claim it is matched as, the verbless one (`zewal gawethal.`). Undefined for a detail that is no such word.
+ */
+export function nounSakeOf(tr: Translator, t: Extract<Term, { kind: "thing" }>, text: string, d: Detail, ctx: Ctx): { atom: string; claim: Claim } | undefined {
+  const s = ownSake(d) ?? stimulusSake(d);
+  const label = s && thing(d.words[0]!);
+  if (!s || label?.kind !== "thing") return undefined;
+  const atom = nounSakeText(tr, text, s, sayerOf(tr, d, ctx), ctx);
+  return { atom, claim: { roles: { subject: t }, predicate: [{ ...label, details: [d] }], details: [] } };
+}
+
+/**
+ * Whose stake a noun's sake word with no `bl-` word is about, and whose noun one on `/ɡ/` says it is: the holder's under a holder ("the holder's belonging",
+ * holder.md#what-the-holder-covers), else of whoever said the word first ({@link Translator.sakeSayer}).
+ */
+const sayerOf = (tr: Translator, d: Detail, ctx: Ctx): string => heldBy(ctx) ?? tr.sakeSayer(d, ctx.reading.id) ?? tr.speaker(ctx.reading);
+
+/**
+ * Whose stake a noun's sake word is about, and what else tells it apart, as the parts of the noun's detail: whose noun a
+ * `/ɡ/` word says it is (one speaker's gift and another's are two kinds of gift, so a denial of one leaves the other be),
+ * and before `goyom` the sake word itself.
+ */
+export function sakeParts(tr: Translator, d: Detail, ctx: Ctx): { who: string; apart: string } | undefined {
+  const s = ownSake(d) ?? stimulusSake(d);
+  if (!s) return undefined;
+  const sayer = sayerOf(tr, d, ctx);
+  const who = s.party ? tr.term(s.party, memberText("form.roleLetter", ROLE.extraNoun), { ...ctx, asserted: false }) : sayer;
+  return { who, apart: ownSake(d) ? sayer : str(s.frame.words.map((w) => w.raw).join(" ")) };
 }
 
 /** The sake row's rules for a reading {@link sakeOf} took. */
@@ -103,14 +151,9 @@ export function sakeRow(tr: Translator, reading: Reading, s: SakeClaim): void {
   const out: string[] = [];
   const ctx: Ctx = { reading, id, subst: new Map(), asserted: true, out };
   for (const f of reading.frames) if (f.key === "slot:newMember" && f.hosted) tr.newMembers.add(f.hosted);
-  const { root, ending } = s.frame.values;
-  const thing = tr.term(s.thing, memberText("form.roleLetter", ROLE.subject), ctx);
-  const who = s.party ? tr.term(s.party, memberText("form.roleLetter", ROLE.extraNoun), ctx) : tr.speaker(reading);
-  const text = `sake(${thing},${who},${name(root!)},${seamVowelOf(s.frame, "stanceVowel")!},${name(ending as Ending)})`;
+  const text = nounSakeText(tr, tr.term(s.thing, memberText("form.roleLetter", ROLE.subject), ctx), s, tr.speaker(reading), ctx);
   tr.rule(ctx, text, []);
   pool(tr, reading, text, reading.claim, 1);
-  // Before `goyom` the sake word is no part of the detail's own word, so a mark says which sake it is (row 105).
-  markRows(tr, reading, readingFrames(reading), ctx);
   tr.use(s.detail, s.frame, ...(s.detail.frames ?? []), ...reading.frames);
   const parts = readingParts(reading);
   if (!accountReading(tr, reading, parts)) return;

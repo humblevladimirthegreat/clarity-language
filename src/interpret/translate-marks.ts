@@ -55,7 +55,7 @@ import { exceptionsTo, resumedDetails } from "./translate-links.js";
 import { lapsed, stageOf } from "./translate-phase.js";
 import { recastActionsOf } from "./translate-recast.js";
 import { feelingMarks, isFeeling, sakeWords } from "./translate-feeling.js";
-import { detailSake, stimulusSake } from "./translate-sake.js";
+import { detailSake } from "./translate-sake.js";
 import { thingKind } from "./translate-numeric.js";
 import type { Ctx, Frames } from "./translate-types.js";
 import type { Translator } from "./translate.js";
@@ -335,15 +335,8 @@ function marksOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ctx, own
     const { root, ending } = f.values;
     return [`property(${byKind(noun)},${str(plainWords(d))},${name(root!)},${seamVowelOf(f, "stanceVowel")!},${name(ending!)})`];
   }));
-  // On a noun that is not yours, whose sake it serves and how (row 105): the match reads `goyom` and no word before it.
-  const stimuli = (reading: Reading): string[] => reading.claim.predicate.flatMap((t) => termDetails(t).flatMap((d) => {
-    const s = stimulusSake(d);
-    if (!s) return [];
-    const { root, ending } = s.frame.values;
-    return [`stimulus(${s.party ? byKind(s.party) : tr.speaker(reading)},${name(root!)},${seamVowelOf(s.frame, "stanceVowel")!},${name(ending!)})`];
-  }));
   // *Not at X* leaves open where they are, and *somewhere else* does not.
-  const ofClaim = (r: Reading): string[] => [...(elsewhere(r.claim) ? ["elsewhere"] : []), ...recastActionsOf(r.claim).map((a) => `involving(${byKind(a.of)})`), ...properties(r), ...stimuli(r)];
+  const ofClaim = (r: Reading): string[] => [...(elsewhere(r.claim) ? ["elsewhere"] : []), ...recastActionsOf(r.claim).map((a) => `involving(${byKind(a.of)})`), ...properties(r)];
   const contents = contentsOf(tr, reading);
   return [
     ...(ctx.deny ? [] : [...leftOpen(tr, reading), ...contents.flatMap((c) => (c.whole ? [c.place] : []))]).map(closedMark),
