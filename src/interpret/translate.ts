@@ -27,7 +27,7 @@ import { allReadings } from "./read.js";
 import { asMember, claimMemberLists, collective, contentKind, eventPart, listedAction, memberList, solePick, throughAntecedent, type ListTerm, type UniversalSet, boundMember, pickedMember } from "./steps.js";
 import { normalize } from "./normalize.js";
 import type { Claim, Detail, Frame, Link, Reading, ReadingId, Term } from "./types.js";
-import { detailNumber, hedgeOf, isNamedLiteral, isNameInstance, marginOf, wordValue, type NumberValue } from "./value.js";
+import { detailNumber, hedgeOf, isNamedLiteral, isNameInstance, marginOf, possibly, wordValue, type NumberValue } from "./value.js";
 
 import { sayOf, wrapText, type Conditional, type Ctx, type EveryHinge, type Frames, type LeftOut, type Literal, type MayOver, type Note, type Part, type Subst, type Talk, type TermSource, type TranslateOptions, type Translation, type Why, type Wrap } from "./translate-types.js";
 import { dropAsides } from "./translate-aside.js";
@@ -52,7 +52,7 @@ import { type Filler, fillers, nobody, noteFiller, onlyFiller, shutOut, unnamed,
 import { answerBeside, answeredTurns, withDoer } from "./translate-answers.js";
 import { personTerms } from "./read-reply.js";
 import { deniedMemberRows, likenessPairs, memberClaimRows, memberClaimsOf, memberRows, ofOneAlone, relatesMembers, toldEach, toldRows } from "./translate-members.js";
-import { gradeOf, POSSIBLE, possibly, timeRules } from "./translate-marks.js";
+import { gradeOf, POSSIBLE, timeRules } from "./translate-marks.js";
 import { bringsClaims, type HookedClaim } from "./translate-phrase-hooks.js";
 import { recastHeads, recastListed } from "./translate-recast.js";
 import { reciprocalOf, reciprocalRows } from "./translate-reciprocal.js";

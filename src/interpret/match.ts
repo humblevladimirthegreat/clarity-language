@@ -23,7 +23,7 @@ import { isMemberJob, memberText } from "../forms/set-jobs.js";
 import type { LexWord, Series } from "../parse/types.js";
 import { kinNumber } from "../parse/kin-number.js";
 import { pronounRoot } from "../parse/pronoun-parts.js";
-import { against, boundRange, detailNumber, type End, hedgeOf, howOften, inRange, isNameInstance, keptEnds, liesBetween, numberFits, numberRange, phraseHookOf, sameLiteral, sameNumberKind, termNumber, unsaidEnds, wordStem, wordValue } from "./value.js";
+import { against, boundRange, detailNumber, type End, hedgeOf, howOften, inRange, isNameInstance, keptEnds, liesBetween, numberFits, numberRange, phraseHookOf, possibly, sameLiteral, sameNumberKind, termNumber, unclaimed, unsaidEnds, wholeDetails, wordStem, wordValue } from "./value.js";
 import { asMember, claimMemberLists, collective, compoundHeads, contentKind, eventPart, firstPlace, isExistenceVerb, throughAntecedent, pickedMember, universalInstance, unnamedMember, type ListTerm, type StepLexicon } from "./steps.js";
 import { builtFits } from "./built-kind.js";
 import { hookFits, looserDetail, opensHinge } from "./looser.js";
@@ -311,6 +311,12 @@ const takesFrom = (d: Detail): boolean => ["instead", "except"].includes(phraseH
  * bound, the mention marker) is asked too: such a word is not said on its own.
  */
 const hedgesAsked = (query: readonly Detail[], target: readonly Detail[]): boolean => target.every((t) => !hedgeOf(t) || query.some((q) => hedgeOf(q) === hedgeOf(t)));
+
+/**
+ * Whether a sentence inside another asks for each word of `target` that leaves it unclaimed: *possibly* (`hogugem`) and
+ * an as-of pair on `hunom`. On a sentence of its own a mark asks for them (docs/meta/solver.md#marks).
+ */
+const unclaimedAsked = (query: Claim, target: Claim): boolean => [possibly, unclaimed].every((by) => !wholeDetails(target).some(by) || wholeDetails(query).some(by));
 
 function detailMatch(query: Detail, target: Detail, state: State, at: string): boolean {
   if (query.hosted?.kind === "blank" && detailNumber(query)) return numberBlank(query, target, state, at);
@@ -772,6 +778,8 @@ function structural(query: Term, target: Term, state: State, at: string): boolea
       // paid* is not *said that Lee didn't pay*.
       // Nor does it fit one with another ability: *said that Lee can sing* is not *said that Lee sings*.
       if (claimAbility(query.reading.claim) !== claimAbility(target.reading.claim)) return false;
+      // *Said that Lee may be sitting* is not *said that Lee sits*.
+      if (!unclaimedAsked(query.reading.claim, target.reading.claim)) return false;
       const denials = state.listFrames.length;
       const { reported } = state;
       if (query.content === SERIES.orExactlyOne) state.reported = true;

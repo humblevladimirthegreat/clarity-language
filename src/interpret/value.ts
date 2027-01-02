@@ -29,6 +29,7 @@ import type { Claim, Detail, Frame, Reading, Term } from "./types.js";
 import { ENDING, ROLE, VOWEL } from "../grammar/jobs.generated.js";
 import { type MemberJob, memberText } from "../forms/set-jobs.js";
 import { HOSTED_KINDS } from "../grammar/hosted-kinds.js";
+import { CLOSED } from "../closed-roots.js";
 
 export type NumberValue =
   | { kind: "scalar"; value: number; percent?: "percent" | "points" }
@@ -338,6 +339,18 @@ export function hedgeOf(detail: Detail): "almost" | "partly" | "bound" | "mentio
   if (detail.key === "lexReading:mention") return "mention";
   return errorBound(detail) ? "bound" : undefined;
 }
+
+/** The end of the key of an as-of pair whose snapshot you don't claim (`hunom`, as-of.md#as-of). */
+export const BOOKMARK = ":as-of.bookmark";
+
+/** Whether a detail is an as-of pair whose snapshot, over the whole clause, nobody claims (`hunom`). */
+export const unclaimed = (d: Detail): boolean => d.key.endsWith(BOOKMARK) && d.words[0]!.pos === ROLE.adverb;
+
+/** Whether an adverb is *possibly* (`hogugem`, scope-islands.md#scope-islands), which says that the claim may be so and not that it is. */
+export const possibly = (d: Detail): boolean => d.key === "unit:adverb" && d.values["root"] === CLOSED.questionMark && d.values["ending"] === ENDING.abstract;
+
+/** A claim's details, and those that each verb of its list takes (`vowurol veruvol val hogugem`, list-structure.md#a-word-for-the-whole-list). */
+export const wholeDetails = (claim: Claim): Detail[] => [...claim.details, ...(claim.verb?.kind === "list" ? (claim.verb.sharedDetails ?? []) : [])];
 
 /**
  * The frames of a reading that a word right before them takes something back of (`waburom thebam`, *sort of reportedly*),

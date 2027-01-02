@@ -106,6 +106,30 @@ describe("the one told is who an instruction leaves out", () => {
     await answers(ab("zazozon vezuyol balazun darl zalazun zahelan zam vehohel xal zahelan vowurol."), { [ab("zazozon vezuyol balazun darl zalazun vehohel.")]: "yes", [ab("zazozon vezuyol balazun darl zahelan vowurol.")]: "yes", [ab("zazozon vezuyol balazun darl zalazun vowurol.")]: "unknown" });
   });
 
+  it("a word that leaves what is told unclaimed, or adds to it, is asked for", async () => {
+    const told = (what: string, by: string = ab("zazozon vezuyol balazun")) => ab(`${by} darl ${what}.`);
+    const [sits, may] = [ab("zalazun vehohel"), ab("zalazun hogugem vehohel")];
+    await answers(told(may), { [told(sits)]: "unknown", [told(may)]: "yes", [told(ab("zalazun vehohel vul"))]: "unknown", [told(ab("zahelan hogugem vehohel"))]: "unknown", [ab("zalazun hogugem vehohel.")]: "unknown" });
+    await answers(told(sits), { [told(may)]: "unknown", [told(sits)]: "yes" });
+    // As of a day nobody claims, and as of a real one.
+    await answers(ab("zazozon vezuyol balazun darl zalazun hunom bl_#22,7 vehohel."), { [told(sits)]: "unknown", [ab("zazozon vezuyol balazun darl zalazun hunom bl_#22,7 vehohel.")]: "yes", [told(may)]: "unknown" });
+    await answers(ab("zazozon vezuyol balazun darl zalazun henam bl_#22,7 vehohel."), { [told(sits)]: "yes" });
+    await answers(told(ab("zalazun huvam vehohel")), { [told(sits)]: "yes", [told(ab("zalazun huvam vehohel"))]: "yes" });
+    // In a list, a join, an instruction, a wish, a telling inside the telling, and what was said before.
+    await answers(told(ab("zalazun zahelan zam hogugem vehohel")), { [told(sits)]: "unknown", [told(may)]: "yes" });
+    await answers(told(ab("zalazun hogugem vehohel xal zahelan vowurol")), { [told(sits)]: "unknown", [told(may)]: "yes", [told(ab("zahelan vowurol"))]: "yes" });
+    await answers(ab("zazozon vezuyol balazun dorl hogugem vehohel."), { [ab("zazozon vezuyol balazun dorl vehohel.")]: "unknown" });
+    await answers(told(may, ab("zazozon valom")), { [told(sits, ab("zazozon valom"))]: "unknown", [told(may, ab("zazozon valom"))]: "yes" });
+    const inner = (what: string, word = "") => told(ab(`zahelan ${word}vezuyol bazozon darl ${what}`));
+    await answers(inner(may), { [inner(sits)]: "unknown", [inner(may)]: "yes" });
+    await answers(inner(sits, ab("hogugem ")), { [inner(sits)]: "unknown", [inner(sits, ab("hogugem "))]: "yes" });
+    await answers(ab("zalazun hogugem vehohel. zazozon vezuyol balazun darth."), { [told(sits)]: "unknown", [told(may)]: "yes" });
+    // A sake word before the adjective, which no term holds.
+    const [hot, pleasant] = [ab("zedudal gohamul"), ab("zedudal wodetham gohamul")];
+    await answers(told(hot), { [told(pleasant)]: "unknown" });
+    await answers(told(pleasant), { [told(hot)]: "yes", [told(pleasant)]: "yes", [told(ab("zedudal wodethum gohamul"))]: "unknown" });
+  });
+
   it("says nothing of one item of a denied telling, a question, a denial or a choice", async () => {
     await answers(ab("zazozon vezuyol vul balazun darl zalazun zahelan zam vehohel."), { [ab("zazozon vezuyol balazun darl zalazun vehohel.")]: "unknown" });
     await answers(ab("zazozon vezuyol balazun derl zalazun zahelan zam vehohel."), { [ab("zazozon vezuyol balazun derl zalazun vehohel.")]: "unknown", [ab("zazozon vezuyol balazun darl zalazun vehohel.")]: "unknown" });

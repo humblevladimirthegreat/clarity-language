@@ -24,8 +24,8 @@
  * The other six verbs (an instruction, a question, a request, a suggestion, a rule, a ban) claim nothing of their
  * sentence, and neither does any verb with another `/z/` or with none: those report an act, and row 64 writes them.
  * The row reads a plain statement only: a question, a denied verb, and a frame, wrap or channel on the clause stay
- * row 64's. So does a sentence after the verb with a frame other than a standalone stance join, or with a list other
- * than its verb's denial and the join between its clauses.
+ * row 64's. So does a sentence after the verb with a frame other than a standalone stance join, with a list other
+ * than its verb's denial and the join between its clauses, or with a word that leaves it unclaimed (`hogugem`, `hunom`).
  */
 import { isMemberJob, memberText } from "../forms/set-jobs.js";
 import { ENDING, SERIES } from "../grammar/jobs.generated.js";
@@ -40,6 +40,7 @@ import { deniedMemberRows, memberRows } from "./translate-members.js";
 import type { Translator } from "./translate.js";
 import type { Series } from "../parse/types.js";
 import type { Claim, Frame, Reading } from "./types.js";
+import { possibly, unclaimed, wholeDetails } from "./value.js";
 
 /**
  * A sentence with no row, met where no caller can leave its reading (inside a term): `Translator.reading` catches it
@@ -115,6 +116,8 @@ export function ownActOf(tr: Translator, reading: Reading, plain: boolean): OwnA
   if (content.frames.some((f) => f.key !== "slot:newMember" && !standaloneJoin(f)) || content.stanceLists?.length) return undefined;
   if (content.claim.clauses) return joinedSentence(tr, content) ? { content, sign } : undefined;
   if (tr.unrowed(content) || isEmptyClaim(content.claim)) return undefined;
+  // *I state that Alazun may be sitting* (`hogugem`, `hunom`) does not state that he sits.
+  if (wholeDetails(content.claim).some((d) => possibly(d) || unclaimed(d))) return undefined;
   const denial = verbDenial(content.claim);
   if (claimTerms(content.claim).some((t) => (t.kind === "list" && t !== denial) || (t !== denial && termFrames(t).length))) return undefined;
   return { content, sign };

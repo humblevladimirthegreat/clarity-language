@@ -37,6 +37,10 @@ describe("translate: the speaker's own speech act (row 74, stand-in-roles.md#spe
     assert.equal(await ask([ab("zuwen vaorn zazozon vowurol.")], ab("yel zazozon vowurol.")), "yes");
   });
 
+  it("your own statement that something may be so does not claim that it is", async () => {
+    for (const word of [ab("hogugem"), ab("hunom bl_#22,7")]) assert.equal(await ask([ab(`zuwen varn zalazun ${word} vehohel.`)], ab("yel zalazun vehohel.")), "unknown");
+  });
+
   it("your own denial claims the sentence's denial, and clashes with a claim of the sentence", async () => {
     assert.deepEqual(besideVerb(ab("zuwen vuorn zalazun veruvol.")), ['holds(neg(eruvo(z(alazu)))) :- on("t:0.0").']);
     assert.equal(await ask([ab("zuwen vuorn zalazun veruvol.")], ab("yel zalazun veruvol.")), "no");
