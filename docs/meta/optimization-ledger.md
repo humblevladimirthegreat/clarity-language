@@ -10762,7 +10762,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that run `verify` with `--since` and `--lints`: whether it finds lint faults before the full `verify`, how long it takes, and whether that full `verify` then fails on a lint job
 - **Harm:** an owner that takes a `--since REV --lints` pass for the check of its committed work, or a lint round added before a full `verify` that would have passed at once
 - **Probe:** `phase-owner: bash /verify -- [^;&|]*(?:--since [^;&|]*--lints|--lints [^;&|]*--since)/`
-- **Status:** trial
+- **Status:** regressed
 - **Runs:**
   - plan-methods 2026-12-23: not exercised, probe matched nothing
   - argument-sides 2026-12-23: not exercised, probe matched nothing
@@ -10920,7 +10920,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-and-replies-follow-ups-2027-01-01 2027-01-02: helped, P2 call 71 ran `--since … --lints` in 91 s before its full verify, which then passed
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
-  - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: harm, by its **Harm:** line: P1 ran `--since 87679cb9c --lints` (call 68, 221 s), it caught nothing, and the full `verify` after it passed at once (295 s), so 3.7 critical-path minutes; the agent file's advice to run a lint round is a likelier cause than the flag
+  - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: harm, by its **Harm:** line: P1 ran `--since 87679cb9c --lints` (call 68, 221 s), it caught nothing, and the full `verify` after it passed at once (295 s), so 3.7 critical-path minutes; the agent file's advice to run a lint round is a likelier cause than the flag; its revert conflicted with later changes of `scripts/verify.ts`, so the flag stays
 
 ### OPT-182 Warn at a text fixture that no retie walks
 
