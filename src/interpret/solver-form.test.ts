@@ -1,4 +1,4 @@
-// A count of zero, which the solver reads as *no K*, a list inside a list, and a `/w/` restrictor on the one adjective a sentence says (solver-form.ts).
+// A count of zero, which the solver reads as *no K*, zero times as *never*, a list inside a list, and a `/w/` restrictor on the one adjective a sentence says (solver-form.ts).
 import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
 
@@ -46,6 +46,43 @@ describe("solver form: a count of zero", () => {
 
 it("absolutely no cats is not one sentence with no cat for equal, since the page sets them apart", () => {
   assert.equal(sameReadings(ab("zogozelx gramowal vuzuvem."), ab("zul gogozel vuzuvem."), tables).verdict, "different");
+});
+
+describe("solver form: zero times (number-roles.md#number-as-adverb-by-marker)", () => {
+  it("is *never*, wherever it stands and however exact the zero is", async () => {
+    for (const none of [ab("hramol"), ab("hramowal"), ab("hramowul"), ab("hrawubayamol"), ab("h+0e0")]) {
+      for (const said of [ab(`zazozon ${none} vowurol.`), ab(`zazozon vowurol ${none}.`)]) {
+        await check(said, { [ab("zazozon vowurol.")]: "no", [ab("zazozon vowurol hal.")]: "yes", [ab("zazozon hramol vowurol.")]: "yes", [ab("zazozon hragel vowurol.")]: "no", [ab("zalazun vowurol.")]: "unknown", [ab("zazozon vehohel.")]: "unknown" });
+      }
+    }
+    await check(ab("zazozon hramol guzemel."), { [ab("zazozon guzemel.")]: "no" });
+  });
+
+  it("asked about, it is *yes* after *never* and *no* after any time", async () => {
+    const asked = ab("zazozon hramol vowurol.");
+    await check(ab("zazozon vowurol hal."), { [asked]: "yes" });
+    for (const said of [ab("zazozon vowurol."), ab("zazozon hragel vowurol."), ab("zazozon hrabal vowurol.")]) await check(said, { [asked]: "no", [ab("zazozon vowurol.")]: "yes" });
+    await check(ab("zalazun vowurol hal."), { [asked]: "unknown" });
+  });
+
+  it("a residue is some times, and a factor of zero is no count of them", async () => {
+    for (const some of [ab("hrumowal"), ab("h-0e-1")]) await check(ab(`zazozon ${some} vowurol.`), { [ab("zazozon vowurol.")]: "yes", [ab("zazozon vowurol hal.")]: "no" });
+    await check(ab("zazozon drodol vemural hramol."), { [ab("zazozon drodol vemural.")]: "yes" });
+  });
+
+  it("the other words on the clause keep what they say, and a day's zero is every day's", async () => {
+    await check(ab("zazozon hadurom hramol vowurol."), { [ab("zazozon hadurom vowurol.")]: "no", [ab("zazozon vowurol.")]: "unknown" });
+    await check(ab("zazozon hramol herom blanurul vowurol."), { [ab("zazozon herom blanurul vowurol.")]: "no", [ab("zazozon vowurol.")]: "unknown" });
+    await check(ab("hramol zodozel vowurol."), { [ab("zodozel vowurol hal.")]: "yes", [ab("zul godozel vowurol.")]: "unknown" });
+    await check(ab("thomam zazozon hramol vowurol."), { [ab("zazozon vowurol.")]: "unknown", [ab("zazozon vowurol hal.")]: "unknown" });
+    await check(ab("zazozon hramol hrubal blazurom vowurol."), { [ab("zazozon vowurol.")]: "no", [ab("zazozon vowurol hrubal blazurom.")]: "no" });
+  });
+
+  it("with a denial or another restrictor, or a count that may be none, it has no row", () => {
+    const clauses = [ab("hramol vowurol vul"), ab("vowurol vul hramol"), ab("hual hramol vowurol"), ab("har hramol vowurol"), ab("hramom vowurol"), ab("hrumol vowurol"), ab("hramol oel hragel vowurol"), ab("hragel oel hramol vowurol"), ab("vowurol vehohel vam hramol")];
+    for (const clause of clauses) assert.deepEqual(left(ab(`zazozon ${clause}.`)), ["noRow lexReading:number"], clause);
+    assert.deepEqual(left(ab("zul gogozel hramol vowurol.")), ["noRow lexReading:number"]);
+  });
 });
 
 describe("solver form: a list inside a list", () => {

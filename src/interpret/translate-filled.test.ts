@@ -127,6 +127,9 @@ describe("translate: the answer to a fill question (row 108, questions.md#fill-a
       [[ab("yel zodozelx grar."), ragel], { [ab("zodozelx gragel.")]: "yes", [ab("zodozelx grahul.")]: "unknown" }],
       [[ab("yel zodozelx grar."), ab("yal odozelx gragel.")], { [ab("zodozelx gragel.")]: "yes" }],
       [[ab("yel zodozel gror vowurol."), ab("yal rogel.")], { [ab("zodozel grogel vowurol.")]: "yes", [ab("zodozel grodol vowurol.")]: "unknown" }],
+      [[ab("yel hrar zazozon vowurol."), ab("yal ramol.")], { [ab("zazozon vowurol.")]: "no", [ab("zazozon vowurol hal.")]: "yes", [ab("zazozon hramol vowurol.")]: "yes" }],
+      [[ab("yel hrar zazozon vowurol."), ab("yal ramom.")], { [ab("zazozon vowurol.")]: "unknown" }],
+      [[ab("yel hrar zazozon vowurol."), ragel], { [ab("zazozon vowurol.")]: "yes", [ab("zazozon hramol vowurol.")]: "no" }],
       [[ab("yel hrar zodozel veruvol."), ragel], { [ab("hragel zodozel veruvol.")]: "yes", [ab("hrahul zodozel veruvol.")]: "unknown" }],
     ]);
   });

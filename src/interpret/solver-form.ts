@@ -9,6 +9,14 @@
  * place (a count of zero inside a list), the word stays as it was read, and {@link unsolved} has the translator leave the
  * sentence out rather than claim it.
  *
+ * **Zero times.** A count on `/h/` "says how many times the event happens" (number-roles.md#number-as-adverb-by-marker), so
+ * `zazozon hramol vowurol.` (*Azozon walks zero times*) and `hramowal` (*zero times, totally*) deny every walk, as the
+ * restrictor `hal` (*never*) does. An ordinary adverb takes no part in which word covers which
+ * (clause.md#which-covers-which), so each other word on the clause covers it. Zero times a day is zero on each day, so the
+ * divider goes with the count. A factor is no count of times: beside *multiply* the number stays as it was read. Beside a
+ * denial or another restrictor no page says what zero times is, and *about zero times* and *zero to three times* may be
+ * none or some, so {@link unsolved} has those left out.
+ *
  * **A list inside a list.** An island in a list that holds a list and nothing else (`vowurol { vehohel val } vam`) is that
  * list, one item of the join around it (scope-islands.md#scope-islands), as a list the first join closes is one
  * (`vehohel val vowurol vam`, list-structure.md#fence-nesting). An *and* list in an *and* list claims each of its items as
@@ -69,6 +77,39 @@ function zeroCounts(reading: Reading): void {
     const none: Frame = { family: "binder", construction: "join.not", key: "joinSeries:not:kind", anchor: rowOf("joinSeries:not:kind").anchor, words: frame.words, values, hosted: list, inner: [{ family: "polarity", construction: "join.not", key: "joinSeries:not", anchor: rowOf("joinSeries:not").anchor, words, values }] };
     Object.assign(frame, none);
   }
+}
+
+/** The root of the verb *multiply*, beside which a number on `/h/` is a factor (number-roles.md#number-as-adverb-by-marker). */
+const MULTIPLY = "emura";
+
+/** A detail of a clause that counts its times with a zero in the count, whether that is exactly none (`hramol`), maybe some (`hramom`, `hramol oel hragel`) or no reading's (`hrumol`). */
+function zeroTimes(detail: Detail): boolean {
+  const word = detail.kind === "adverb" ? detailNumber(detail) : undefined;
+  const value = word && wordValue(word);
+  return !!word && (countsNone(detail) || (value?.kind === "scalar" && value.value === 0));
+}
+
+/** The zero among the times a clause counts, unless its verb makes it a factor. */
+const timesOf = ({ verb, details }: Claim): Detail | undefined => (verb?.kind === "thing" && verb.root === MULTIPLY ? undefined : details.find(zeroTimes));
+
+/** Whether a detail is a divider with what it divides by after it (`hrubal blazurom`, *per day*). */
+function isPer(detail: Detail): boolean {
+  const word = detail.kind === "adverb" && detail.hosted ? detailNumber(detail) : undefined;
+  const value = word && wordValue(word);
+  return value?.kind === "scalar" && value.value < 0;
+}
+
+/** Rewrites a clause said to happen zero times as one that never does, as this file's head says. */
+function neverSo(reading: Reading): void {
+  const { claim, frames } = reading;
+  const count = timesOf(claim);
+  if (!count || !countsNone(count) || wordStem(count.words[0]!)?.marker !== "+" || claim.details.some((d) => d.kind === "range")) return;
+  if (frames.some((f) => f.family === "occasion") || claimTerms(claim).some((t) => t.kind === "list" && t.values["series"] === SERIES.not)) return;
+  claim.details = claim.details.filter((d) => d !== count && !isPer(d));
+  const { anchor } = rowOf("lexReading:restrictor");
+  const never: Frame = { family: "occasion", construction: "word.reading.restrictor", key: "lexReading:restrictor", anchor, words: count.words, values: { series: SERIES.and, ending: ENDING.concrete } };
+  for (const over of frames) reading.order.push({ over, under: never, kind: "rule", anchors: [anchor] });
+  frames.push(never);
 }
 
 /** The list in `role` that an item of a list there is when it is an island with nothing else in it. A sentence a stand-in brings (`darl`) is no island. */
@@ -161,7 +202,9 @@ export function solverForm(reading: Reading): void {
   zeroCounts(reading);
   listsInLists(reading);
   restrictedAdjective(reading);
+  neverSo(reading);
 }
 
 /** The detail of a claim that {@link solverForm} found no other construction for, and that the claim must not be said without. */
-export const unsolved = (claim: Claim): Detail | undefined => claimTerms(claim).map(noneOf).find((d) => !!d);
+export const unsolved = (claim: Claim): Detail | undefined =>
+  timesOf(claim) ?? claimTerms(claim).map((t) => noneOf(t) ?? (t.kind === "list" ? t.sharedDetails?.find(zeroTimes) : undefined)).find((d) => !!d);
