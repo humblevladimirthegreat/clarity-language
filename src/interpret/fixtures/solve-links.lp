@@ -278,8 +278,9 @@ fired("t:12.0",owuro(z(azozo))) :- on("t:12.0").
 on("t:13.0").
 holds(owuro(z(alazu))) :- on("t:13.0").
 fired("t:13.0",owuro(z(alazu))) :- on("t:13.0").
-holds(owuro(z(azozo))) :- on("t:13.0").
-fired("t:13.0",owuro(z(azozo))) :- on("t:13.0").
+on("t:13.0+answer") :- on("t:13.0").
+holds(owuro(z(azozo))) :- on("t:13.0+answer").
+fired("t:13.0+answer",owuro(z(azozo))) :- on("t:13.0+answer").
 % t:13.1
 on("t:13.1").
 holds(owuro(z(azozo))) :- on("t:13.1").
@@ -318,8 +319,9 @@ fired("t:20.1",eruvo(z(alazu))) :- on("t:20.1").
 on("t:21.0").
 holds(owuro(z(azozo))) :- on("t:21.0").
 fired("t:21.0",owuro(z(azozo))) :- on("t:21.0").
-holds(eruvo(z(alazu))) :- on("t:21.0").
-fired("t:21.0",eruvo(z(alazu))) :- on("t:21.0").
+on("t:21.0+answer") :- on("t:21.0").
+holds(eruvo(z(alazu))) :- on("t:21.0+answer").
+fired("t:21.0+answer",eruvo(z(alazu))) :- on("t:21.0+answer").
 % t:21.1
 on("t:21.1").
 never(within(eba(z(listener(24))),w(dt("hookJob:extraNoun","ul",cl(avobo(z(we(24)),w(dt("hookJob:extraNoun","al",ohaha,w)))),w)))) :- on("t:21.1").

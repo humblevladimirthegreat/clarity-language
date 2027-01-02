@@ -20,7 +20,7 @@ import { PHASE_KEYS, over, ownChannel, str } from "./translate-helpers.js";
 import { only } from "./translate-holder.js";
 import { pool as poolClaim } from "./translate-conditions.js";
 import { ruleText, rowRules } from "./translate-rows.js";
-import type { Ctx, Frames, Literal, PhaseName, Why, Wrap } from "./translate-types.js";
+import { claimIds, type Ctx, type Frames, type Literal, type PhaseName, type Why, type Wrap } from "./translate-types.js";
 import type { Head, Translator } from "./translate.js";
 import type { Detail, Frame, Reading } from "./types.js";
 import { phraseHookOf } from "./value.js";
@@ -119,7 +119,7 @@ export function stageSection(tr: Translator): string[] {
   });
   if (!lapses(tr)) return lines;
   const next = Math.max(-1, ...[...tr.turnOf.values()].map((t) => t.turn)) + 1;
-  const turns = tr.readings.flatMap((id) => {
+  const turns = tr.readings.flatMap(claimIds).flatMap((id) => {
     const turn = tr.turnOf.get(id)?.turn ?? (tr.options.asked === id ? next : undefined);
     return turn === undefined ? [] : [`turn(${str(id)}, ${turn}).`];
   });

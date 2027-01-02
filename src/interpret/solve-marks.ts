@@ -4,14 +4,17 @@
  */
 import { negOf, type Model } from "./solve-clingo.js";
 import { fallsShort, isClosing, isCompared, shifts } from "./translate-marks.js";
-import type { TermSource, Translation } from "./translate-types.js";
+import { claimIds, type TermSource, type Translation } from "./translate-types.js";
 import type { ReadingId } from "./types.js";
 
 type Sources = Pick<Translation, "readings" | "marks" | "terms">;
 
-/** The readings that state an atom: those that write it, and those behind the premises of a generic rule that does. */
+/**
+ * The readings that state an atom: those that write it, and those behind the premises of a generic rule that does. An answer
+ * before a body is one by its own id ({@link claimIds}), since its marks are not the body's.
+ */
 export function statedBy(model: Model, translation: Sources, atom: string): Set<ReadingId> {
-  const readings = new Set(translation.readings);
+  const readings = new Set(translation.readings.flatMap(claimIds));
   const out = new Set<ReadingId>();
   const seen = new Set<string>();
   const queue = [atom];

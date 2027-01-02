@@ -26,7 +26,7 @@ import { assertNever } from "../assert.js";
 import type { Log } from "./log.js";
 import { match, throughAntecedent, type Binding, type MatchOptions, type TermSite } from "./match.js";
 import { boundMember, isPerson, pickedMember, unnamedMember, type PersonTerm, type StepLexicon } from "./steps.js";
-import { type AskedTurn, type LeftOut, type Translation } from "./translate-types.js";
+import { type AskedTurn, type LeftOut, readingOf, type Translation } from "./translate-types.js";
 import type { Claim, Reading, Term } from "./types.js";
 import type { LexWord } from "../parse/types.js";
 import { unquote, Model, call, negOf, tooLarge, inWorlds, consequences, oneWorld } from "./solve-clingo.js";
@@ -137,7 +137,7 @@ export function explain(model: Model, start: readonly string[], ctx: Context): {
       else if (GENERIC_IDS.has(id)) {
         // A generic rule (R2-8, R2-9): no reading of its own; its premises name them.
       } else if (id !== ctx.question) {
-        ids.add(id);
+        ids.add(readingOf(id));
         if (ctx.options.defaults && ctx.open.has(id)) switches.add("defaults");
       }
       queue.push(...(model.used.get(`${id}|${c}`) ?? []));
@@ -986,9 +986,9 @@ export async function stands(log: Pick<Log, "readings">, options: StandsOptions 
   const order = (id: string): number => ids.indexOf(id);
   const run = await consequences(first, "brave");
   if (!run.ok) return empty(p.translation.left, run.why);
-  const attacks = run.atoms
-    .filter((a) => a.startsWith("att("))
-    .map((a) => splitAtom(a).args.map(unquote) as [string, string])
+  // An answer before a body attacks as the reading that gives it, so a pair can come twice.
+  const pairs = new Map(run.atoms.filter((a) => a.startsWith("att(")).map((a) => splitAtom(a).args.map((id) => readingOf(unquote(id))) as [string, string]).map((pair) => [pair.join(" "), pair]));
+  const attacks = [...pairs.values()]
     .filter(([a, b]) => order(a) >= 0 && order(b) >= 0)
     .sort((x, y) => order(x[0]) - order(y[0]) || order(x[1]) - order(y[1]));
   if (!ids.length) return { semantics, stands: [], attacks, extensions: [], left: p.translation.left };

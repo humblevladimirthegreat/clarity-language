@@ -950,7 +950,7 @@ export class Translator {
     }
     const beyond = unreadException(this, reading);
     if (beyond) return this.leave(reading, beyond);
-    if (answerBeside(this, reading)) return;
+    if (answerBeside(this, reading, talk)) return;
     framedReading(this, reading, acts, talk);
   }
 

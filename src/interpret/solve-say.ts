@@ -10,7 +10,7 @@ import { consequences, tooLarge, unquote } from "./solve-clingo.js";
 import { splitAtom } from "./atom-text.js";
 import { fitsQuestion, normalQuestion, prepare } from "./solve-questions.js";
 import type { SolveOptions } from "./solve.js";
-import type { LeftOut } from "./translate-types.js";
+import { claimIds, readingOf, type LeftOut } from "./translate-types.js";
 import type { Claim, Reading } from "./types.js";
 import { ENDING, VOWEL } from "../grammar/jobs.generated.js";
 import type { SingleVowelJob } from "../forms/vowel-parts.js";
@@ -69,7 +69,7 @@ export function entryOf(atom: string): SayEntry {
   invariant(id !== undefined && say !== undefined, () => `malformed say id in ${atom}`);
   const [part, reach, to] = splitAtom(key).args;
   invariant(part !== undefined && reach !== undefined, () => `malformed say key in ${atom}`);
-  return { key: at, reading: unquote(id), who, part, reach, answer: answer as SayEntry["answer"], ending, act, ...(to === undefined ? {} : { to }) };
+  return { key: at, reading: readingOf(unquote(id)), who, part, reach, answer: answer as SayEntry["answer"], ending, act, ...(to === undefined ? {} : { to }) };
 }
 
 /**
@@ -107,7 +107,7 @@ export async function sayStands(log: Pick<Log, "readings">, act: Reading | Claim
     if (source.reading === p.qid ? source.claim === p.claim : fitsQuestion(source.claim, claim, options, { querySite: t.site(source.reading), targetSite: asked })) ask.add(term);
   }
   // The log's order, only among the readings that fire a say word or a say word under *no longer*.
-  const order = t.readings.filter((id) => p.program.includes(`fired(${JSON.stringify(id)},say(`) || p.program.includes(`fired(${JSON.stringify(id)},nolonger(say(`));
+  const order = t.readings.flatMap(claimIds).filter((id) => p.program.includes(`fired(${JSON.stringify(id)},say(`) || p.program.includes(`fired(${JSON.stringify(id)},nolonger(say(`));
   const later = order.flatMap((j, at) => order.slice(0, at).map((i) => `later(${JSON.stringify(j)},${JSON.stringify(i)}).`));
   const program = [p.program, "% sayStands: the acts that fit the one asked about, and the log's order.", ...[...ask].map((a) => `ask(${a}).`), ...later, ""].join("\n");
   const big = tooLarge(program, options);
@@ -122,7 +122,7 @@ export async function sayStands(log: Pick<Log, "readings">, act: Reading | Claim
     .filter((e) => ask.has(e.act))
     .sort((a, b) => rank(a.reading) - rank(b.reading));
   const byKey = new Map(fitting.map((e) => [e.key, e]));
-  const withdrawn = args("withdrawn").flatMap(([i, j]) => (byKey.has(i!) ? [{ entry: byKey.get(i!)!, by: j! }] : []));
+  const withdrawn = args("withdrawn").flatMap(([i, j]) => (byKey.has(i!) ? [{ entry: byKey.get(i!)!, by: readingOf(j!) }] : []));
   const cand = new Set(args("cand").map(([i]) => i!).filter((i) => byKey.has(i)));
   const beats = args("beats").filter(([j, i]) => cand.has(j!) && cand.has(i!));
   const holding = new Set(args("sayHolds").map(([i]) => i!));

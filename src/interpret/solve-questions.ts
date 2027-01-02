@@ -16,7 +16,7 @@ import { unnamedMember } from "./steps.js";
 import { claimTerms, detailRange, elsewhere, notionalHolder, existenceClaim, replaceTerm, deniableTerms } from "./translate-helpers.js";
 import { inRange } from "./value.js";
 import { howOften } from "./value.js";
-import { type Translation, type LeftOut, type TermSource, leftWhole, unwrapText, type Wrap, sayOf } from "./translate-types.js";
+import { type Translation, type LeftOut, type TermSource, claimIds, leftWhole, readingOf, unwrapText, type Wrap, sayOf } from "./translate-types.js";
 import { ofOneAlone } from "./translate-members.js";
 import { PAIR_MARKS } from "./translate-phrase-hooks.js";
 import { translate } from "./translate.js";
@@ -814,7 +814,7 @@ function ruleHits(model: Model, p: Ready, rule: string, at: RuleSite): Hits[] {
     const less = !asked.slice(0, asked.indexOf(" :- ")).includes("neg(") && sayOf(p.translation.wraps.get(id))?.answer !== VOWEL.close && at.kinds.has(line);
     return at.lines.has(line) || less || (model.atoms.has(`maybe(${name})`) && line.endsWith(end) && at.lines.has(`${line.slice(0, -end.length)}maybe(${name}), ${end}`));
   };
-  const by = p.translation.readings.filter((id) => id !== p.qid && model.atoms.has(`on(${JSON.stringify(id)})`) && states(id));
+  const by = p.translation.readings.flatMap(claimIds).filter((id) => id !== p.qid && model.atoms.has(`on(${JSON.stringify(id)})`) && states(id));
   return [by.length ? { yes: [], by, no: [], switches: [] } : everyoneHits(model, p, rule, at.wrap)];
 }
 
@@ -931,7 +931,7 @@ function answer(verdict: SolveVerdict, h: GoalHits, p: Ready, ...grounds: Ground
   const whys = grounds.map((g) => explain(g.model, g.start, p.ctx));
   const switches = (["widen", "defaults", "closedWorld"] as const).filter((s) => whys.some((w) => w.switches.includes(s)) || h.switches.includes(s));
   // A reading that states a rule of the goal itself is behind a *yes* too.
-  const ids = new Set([...whys.flatMap((w) => w.because), ...(verdict === "no" ? [] : h.by)]);
+  const ids = new Set([...whys.flatMap((w) => w.because), ...(verdict === "no" ? [] : h.by.map(readingOf))]);
   const order = p.translation.readings;
   return { verdict, because: [...ids].sort((x, y) => order.indexOf(x) - order.indexOf(y)), switches, left: p.translation.left };
 }
