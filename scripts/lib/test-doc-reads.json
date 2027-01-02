@@ -386,12 +386,14 @@
     "tracked": true
   },
   "scripts/grammar-rows.test.ts": {
-    "hash": "07ba661c3247",
+    "hash": "79df9cae02b2",
     "reads": [
       ".runner/project.json",
       "data/claim-stamps.csv",
       "data/closed-words.csv",
+      "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
       "docs/grammar/",
       "package.json",
       "tsconfig.json"

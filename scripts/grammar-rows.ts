@@ -141,7 +141,7 @@ const cli = defineCli({
     },
     claims: {
       type: "string",
-      value: "PAGE|BAND",
+      value: "PAGE|BAND|PAGE#ID",
       gathers: true,
       help:
         "the prose sentences that name a form and either say one thing works like another (*the same way*, *like any*) or are\n" +
@@ -149,7 +149,8 @@ const cli = defineCli({
         "Each stands with its claims in plain English, the words each leaves out by rule and how many it tries; one with\n" +
         "none (NO CLAIM) with the rows that quote it, their witnesses and rejection ids; and one with a noise verdict with\n" +
         "its reason. On the pages named (or every stage page), counted per band; a report, never a failure. The list goes\n" +
-        "to tmp/logs/grammar-rows-claims.txt; `npm run claims` tries the claims",
+        "to tmp/logs/grammar-rows-claims.txt; of a section (topic.md#topic) it is printed here, with no count. `npm run claims`\n" +
+        "tries the claims",
     },
     brief: {
       type: "string",
@@ -667,11 +668,23 @@ function briefedIn(dir: string): Briefed[] {
   return readBriefed(dir);
 }
 
-/** `--claims`: each sentence that a claim is for, on the pages named (or every stage page), with its claims; with `unclaimed`, only the rule sentences that need one, trying none. A report. */
+/**
+ * `--claims`: each sentence that a claim is for, on the pages named (or every stage page), with its claims; with `unclaimed`, only
+ * the rule sentences that need one, trying none. The list of a section named (PAGE#ID) is printed, that of a page goes to the log. A report.
+ */
 function runClaimsList(names: string[], unclaimed = false): boolean {
-  const pages = names.length ? pagesNamed(names) : stagePages().map((p) => p.page);
+  const sections = names.filter((name) => name.includes("#"));
+  const whole = names.filter((name) => !name.includes("#"));
+  const pages = names.length ? pagesNamed(whole) : stagePages().map((p) => p.page);
   const sentences = sentencesOf(GRAMMAR_FILES, claimsOf(GRAMMAR_SOURCES));
   const read = readingsWith(GRAMMAR_FILES, loadDefaultTables());
+  for (const name of sections) {
+    const { page: given, id } = splitAnchor(name);
+    const page = pageName(given);
+    const listed = sentences(page, readFileSync(grammarPath(page)!, "utf8")).filter((s) => s.anchor === `${page}#${id}` && (!unclaimed || lacksClaim(s)));
+    console.log(listed.length ? listed.map((sentence) => sentenceLines(sentence, read)).join("\n") : `${name}: no sentence to list (the section has none, or the page has no such section)`);
+  }
+  if (pages.length === 0) return true;
   const lines: string[] = [];
   const bands = new Map<string, Record<"likeness" | "likenessLeft" | "rules" | "rulesLeft", number>>();
   for (const page of pages) {

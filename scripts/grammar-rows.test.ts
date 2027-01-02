@@ -1,4 +1,4 @@
-import { describe, it } from "node:test";
+import { describe, it, mock } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { dirname, resolve } from "node:path";
@@ -173,6 +173,25 @@ describe("grammar-rows --confirm-claims --brief", () => {
     assert.throws(() => parseArgs(["--confirm-claims", "topic.md", "--brief", "out"]), new ArgError("--confirm-claims takes names or --brief, not both"));
     assert.throws(() => parseArgs(["--claims", "--confirm-claims", "--brief", "out"]), new ArgError("--brief goes with --claims or with --confirm-claims"));
     assert.throws(() => run(["--confirm-claims", "--brief", "no-such-brief"]), /--brief: no-such-brief has no compared\.json/);
+  });
+});
+
+describe("grammar-rows --claims PAGE#ID", () => {
+  it("prints the sentences of that section alone, with no count and no log, and says when there are none", () => {
+    const log = mock.method(console, "log", () => {});
+    try {
+      run(["--claims", "topic.md#topic", "topic.md#none"]);
+      const [section, none, ...more] = log.mock.calls.map((call) => String(call.arguments[0]));
+      const heads = section!.split("\n").filter((line) => !line.startsWith(" "));
+      assert.ok(heads.length > 1);
+      for (const line of heads) assert.match(line, /^topic\.md#topic(?: NO CLAIM)?$/);
+      assert.match(section!, /^ {4}- \(src\/grammar\/topic\.ts\) /m);
+      assert.match(none!, /^topic\.md#none: no sentence to list/);
+      assert.deepEqual(more, []);
+    } finally {
+      log.mock.restore();
+    }
+    assert.throws(() => run(["--claims", "no-such.md#topic"]), new ArgError("not a grammar page: no-such.md"));
   });
 });
 
