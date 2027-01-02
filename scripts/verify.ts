@@ -612,6 +612,18 @@ export function leftNote(left: readonly string[]): string {
 const NO_BASELINE = "no baseline: run npm run verify -- --baseline first; every error counts as new";
 
 /**
+ * What a scoped check with new keys says of a `baseline` saved at a commit before this branch's fork from main, or null
+ * for a later one, for one with no head, and when git cannot tell: main's own errors since then count as new too.
+ */
+export function oldBaselineLine(baseline: { saved: string; head?: string }, run: GitRun = gitRaw): string | null {
+  if (!baseline.head) return null;
+  const fork = gitExec(run, "merge-base", "main", "HEAD");
+  if (fork.code !== 0 || fork.out.trim() === baseline.head) return null;
+  if (gitExec(run, "merge-base", "--is-ancestor", baseline.head, fork.out.trim()).code !== 0) return null;
+  return `the baseline is of ${baseline.saved.slice(0, 10)}, at ${baseline.head.slice(0, 12)}, before this branch's fork from main: a new error outside your change may be main's, so run npm run verify -- --baseline --reuse and check again before you trace one`;
+}
+
+/**
  * --since: the jobs of {@link SINCE_BUILD_JOBS} the build job cache would not skip (`planJobs`; every one when it cannot
  * plan), and a save of their outcomes that keeps the other jobs' keys, so a later build skips a job that passed here.
  */
@@ -1036,6 +1048,8 @@ async function main(options: VerifyOptions): Promise<void> {
   for (const line of shownWarnings(warnings, pass, tmpRel("logs", "test-cost.txt"))) console.log(`  ${line}`);
   if (read.warning) console.log(`  warning: ${read.warning}`);
   if (baseline.saved === "none") console.log(`  ${NO_BASELINE}`);
+  const old = options.changed && options.since === undefined && !unit && fresh.length ? oldBaselineLine(baseline) : null;
+  if (old) console.log(`  ${old}`);
   // After the key lines, so a `| tail` keeps them, and in the log's closing list, so a grep finds them.
   const unbaselinedNotes = unbaselinedLines(result.unbaselined);
   const ordered = byJobOrder(fresh);

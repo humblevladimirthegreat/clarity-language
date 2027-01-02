@@ -13,7 +13,7 @@ import type { GitRun } from "./lib/git-run.ts";
 import { hasFlock } from "../.runner/node_modules/story-runner/src/exports/testing.ts";
 import { jobKeys } from "./lib/verify.ts";
 import { READER_JOBS } from "./lib/verify-reuse.ts";
-import { backlogOnlyNote, buildCrash, buildEnv, decideSnapshot, importersNotRun, leftNote, lintJobsAtOnce, lintStep, missingPackageHint, missingPackageRefusal, readOptions, rerunsInSnapshot, reusedFailure, reuseFiledMeanwhile, runJobs, runTestJob, scopedSteps, shToFile, start, summaryLine, unrecordedChanged, unrecordedRefusal, unrecordedWarning } from "./verify.ts";
+import { backlogOnlyNote, buildCrash, buildEnv, decideSnapshot, importersNotRun, leftNote, lintJobsAtOnce, lintStep, missingPackageHint, missingPackageRefusal, oldBaselineLine, readOptions, rerunsInSnapshot, reusedFailure, reuseFiledMeanwhile, runJobs, runTestJob, scopedSteps, shToFile, start, summaryLine, unrecordedChanged, unrecordedRefusal, unrecordedWarning } from "./verify.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -301,6 +301,20 @@ describe("verify's new keys", () => {
     assert.equal(printed[2], `  ${lint}`);
     assert.match(printed[3]!, /^ {2}25 claimed sentence\(s\) or group\(s\) not compared yet: a reader compares them \(tmp\/logs\/verify-last\.log\)$/);
     assert.equal(closing.match(/a\.md#s\d+: /g)?.length, 25);
+  });
+
+  it("--changed: says that a baseline from before the fork from main may miss main's own errors, and nothing of another", () => {
+    const [old, fork, later] = ["a".repeat(40), "b".repeat(40), "c".repeat(40)];
+    const git: GitRun = (_cwd, ...args) => {
+      if (args.join(" ") === "merge-base main HEAD") return { ok: true, out: fork };
+      if (args.join(" ") === `merge-base --is-ancestor ${old} ${fork}`) return { ok: true, out: "" };
+      return { ok: false, out: "", reason: "other" };
+    };
+    const saved = "2026-12-07T10:00:00.000Z";
+    assert.match(oldBaselineLine({ saved, head: old }, git)!, /^the baseline is of 2026-12-07, at a{12}, .*may be main's, so run npm run verify -- --baseline --reuse/);
+    for (const head of [fork, later]) assert.equal(oldBaselineLine({ saved, head }, git), null);
+    assert.equal(oldBaselineLine({ saved }, git), null, "a baseline with no head");
+    assert.equal(oldBaselineLine({ saved, head: old }, () => ({ ok: false, out: "", reason: "no-such-ref" })), null, "no main to compare with");
   });
 
   it("--since --reuse: fails on a full run known to fail, closing the log with its keys", () => {
