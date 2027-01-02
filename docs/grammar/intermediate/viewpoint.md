@@ -27,9 +27,9 @@ Sections named by data:
 - #left-right-and-facing: 1 grammar row cite (src/grammar/)
 - #a-side-of-a-facing-person: 1 construction home, 1 interpreter class, 37 grammar row cites (src/grammar/)
 - #the-eight-arrow-roots: 7 grammar row cites (src/grammar/)
-- #gravity: 1 rejection, 19 grammar row cites (src/grammar/)
+- #gravity: 1 rejection, 23 grammar row cites (src/grammar/)
 - #viewpoint-vs-landmark: 15 grammar row cites (src/grammar/)
-- #landmark-facing: 3 rejections, 38 grammar row cites (src/grammar/)
+- #landmark-facing: 3 rejections, 49 grammar row cites (src/grammar/)
 - #endings-and-resume: 7 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- viewpoint.md
 -->
