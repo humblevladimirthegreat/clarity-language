@@ -122,6 +122,18 @@
           }
         ]
       }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.runner/hook.mjs\" count-calls # story-runner",
+            "timeout": 10
+          }
+        ]
+      }
     ]
   },
   "skillOverrides": {
