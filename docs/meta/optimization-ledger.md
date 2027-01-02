@@ -1061,6 +1061,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, C2 read the failed check's lines in one call (36) and looked for no `no verdict` sentence
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -1383,6 +1384,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -1688,6 +1690,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-042 verify notes new keys from jobs the baseline did not run
 
@@ -2006,6 +2009,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -2307,6 +2311,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-050 End npm test's failure footer with a count
 
@@ -2700,6 +2705,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-068 Worker's wait loop matches every verify mode's line
 
@@ -3053,6 +3059,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -3363,6 +3370,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -3650,6 +3658,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -4249,6 +4258,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -4530,6 +4540,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -4810,6 +4821,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -5091,6 +5103,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -5370,6 +5383,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-092 verify --changed fails on a clean tree
 
@@ -5674,6 +5688,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-102 Give the probe-file format and reading log in probe-in-batches
 
@@ -5986,6 +6001,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-108 Check fixtures with find.mjs before an engine-side change
 
@@ -6240,6 +6256,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-115 Compute a leaf fork's engine record when the leaves are forked
 
@@ -6689,6 +6706,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-125 Say that a test-doc-reads write drops deleted tests
 
@@ -6933,6 +6951,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-127 Name the scoped cluster check in the phase owner's file
 
@@ -7327,6 +7346,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-131 Compute a leaf fork's engine record when the leaves are forked, counting the cache rewrite
 
@@ -7565,6 +7585,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, no leaf computed its fork's base record; all three copied the parent checkout's
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-133 Name the agent summaries' verdict check in the grammar-markdown warning
 
@@ -8053,6 +8074,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-138 Put the grammar row check in front of the scoped verify, in one command
 
@@ -8419,6 +8441,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-144 Lay the summary-only pairs out by section
 
@@ -8716,6 +8739,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-146 Warn an edit of a test file to record its doc reads
 
@@ -9031,6 +9055,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, no foreign-word fence was written
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-154 verify --changed --lints runs the lint jobs alone
 
@@ -9236,6 +9261,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, no owner ran `verify -- --changed`; the probe matched the handoff's text
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: helped, the one scoped check of C4 and C5 was `verify -- --changed --lints` (call 56, 92 s, passed), no full scoped check ran, and the full `verify` passed first time
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: no effect, P2 ran `--changed --lints` (call 65, 44 s) and it caught nothing; neither owner ran a full scoped check, and P2's full `verify` passed
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, no `--changed` run; the matches are story text
 
 ### OPT-155 Typecheck a scripted edit before the scoped verify
 
@@ -9505,6 +9531,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-160 Except the phase's last cluster from the scoped check in the phase owner's file
 
@@ -9723,6 +9750,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, the one recording (call 56, one test file) named no failing test
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, no recording step named a failing test, and both full verifies passed
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-162 Add only new sets to the forms drill's baseline
 
@@ -9927,6 +9955,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-163 Skip the last cluster's scoped verify only when the full verify is the very next check
 
@@ -10316,6 +10345,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-175 Grep an old row id after the edit, in the grammar-row warning
 
@@ -10535,6 +10565,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-177 Name outline --prose at a wide grammar read
 
@@ -10751,6 +10782,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-180 verify --lints takes --since REV
 
@@ -10921,6 +10953,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: harm, by its **Harm:** line: P1 ran `--since 87679cb9c --lints` (call 68, 221 s), it caught nothing, and the full `verify` after it passed at once (295 s), so 3.7 critical-path minutes; the agent file's advice to run a lint round is a likelier cause than the flag; its revert conflicted with later changes of `scripts/verify.ts`, so the flag stays
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-182 Warn at a text fixture that no retie walks
 
@@ -11088,6 +11121,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-183 Say what the realizer may import where its files are edited
 
@@ -11255,6 +11289,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-186 Share the scene checkout helper that runs a script without tsx
 
@@ -11411,6 +11446,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-187 Tune a slow test only when its own timings can reach the budget
 
@@ -11566,6 +11602,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-188 Read the failing sentence before a solver fix
 
@@ -11880,6 +11917,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, no owner sorted a list of over 100 examples; the scripts in `tmp/scratch/` were edits of code and of the ledger
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, no list of over 100 examples was sorted; the scripts were edits of code
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, no owner sorted a list of over 100 examples by hand
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, the scripts wrote stories and no list of examples was sorted
 
 ### OPT-199 Write the guess test's results as JSON with --json
 
@@ -12027,6 +12065,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-200 Let the guess test make up to 8 calls at once with --at-once
 
@@ -12174,6 +12213,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-201 Read for the next cluster before a wait only when it fits
 
@@ -12854,6 +12894,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-218 Print only the matching summaries with outline --summaries --grep
 
@@ -12990,6 +13031,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: no effect, P1 (calls 8, 19, 21 and 46) and P2 (call 9) printed summaries of whole pages and never used the flag's `--grep`; calls 8 and 9 carried 23k
+  - agent-ideas-refill-2027-01-02 2027-01-02: no effect, phase 1 call 27 printed the summaries of four pages with no `--grep` (3k tokens, 11k of carry)
 
 ### OPT-220 Let the full verify meet a Done item that names the scoped check
 
@@ -13141,6 +13183,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-223 Ask the truth check a chosen set of pairs with --sentences
 
@@ -13361,6 +13404,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: no effect, the three leaves' diffs moved to the background at 175 s and were waited for in calls of 170 s, but C1 sent two waits in one message (calls 40 and 41), and the next call cost 192k
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-225 Warn a forms retie to try one test file before the whole suite
 
@@ -13542,6 +13586,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-227 Run an engine-diff --forms oracle in the background beside other work
 
@@ -13800,6 +13845,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-230 Warn an edit of the law exceptions to check the quote and refresh the read-by blocks
 
@@ -13947,6 +13993,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-232 Warn an edit of a row's pairs to run the laws on them before the commit
 
@@ -14310,6 +14357,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-240 Measure the plain build before tuning one of its processes
 
@@ -14423,6 +14471,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-244 Mark only the teaching witnesses that close a finding
 
@@ -14532,6 +14581,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-245 Name the change's own unrecorded tests in a scoped check
 
@@ -14704,6 +14754,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-252 Name the missing package when a baseline stops at tsc
 
@@ -14802,6 +14853,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-254 Name a cite the row check will refuse at the render
 
@@ -14896,6 +14948,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, P2's renders (calls 47 and 50) came before a full `verify` that passed, and no cite was refused
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-255 Name the accounting test and the word test before a scoped verify
 
@@ -15045,6 +15098,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-258 Time one job's command before judging its design by whole builds
 
@@ -15138,6 +15192,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-260 Say what a completion notice's exit code covers
 
@@ -15299,6 +15354,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, `engine-diff` showed nothing that an owner took back
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, `engine-diff` never ran; the matches are story text
 
 ### OPT-264 Say in which order an action description's rules work
 
@@ -15380,6 +15436,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, no fixture edited; the match is story text
 
 ### OPT-265 Bound a stress run by the last run's pace
 
@@ -15461,6 +15518,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-266 Print one section of any page with outline --section
 
@@ -15542,6 +15600,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, the one search for a section id (P2 call 73) was not repeated
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-267 Point a search for an id= anchor in a grammar page to outline --prose
 
@@ -15674,6 +15733,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-272 Take a fixed fault's workaround out of the stories that cite it
 
@@ -15748,6 +15808,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-275 List the old words a forms retie leaves behind
 
@@ -15863,6 +15924,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-278 Try several planner goals at once, each with a time limit
 
@@ -15933,6 +15995,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-281 Count the claims not compared yet on one line of a check
 
@@ -16065,6 +16128,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, the owners ran `--claims --brief` for changed claims and looked for no sentence without one
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-283 Stamp the claims a reader's brief lists in one call
 
@@ -16163,6 +16227,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-286 Name --unclaimed where grammar-rows --claims is described
 
@@ -16229,6 +16294,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-291 Name the stored-hashes test in the pinned-lines warning
 
@@ -16338,6 +16404,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-294 Warn when an exit line is added to a guarded log
 
@@ -16437,6 +16504,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, no `read-records` check ran; the probe matched the text of a recipe edit
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-296 Warn to ask read-records about one test with --only
 
@@ -16494,6 +16562,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, no `read-records` check ran; the probe matched the text of a recipe edit
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-297 Record what each build job reads as it runs
 
@@ -16548,6 +16617,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-299 Warn when code outside runner/ imports past its exports
 
@@ -16600,6 +16670,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, the matched import was in the runner's own repository, not across the edge
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-301 Warn to pass the claims before a brief's reader starts
 
@@ -16687,6 +16758,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-304 Try a brief's own claims before its reader, the whole runs in the background
 
@@ -16880,6 +16952,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, no full `verify` failed
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-312 Warn when the whole claims run while they still change
 
@@ -16937,6 +17010,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-314 Name the truth check's import test in the interpret-tests warning
 
@@ -17022,6 +17096,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-317 Say when a scoped check takes about as long as the full verify
 
@@ -17055,6 +17130,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, trigger not met: no scoped check ran over 5 minutes, and no full `verify` ran; the probe matched the handoff's text
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, trigger not met: the only scoped check was a 92 s lint round
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, neither owner ran a scoped check with its tests
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, no scoped check ran; the matches are story text
 
 ### OPT-318 Put the page sentences a cluster must quote in the handoff
 
@@ -17134,6 +17210,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-321 Say that claims nobody compared stop a scoped check too
 
@@ -17165,6 +17242,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-322 Warn against a type check in front of each probe
 
@@ -17196,6 +17274,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-323 A coverage test holds the English helper, with no recall baseline
 
@@ -17227,6 +17306,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, `coverage.test.ts` did not run; the match is a folder name in the auditor's loop
 
 ### OPT-324 Skip what the last refill's scouts ruled out
 
@@ -17256,6 +17336,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-325 Warn against a shell function named as a git alias
 
@@ -17284,6 +17365,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-326 Run one trade of form-trades alone
 
@@ -17312,6 +17394,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-327 Say to record many tests at 8 jobs in the background
 
@@ -17340,6 +17423,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, one test file was recorded
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, each recording named a few test files
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-328 Say when a sentence with no verdict takes a noise entry
 
@@ -17366,6 +17450,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, the prose check listed 0 sentences with no verdict (P2 call 47)
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-329 Check the exceptions page before the next verify
 
@@ -17392,6 +17477,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: helped, P1's generators included `grammar-exceptions -- --write` (call 64), P2 ran the `--check` (call 60), and both full verifies passed
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-330 Probe the neighbouring questions before a change on a shared path
 
@@ -17418,6 +17504,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-331 Name the two literal lints when a test file is edited
 
@@ -17461,6 +17548,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: helped, P2 ran `lint:agent-summaries` after its summary edits (calls 47 and 60), and its full `verify` passed
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-333 Compare shard counts on one list, its results saved in the first run
 
@@ -17484,6 +17572,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-334 Name the passes file when the full check's list is edited
 
@@ -17505,6 +17594,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-335 Look for a slow test's check elsewhere before speeding up its code
 
@@ -17526,6 +17616,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-336 Tell an owner at launch that the runner's update failed
 
@@ -17545,6 +17636,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-337 Compare two installs from the same state, then log the fault and stop
 
@@ -17564,6 +17656,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-338 Warn at a start baseline that runs few jobs at once
 
@@ -17582,6 +17675,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-339 Warn at the edit of a fixture that other tests read
 
@@ -17599,6 +17693,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-340 Print a few rows short with grammar-rows --show
 
@@ -17616,6 +17711,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-341 Name the tests a changed row check breaks
 
@@ -17633,6 +17729,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, no changed row check broke a test; P2 ran the pinned tests anyway, in 11 s (call 67)
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-342 Say when a scoped check's baseline predates the fork
 
@@ -17650,6 +17747,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-343 Keep a refill from source files and done stories
 
@@ -17667,6 +17765,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: helped, phase 1 opened no source file (about 46k of carry in the refill it came from), but still printed done stories in calls 19, 22 and 40
 
 ### OPT-344 Print the exit code right after the last check of a chain
 
@@ -17684,6 +17783,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-345 Name the whole page lint and the coverage test before a scoped check
 
@@ -17701,6 +17801,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: helped, P2 ran the whole `lint:ageben`, `lint:table-sources` and the coverage test (calls 50 and 60), and its full `verify` passed at the first try
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-346 Open no code in the optimization refill before the ranking
 
@@ -17718,6 +17819,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-347 Say that a --since check covered the uncommitted changes
 
@@ -17735,6 +17837,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, each of the three `verify -- --since main` runs came after the owner had committed its changes
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, the closing `verify -- --since main` came after the commit (call 79)
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, both `verify -- --since main` runs (calls 53 and 56) came after their commits
 
 ### OPT-348 Run the lints before a last cluster's full verify
 
@@ -17786,6 +17889,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-351 Count the stale stamps of a check on one line
 
@@ -17803,6 +17907,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: no effect, C1 stopped at its check's own lines, but C2 still ran `verify -- --last` (call 36, 19k with the call beside it)
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-352 Give a leaf one solver or reader fault
 
@@ -17820,6 +17925,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: helped, five of the six leaves finished; C6 stopped on a wrong premise (finding 1), not on its size
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-353 Print the words of a fill with claims --words
 
@@ -17835,6 +17941,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: helped, C1 and P2 (call 42) ran `claims -- --words` for what a group holds
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, no claim written; the matches are module names in the auditor's import counts
 
 ### OPT-354 Print a section's claims with grammar-rows --claims PAGE#ID
 
@@ -17850,6 +17957,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
   - parser-and-realizer-follow-ups-2027-01-01 2027-01-02: no effect, C2 named the whole page (`--claims span-nesting.md`, call 23) and cut it with `grep`
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-355 Name grammar-rows --show at the first read of grammar rows
 
@@ -17863,6 +17971,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /(?:grep|sed|cat) [^;&|]*src\/grammar\//` or `hook row-read`
 - **Status:** trial
 - **Runs:**
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, the hook fired once, for the auditor, and the phase owner read no grammar rows
 
 ### OPT-356 Read a realizer item's sentence before its leaf's brief
 
@@ -17875,4 +17984,18 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** an owner that goes on to trace the fault itself, at full context, before it briefs the leaf
 - **Probe:** `phase-owner: bash /realize -- view/`
 - **Status:** trial
+- **Runs:**
+  - agent-ideas-refill-2027-01-02 2027-01-02: not exercised, probe matched nothing
+
+### OPT-357 Print a section's prose in a refill only when its summary leaves an option open
+
+- **Tier:** unattended
+- **Applied:** 2027-01-02, `43909613e`, `tips-from_agent-ideas-refill-2027-01-02.md` #2 (sketch 2)
+- **Cause:** in `agent-ideas-refill-2027-01-02` P1 the owner printed the prose of 13 grammar sections whole (calls 30 and 31, 12k tokens, 46k of carry), where step 4 of the refill's ideas asks for the agent summaries, about 35k weighted tokens avoidable (medium confidence on the cause, low on the amount)
+- **Change:** none yet; a sentence in step 4 of `docs/backlog/epics/agent-ideas.md` (*The ideas*) would say: print a section's prose only when its summary leaves an option open, and then with `npm run -s outline -- --prose PAGE#ID --grep WORD`
+- **Expected:** about 35k weighted tokens per refill of the epic
+- **Watch:** owners of an `agent-ideas.md` refill: how many grammar sections they print as prose, and whether they pass `--grep`
+- **Harm:** a story that settles an option against its page, because the refill read only the summary
+- **Probe:** `phase-owner: bash /outline -- --prose [^;&|]*\.md#[^;&|]*\.md#/`
+- **Status:** deferred: a later refill of `agent-ideas.md` again prints the prose of 10 or more grammar sections whole
 - **Runs:**
