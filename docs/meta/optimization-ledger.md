@@ -16630,3 +16630,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `bash /grammar-rows -- [^;&|]*--show/` or `phase-owner: bash /tmp\/scratch\/\S+\.ts <<[\s\S]*GRAMMAR_FILES/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-341 Name the tests a changed row check breaks
+
+- **Tier:** unattended
+- **Applied:** 2027-01-02, `43969cc9c`, `tips-from_row-quotes-whole.md` #2 (sketch 2)
+- **Cause:** in `row-quotes-whole` P1 the owner made the row check refuse a part of a sentence, moved code to a new file under `src/grammar/` and widened 450 quotes, then ran eight hand-picked test files and the full `verify` (call 58, 308 s), which failed on `teaching.test.ts`, `grammar-rows-impact.test.ts` and `grammar-literals.test.ts`; the `grammar-row-edit` warning named only the last (high confidence on the cause, medium on the total)
+- **Change:** `scripts/hooks/edit-advice.mjs` (the `grammar-row-edit` warning's sentence on a new file or a removed row also covers a change to what the row check refuses and a script that rewrites quotes, and names the two tests whose fixtures quote rows), `scripts/hooks/edit-advice.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 10 critical-path minutes and 80k weighted tokens per run that changes the row check or rewrites quotes in many rows
+- **Watch:** phase owners that change `check.ts` or `cites.ts` or rewrite quotes by script: whether they run the four named tests before the full `verify`, and whether that `verify` still fails on a fixture that quotes a row
+- **Harm:** the four tests run after row edits that change no check and few quotes, or a named list gone stale, so that the full `verify` fails on a test it leaves out
+- **Probe:** `edit src/grammar/check.ts` or `edit src/grammar/cites.ts` or `phase-owner: bash /npm test -- [^;&|]*(?:teaching|grammar-rows-impact)\.test\.ts/`
+- **Status:** trial
+- **Runs:**
