@@ -3,7 +3,7 @@ import type { LexWord, NumberStem } from "../parse/types.js";
 import { firstPlace } from "./steps.js";
 import { isExistenceVerb, listedAction, type ListTerm, oneOf, throughAntecedent, unnamedMember } from "./steps.js";
 import type { Claim, Detail, Frame, Reading, Term } from "./types.js";
-import { approx, boundRange, hedgedFrames, hedgeOf, numberRange, numberValue, possibly, stemInfinity, wordStem, wordValue, type NumberValue, type Range } from "./value.js";
+import { approx, boundRange, hedgedFrames, hedgeOf, isNameInstance, numberRange, numberValue, possibly, stemInfinity, wordStem, wordValue, type NumberValue, type Range } from "./value.js";
 import { exactHook } from "./looser.js";
 import { type Conditional, type Ctx, type Frames, type LeftOut, type Literal, type Part, type Why, type Wrap } from "./translate-types.js";
 import type { Translator } from "./translate.js";
@@ -380,6 +380,9 @@ export function termFrames(term: Term): Frame[] {
 export function termDetails(term: Term): Detail[] {
   return "details" in term && term.details ? term.details : [];
 }
+
+/** Whether a topic word's term is something new, which the first claim about it says is there; a name, a person and a return are known (topic.md#topic-return). */
+export const newTopic = (t: Term): boolean => t.kind === "thing" && t.head.pos === ROLE.joiner && t.head.ending !== ENDING.resume && (!t.named || isNameInstance(t));
 
 /**
  * Whether an item of a verb list has *possibly* on it. This one may be so, which does not say that it is

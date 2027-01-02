@@ -27,7 +27,8 @@ import { closedMark, writeMarks } from "./translate-marks.js";
 import { useCarried } from "./translate-next-sentence.js";
 import { beforeThat, deniedStepTime, timeOf } from "./translate-sequence.js";
 import { isSoft } from "./translate-soft-we.js";
-import { answerable, claimTerms, denied, held, isEmptyClaim, name, negativeBody, statementAct, str, termFrames } from "./translate-helpers.js";
+import { NoRow } from "./translate-speech-acts.js";
+import { answerable, claimTerms, denied, held, isEmptyClaim, name, negativeBody, newTopic, statementAct, str, termFrames } from "./translate-helpers.js";
 import { filledRules, hookJobs } from "./translate-rows.js";
 import type { Ctx, Literal, Subst, Talk, Why, Wrap } from "./translate-types.js";
 import type { Claim, Detail, Link, Reading, ReadingId, Term } from "./types.js";
@@ -317,6 +318,32 @@ export function talkOf(tr: Translator, reading: Reading): Talk {
     }
   }
   return out;
+}
+
+/**
+ * What describes a topic word whose thing is known, a name or what a return goes back to, said of that thing as a resumed
+ * noun's adjectives and `om` are (`xodozer gadamul zalen vezuvel.`: the same dog, now tired). "Right after a topic word it
+ * describes that word's noun, and is no part of the clause" (left-bound-adjectives.md), so it is the speaker's own claim
+ * beside whatever the clause says, denies or leaves open, also where the clause never names the topic. Written after the
+ * reading's own lines, each detail on its own: one with no row is left as dropped, and takes no answer with it.
+ */
+export function topicSaid(tr: Translator, reading: Reading): void {
+  for (const { topic, details = [] } of reading.links) {
+    const known = topic && throughAntecedent(topic);
+    // A return that goes back to nothing in the log has no thing of its own to say it of.
+    if (!topic || newTopic(topic) || known?.kind !== "thing" || (known === topic && !known.named)) continue;
+    const out = tr.lines.splice(tr.lines.lastIndexOf(`% ${reading.id}`));
+    const ctx: Ctx = { reading, id: str(reading.id), subst: new Map(), asserted: true, out };
+    for (const d of details) {
+      try {
+        tr.term({ ...topic, details: [d] } as Term, "topic", ctx);
+      } catch (e) {
+        if (!(e instanceof NoRow)) throw e;
+        tr.wrote.delete(d);
+      }
+    }
+    tr.lines.push(...out);
+  }
 }
 
 /** Writes a *yes* or *no* alone as the sentence it answers, where a question asks about a word on its claim, or a statement claims one ({@link sayAgain}). */

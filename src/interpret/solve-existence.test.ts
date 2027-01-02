@@ -137,8 +137,34 @@ describe(ab("solve: existence with vuzuvem (predication.md#existence)", "vuzuvem
     }
     assert.deepEqual(await answer(ab("xodozel gadamul zalazun vowurol. zalen veruvol."), ab("zodozel gadamul veruvol.")), ["yes"]);
     assert.deepEqual(await answer(ab("zodozel vezuvel."), ab("xodozel gadamul zalen vezuvel.")), ["unknown"]);
-    // On a return the solver has no row for them, and says so.
-    assert.deepEqual(await answer(ab("zodozel vowurol. zodozer vezuvel."), ab("xodozer gadamul zalen vezuvel.")), ["yes", "dropped slot:adj"]);
+  });
+
+  it("what describes a return or a name on a topic word is said of that thing, outside the clause (topic.md#topic, resume-sense.md)", async () => {
+    const [tired, sleeps, back] = [ab("zodozer gadamul."), ab("zodozer vezuvel."), ab("xodozer gadamul zalen vezuvel.")];
+    const users = [ab("xodozer om blazozon zalen vezuvel."), ab("xodozer om blalazun zalen vezuvel.")] as const;
+    const cases: [log: string, answers: Record<string, string>][] = [
+      [ab("zodozel vowurol. xodozer gadamul zalen vezuvel."), { [tired]: "yes", [ab("zodozer gadamul gul.")]: "no", [sleeps]: "yes", [ab("zodozer gonumul.")]: "unknown", [ab("zalazun gadamul.")]: "unknown", [back]: "yes" }],
+      [ab("zodozel vowurol. xodozer gadamul zalen vezuvel vul."), { [tired]: "yes", [sleeps]: "no" }],
+      [ab("zodozel vowurol. xodozer gadamul zalen thomam vezuvel."), { [tired]: "yes", [sleeps]: "unknown" }],
+      // The clause need not name the topic.
+      [ab("zodozel vowurol. xodozer gadamul zalazun vezuvel."), { [tired]: "yes", [ab("zalazun gadamul.")]: "unknown" }],
+      [ab("zazozon vowurol. xazozor gadamul zalen vezuvel."), { [ab("zazozon gadamul.")]: "yes" }],
+      [ab("xazozon gadamul zalazun vezuvel."), { [ab("zazozon gadamul.")]: "yes", [ab("zalazun gadamul.")]: "unknown" }],
+      // Whose it is.
+      [ab("zodozel vowurol. xodozer om blazozon zalen vezuvel."), { [ab("zodozel om blazozon vowurol.")]: "yes", [ab("zodozel om blalazun vowurol.")]: "unknown", [users[0]]: "yes", [users[1]]: "unknown" }],
+      [ab("zodozel om blazozon vowurol. zodozer vezuvel."), { [users[0]]: "yes", [users[1]]: "unknown" }],
+      // A question asks it beside its claim, and of the latest dog.
+      [ab("zodozel vowurol. zodozer vezuvel."), { [back]: "unknown", [ab("xodozer zalen vezuvel.")]: "yes", [users[0]]: "unknown" }],
+      [ab("zodozel vowurol. zodozer vezuvel. zodozer gadamul."), { [back]: "yes", [ab("xodozer gonumul zalen vezuvel.")]: "unknown", [ab("xodozer gadamul zalen vezuvel vul.")]: "no" }],
+      [ab("zodozel gadamul vezuvel. zodozel vowurol."), { [back]: "unknown" }],
+    ];
+    for (const [text, answers] of cases) {
+      const log = said([text]);
+      for (const [question, verdict] of Object.entries(answers)) {
+        const got = await follows(log, readQuestion(log, question, tables, { speaker: "a" })[0]!, base);
+        assert.deepEqual([got.verdict, ...got.left], [verdict], `${text} ${question}`);
+      }
+    }
   });
 
   it("a question asks a new adjective on a resumed noun or a name beside its claim (joins.md#negation-u)", async () => {

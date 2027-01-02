@@ -283,6 +283,8 @@ export function hits(model: Model, p: Ready, could = false): GoalHits {
     ...goal.atoms.filter((a) => !wholes.has(a)).flatMap((a) => deniedOfEach(p, goal, a, wrap)).map((a) => ({ asked: a, hits: atomHits(model, p, a, wrap) })),
     ...members.flatMap((m) => andListHits(model, p, m, at, shares)),
     ...[...lists.map((key) => orListHits(model, p, key, wrap)), ...goal.rules.filter((r) => !ofList.has(r)).flatMap((r) => ruleHits(model, p, r, at))].map((h) => ({ hits: h })),
+    // Whose a return's thing is (`xodozer om blazozon`) is a fact the program states, no atom of the goal.
+    ...[...p.translation.apart.values()].filter(({ atom }) => atom.startsWith("detail(")).map(({ atom }) => ({ hits: atomHits(model, p, atom, wrap) })),
   ].map((part) => ({ ...part, hits: marked(model, p.translation, p.qid, part.hits, could) }));
   // A part that some reading states as a rule is held of whoever it is about.
   const atoms = asked.flatMap(({ asked: text, hits: h }) => (text && !h.by.length ? [{ asked: text, hits: h }] : []));
@@ -448,6 +450,7 @@ function sameGroup(p: Ready, a: string, b: string): SolveSwitch[] | undefined {
  * (row 50); any other term by its shape.
  */
 function atomHits(model: Model, p: Ready, atom: string, wrap: Wrap | undefined): Hits {
+  if (atom.startsWith("detail(")) return { yes: model.atoms.has(atom) ? [atom] : [], by: [], no: [], switches: [] };
   const inside = wrap ? unwrapText(wrap, atom) : undefined;
   const asWrap = inside === undefined ? undefined : wrap;
   const body = inside ?? atom;

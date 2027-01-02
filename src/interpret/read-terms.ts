@@ -746,7 +746,8 @@ export function topicDetails(word: LexWord, here: Here): Detail[] {
 function describeTopic(word: LexWord, details: Detail[], { ctx }: Here): void {
   ctx.topicDetails.set(word, [...(ctx.topicDetails.get(word) ?? []), ...details]);
   const noun = topicNoun(word, ctx)!;
-  const named = personTopicTerm(noun, ctx) ?? thing(noun);
+  // A question's return goes back to the log's own noun, as its `zalen` does ({@link pronoun}).
+  const named = (noun === word ? undefined : ctx.options.loggedNoun?.(noun)) ?? personTopicTerm(noun, ctx) ?? thing(noun);
   const term: Term = ctx.terms.get(word) ?? (noun === word ? named : { kind: "pronoun", word, antecedent: named, values: termValues(word) });
   addDetails(term, details);
   ctx.terms.set(word, term);
@@ -761,7 +762,9 @@ export function topicHook(word: LexWord, detail: Detail, here: Here): void {
   topicDetails(word, here);
   describeTopic(word, [detail], here);
   const link = here.reading.links.find((l) => l.kind === "linker" && l.words[0] === word);
-  if (link) link.details = [...(link.details ?? []), detail];
+  if (!link) return;
+  link.details = [...(link.details ?? []), detail];
+  link.topic = here.ctx.terms.get(word)!;
 }
 
 function itemTerm(pkg: NpPackage, here: Here, clause: Clause): Term {

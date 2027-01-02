@@ -36,7 +36,7 @@ import { askedWe, isSoft, SOFT_WE_WHY, softWeOf, softWeRows } from "./translate-
 import { unsolved } from "./solver-form.js";
 import { bareFrames, becauseDenied, claimTerms, detailRange, existenceClaim, fragment, heldBack, hingeDenied, holderId, isEmptyClaim, isOrList, joinOf, looserCounts, mayDenied, name, nounHinge, over, ownChannel, placeOf, plainView, predicatePlace, replaceTerm, SAY_RANK, sayRules, sharedAdjectives, statementAct, str, termDetails, termFrames, undeniedLandmark, unsureVerb, valueTerm, seamVowelOf } from "./translate-helpers.js";
 import { type Range } from "./value.js";
-import { answerAgain, clauseList, excepted, linkedListener, namesException, openlyExcepted, pooled, resumedDetails, talkOf, unreadException, withdrawUnread, withdrawn } from "./translate-links.js";
+import { answerAgain, clauseList, excepted, linkedListener, namesException, openlyExcepted, pooled, resumedDetails, talkOf, topicSaid, unreadException, withdrawUnread, withdrawn } from "./translate-links.js";
 import { reportedQuestion, zoneOf } from "./translate-say.js";
 import { filledHeads, filledRules, viewClashes, viewWrap, type RuleFill } from "./translate-rows.js";
 import { detailSake, loneSakeOf, loneSakeRow, nounSakeOf, prescriptionOf, prescriptionRow, propertySakes, sakeBesideVerb, sakeOf, sakeParts, sakeRow, stimulusSake } from "./translate-sake.js";
@@ -631,8 +631,12 @@ export class Translator {
     // With no verb and no predicate the adjective is what the sentence says (social-ties.md#genitive: `zodozel gelazem om
     // bluwen.`, *my dog is big*), so a question asks it and never brings it.
     const { verb, predicate, roles } = ctx.reading.claim;
-    const says = !verb && !predicate.length && !!roles.subject && throughAntecedent(roles.subject) === of;
+    const bare = !verb && !predicate.length && !!roles.subject && throughAntecedent(roles.subject) === of;
     const asks = this.isAsked(ctx.reading.id);
+    // What describes the topic word is no part of the clause ({@link topicSaid}).
+    const says = (d: Detail): boolean => bare && termDetails(roles.subject!).includes(d);
+    const beside = (d: Detail): boolean => asks && !says(d);
+    const noun = of.kind === "thing" && !of.named ? { noun: text } : {};
     const plain = { ...t, details: [] };
     // Both are the thing itself, so a claim of either is about that one.
     if (this.consts.has(of)) for (const same of [t, plain]) this.consts.set(same, text);
@@ -642,6 +646,10 @@ export class Translator {
       if (d.key === "hookJob:genitive" && !view) {
         const owner: string[] = [];
         const head = `detail(${text},${this.detail(d, ctx)})`;
+        if (beside(d)) {
+          this.apart.set(d, { atom: head, ...noun });
+          continue;
+        }
         this.rule({ ...ctx, out: owner }, head, [], "detail");
         if (!ctx.out.includes(owner[0]!)) this.witness(ctx, head, "detail");
         continue;
@@ -655,11 +663,11 @@ export class Translator {
       const isa = sake?.atom ?? `isa(${text},${thingKind(this, adj!)})`;
       const predicate = sake?.claim.predicate ?? [adj!];
       const head = view ? `view(${view},${isa})` : isa;
-      if (asks && !says) this.apart.set(d, { atom: head, ...(of.kind === "thing" && !of.named ? { noun: text } : {}) });
+      if (beside(d)) this.apart.set(d, { atom: head, ...noun });
       const probe: string[] = [];
       this.rule({ ...ctx, out: probe }, head, []);
       if (ctx.out.includes(probe[0]!)) continue;
-      if (says || asks) this.rule(ctx, head, []);
+      if (says(d) || asks) this.rule(ctx, head, []);
       else this.witness(ctx, head);
       if (asks && !this.asked.has(isa)) this.asked.set(isa, { reading: ctx.reading.id, claim: { roles: { subject: plain }, predicate, details: [] } });
       if (!this.terms.has(isa)) this.terms.set(isa, { reading: ctx.reading.id, claim: { roles: { subject: t }, predicate, details: [] } });
@@ -940,8 +948,10 @@ export class Translator {
       if (!(e instanceof NoRow)) throw e;
       this.leave(reading, e.why);
     }
-    if (this.readings.at(-1) === reading.id) this.left.push(...droppedParts(this, reading));
-    else if (!this.isAsked(reading.id)) withdrawUnread(this, reading);
+    if (this.readings.at(-1) === reading.id) {
+      topicSaid(this, reading);
+      this.left.push(...droppedParts(this, reading));
+    } else if (!this.isAsked(reading.id)) withdrawUnread(this, reading);
     reading.claim = said;
   }
 

@@ -426,6 +426,8 @@ export type Link = {
   list?: Term;
   /** tag (`slot:tag`): the term the tag names, the phrase right before it or the whole list after a join (tag-pronouns.md#naming-with-a-tag). */
   tagged?: Term;
+  /** linker: what a described topic word (`xodozel gadamul`, `xazozor om blalazun`) is about, with its `details` on that term (topic.md#topic). */
+  topic?: Term;
   /**
    * hookResume: the detail whose `hosted` is the landmark it points back to (in-clause-hooks.md#hook-resume): the
    * extra-noun hook that named it, in the reading `to` names, or for a landmark no extra-noun hook named (a hooked

@@ -211,8 +211,9 @@ export type Translation = {
    */
   denials: Map<string, TermSource>;
   /**
-   * The adjectives the asked reading puts on a named or a resumed thing, each with the atom that asks it: a question
-   * asks them beside its claim, whose own fit leaves them out ({@link askedAlone}). `noun`: the term of a resumed noun,
+   * The adjectives the asked reading puts on a named or a resumed thing, and whose a topic word says one is
+   * (`detail(..)`), each with the atom that asks it: a question asks them beside its claim, whose own fit leaves them
+   * out ({@link askedAlone}). `noun`: the term of a resumed noun,
    * of which every part of the question speaks as one thing.
    */
   apart: Map<Detail, { atom: string; noun?: string }>;
