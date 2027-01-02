@@ -1,14 +1,14 @@
 # Handoff: runner-machinery-follow-ups-2027-01-01
 
-**Status:** IN PROGRESS, 2027-01-02, phase 2 done.
-**Landable cut:** C6: D3, D5, D6, D8, D9 and D10 hold through it, D1 and D2 but for two cloud items, D4 but for the scenes.
+**Status:** IN PROGRESS, 2027-01-02, phase 3 done.
+**Landable cut:** C3: D1, D2, D3, D5, D6, D8, D9 and D10 hold through it, D4 but for the scenes.
 
 The runner's worktree is `/home/node/.local/state/story-runner/worktrees/ageben-runner-machinery-follow-ups-2027-01-01`. Paths with `runner:` are in it.
 
 ## Work map
 
-- D1 (Part 1, each item fixed or dropped): C3, open; C2, C4 and C5 did four of its six items
-- D2 (Part 1, each fix has a test): C3, open; each of those four has its test
+- D1 (Part 1, each item fixed or dropped): C2, C3, C4 and C5, holds
+- D2 (Part 1, each fix has a test): C2, C3, C4 and C5, holds
 - D3 (`remove` still refuses unlanded work, by a test): C4, holds
 - D4 (Part 2, each item fixed or dropped): C7, open; C6 did three of its four items
 - D5 (Part 2, each fix of code has a test): C6, holds
@@ -17,7 +17,7 @@ The runner's worktree is `/home/node/.local/state/story-runner/worktrees/ageben-
 - D8 (Part 3, each item fixed or dropped): C1, holds
 - D9 (`optimization-ledger -- --check` exits 0, and a later commit can't leave `main`): C1, holds
 - D10 (each of the 16 fix commits on `main` or dropped): C1, holds
-- D11 (the runner's `npm run check` passes): C7, it passed at the end of phase 2
+- D11 (the runner's `npm run check` passes): C7, open; it passed at the end of phase 3
 - D12 (`npm test` passes): C7
 - D13 (`npm run verify -- --changed`): C7
 
@@ -28,11 +28,12 @@ Clusters, in order:
 - C5 (D1, D2), the memory guard reports before it kills: landable, done.
 - C4 (D1, D2, D3), `unit-worktree` records what `merge` picked: landable, done.
 - C6 (D4, D5, D6), the prune, the handoff check, the closed pipe: landable, done.
-- C3 (D1, D2), the cloud: landable.
+- C3 (D1, D2), the cloud: landable, done.
 - C7 (D4, D7, D11, D12, D13), scenes, rehearsal, whole checks: landable.
 
 ## Done items that hold
 
+- D1, D2: phase 3. The last two items of Part 1: a launch whose session pushed nothing (`run-story-watch.test.ts`, `run-story-launch-flow.test.ts`, `run-queue-cloud.test.ts`), and a dead session's launch with the missing worktree (`run-story-dead.test.ts`, `run-story-land.test.ts`, `run-queue-procs.test.ts`, `run-queue.test.ts`, `backlog-doctor.test.ts`, `run-story.test.ts`, both hook tests).
 - D3: phase 2. The scene `recorded` of `unit-worktree`: a unit whose pick the branch lost, and one with a commit made after the merge, are both refused.
 - D5: phase 2. A test each in `backlog.test.ts`, `handoff-check.test.ts` and `story-runner.test.ts`.
 - D6: phase 2. The test *lists an item that an earlier refill's record has under Written, Dropped or Ideas, and not one it left*.
@@ -86,37 +87,56 @@ Clusters, in order:
 - `runner:docs/backlog.md`
 - `runner:docs/queues.md`
 - `runner:docs/session-builds.md`
+- `runner:docs/cloud-runs.md`
+- `runner:src/hooks/deny-run-queue.mjs`
+- `runner:src/hooks/deny-run-queue.test.ts`
+- `runner:src/hooks/inject-run-story-session.test.ts`
+- `runner:src/lib/backlog-commands.ts`
+- `runner:src/lib/backlog-doctor.ts`
+- `runner:src/lib/backlog-doctor.test.ts`
+- `runner:src/lib/git-scenes/run-queue-procs.ts`
+- `runner:src/lib/git-scenes/run-story-dead.ts`
+- `runner:src/lib/git-scenes/run-story-land.ts`
+- `runner:src/lib/git-scenes/run-story-launch-flow.ts`
+- `runner:src/lib/git-scenes/run-story-watch.ts`
+- `runner:src/lib/run-queue-deps.ts`
+- `runner:src/lib/run-queue-modes.ts`
+- `runner:src/lib/run-story-dead.ts`
+- `runner:src/lib/run-story-dead.test.ts`
+- `runner:src/lib/run-story-land.ts`
+- `runner:src/lib/run-story-land.test.ts`
+- `runner:src/lib/run-story-launch.ts`
+- `runner:src/lib/run-story-launch-flow.test.ts`
+- `runner:src/lib/run-story-session.ts`
+- `runner:src/lib/run-story-watch.ts`
+- `runner:src/lib/run-story-watch.test.ts`
+- `runner:src/lib/run-story-watch-fakes.ts`
+- `runner:src/run-queue.ts`
+- `runner:src/run-queue-cloud.test.ts`
+- `runner:src/run-story.ts`
+- `runner:src/run-story.test.ts`
 
 ## Clusters left
 
-- C3 (D1, D2): `runner:src/lib/run-story-watch.ts` (`FIRST_PUSH_MS` line 42, `watchBranch` line 202), `runner:src/lib/run-story-watch.test.ts` (the test *bug J*, line 190), `runner:src/lib/backlog-commands.ts` (lines 211 and 747), `runner:src/lib/run-story-launch.ts` (`seedBranch`, `pushAndFire`, `fireStory`, `cancel`), `runner:src/run-story.ts` (`MODES` line 44, the flags from line 105, the checks from line 231, `cancel` line 425), `runner:src/lib/run-story-session.ts` (`worktreeFor`, line 253), `runner:src/lib/backlog-doctor.ts` (the two `git worktree add` fixes, lines 153 and 333), `runner:docs/cloud-runs.md`. Three parts, in this order, each with its own commit:
-  - **The first push.** The design is settled, see *Decisions settled*: `cloud-fired` carries the tip that the launch pushed, and the watcher stops the story when `origin` still has that tip `FIRST_PUSH_MS` after the fire. The test launches with `--again` on a branch that is there; a second one has the session push in time.
-  - **`--cancel --dead`.** `run-story <id> --cancel --dead` ends a launch that fired and whose session the user says is dead (`cancel` refuses it today), and with `--session` claims the story in the same step. First read what the claim does with `run/<id>` on `origin`, which holds the dead session's commits: the claim has to go on from them.
-  - **The doctor.** Both fixes for a missing worktree name a command that also links the packages (a claim's may be `run-story -- <id> --session --again`, whose `worktreeFor` makes the worktree and syncs it), or the take-up links them.
 - C7 (D4, D7, D11, D12, D13): `runner:src/lib/run-recordings/scenes/`, then the rehearsal, the runner's `npm run check` and the project's checks
-  - Record all scenes again (`npm run record-runs -- --all` in the runner's worktree) in a commit of their own, before or after every other scene change, never with one.
-  - The project's part is Markdown outside `docs/grammar/`, so its whole check is `npm run verify -- --since main`; D12 still needs one `npm test`.
+  - Record all scenes again (`npm run record-runs -- --all` in the runner's worktree) in a commit of their own, which holds no other scene change.
+  - Then `npm run check` there, and `npm run rehearse` in the run worktree when the recording changed anything but the scenes.
+  - The project's part is Markdown outside `docs/grammar/` and one line of `docs/backlog/agent-decisions.tsv`, so its whole check is `npm run verify -- --since main`; D12 still needs one `npm test`.
 
 ## Open files
 
-- `runner:src/lib/run-story-session.ts`: one log line changed for C6, nothing owed there; C3 opens it for its own part.
+None.
 
 ## Facts
 
-- The cloud part of a record (`cloudSchema`, `backlog-record.ts`, strict): `{ session, url, fired: string | null; held?; tip?: string; copied?: string; stop?; landing?; landingBegun? }`. `cloud-copied` (the watcher's alone) sets `tip` and `copied`, and refuses a tip that the record has.
-- `case "cloud-fired": return withCloud(records, c.id, (cloud) => ({ ...cleared(cloud), session: c.session, url: c.url, fired: c.fired }));` and its schema `z.strictObject({ kind: z.literal("cloud-fired"), id, session: z.string(), url: z.string(), fired: z.string() })`.
-- `seedBranch(root: Checkout, id: string, git: FireDeps["git"]): string | null` pushes the store's record as one commit on `run/<id>` before every fire, a first launch's too, so the watcher always finds the branch. It has the tip at hand: `pushBranchFiles(git, root, push: BranchPush): { ok: true; commit: string; warning?: string } | { ok: false; why: string }`.
-- `watchBranch` sets `pushed = true` at any tip, and only `!pushed` leads to the stop. At `tip === cloud.tip` it reads the record from the store and copies nothing. `seenOf` (`run-story-cloud.ts`) shows a branch as seen only with both `tip` and `copied`.
-- `cancel(root: Checkout, id: string, deps: CancelDeps): number` refuses with exit 2 a story with no cloud entry and one whose `cloud.fired` is not null; else it ends the watcher, sends `{ kind: "cloud-ended", id }` and removes the watcher's pid file.
-- `worktreeFor(root: Checkout, story: Story, deps: SessionBuildDeps): Promise<string | null>` makes or keeps the run worktree and syncs its packages; null, or why it failed.
-- `launchBlock` with `session` refuses a story that is in the cloud, so the claim comes after `cloud-ended`.
-- `syncRunnerWorktree(tr, id, cwd)` (`run-queue-phases.ts`) gives a runner story its worktree and install at the take-up and before each phase.
-- Every command of an installed runner goes on to its end when its reader is gone (`outliveReader`, called in `say-in-form.ts`).
 - 80 scenes ask for `token-report -- --story … --retro` and 1 has the `## Phase reports` line, so the scenes item holds.
+- C3 changed what a run that carries a story on does first: in the cloud it pushes, and where the run worktree's folder is gone it makes it again. A replay of a recorded run that starts past `todo` may show it; all replays passed in `npm run check` before the scenes are recorded again.
 - A file that runs git's `commit` must be in `COMMITTERS` of `main-commit-scan.test.ts`, which is an allowlist.
-- After a change of a git call, `npm run record-git -- --all --check` in the runner's worktree (about 2.5 minutes) names each recording it touches; `npm run record-git -- <module>` records one again.
-- The run worktree has an install made from the runner's worktree as it was after C6; `npm run rehearse -- --install` makes it anew.
-- `npm run rehearse -- parser-and-realizer-follow-ups-2027-01-01` passes, in under 10 minutes. `hooks-and-procedure-follow-ups-2027-01-01` can't be rehearsed, since it changes the runner itself.
+- After a change of a git call, `npm run record-git -- --all --check` in the runner's worktree (about 2.5 minutes) names each recording it touches; `npm run record-git -- <module>` records one again. All matched after C3.
+- `npm run check` there takes about 3 minutes: 2791 tests passed after C3.
+- The run worktree has an install made from the runner's worktree as it was after C3; `npm run rehearse -- --install` makes it anew.
+- `npm run rehearse -- parser-and-realizer-follow-ups-2027-01-01` passes after C3, in under 10 minutes. `hooks-and-procedure-follow-ups-2027-01-01` can't be rehearsed, since it changes the runner itself.
+- The cloud environment of the routine needs read access to the runner's repository, which only the user can give; `runner:docs/cloud-runs.md` says so under *The routine*.
 
 ## Decisions settled
 
@@ -128,3 +148,8 @@ Clusters, in order:
 - **How a later Applied commit is kept on `main`** (autonomous, code shape within what the item offers): both halves of the item. The landing rewrites the hash, and `--check` refuses a commit that the history of `HEAD` lacks.
 - **Where the rewrite is committed** (autonomous, code shape): in `land-branch.ts`, which the committer list has for a landing's own worktree.
 - **OPT-039's commit** (autonomous, data detail): `7aa3e76bf`, the retro's commit that added its tips file, since the entry is a deferred one whose fix never landed.
+- **When a cloud session first pushes** (autonomous, code shape): at its take-up, whatever the story's status, each push tried again until one went through. A session that carried a story on pushed nothing until its phase ended, so the watcher's 30 minutes would have stopped a healthy one.
+- **Where a dead session's story goes on** (autonomous, code shape): from the session's last push, copied as the watcher copies it, in a run worktree here. `run/<id>` on `origin` is then deleted, since a later launch would build on it.
+- **A session's own `--cancel --dead --session`** (blocking, accepted at high confidence): the hook lets it through as a lone command, as it does `--force`; `--cancel --dead` alone stays the user's. It is line `runner-machinery-follow-ups-2027-01-01-1` of `agent-decisions.tsv`, flagged.
+- **A missing run worktree** (autonomous, code shape): the take-up makes it again with its packages, which is the second of the item's two ways, so the doctor's line is a note while the branch is there. A claim's stays a stop that names `--session --again`.
+- **A kept branch at a landing** (autonomous, code shape): the landing brings a `run/<id>` or worktree kept from before the launch to the session's tip, and stops on one with commits of its own. It merged the stale one before.
