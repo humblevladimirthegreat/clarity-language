@@ -353,6 +353,9 @@ describe("edit-advice: this project's advice at an edit or a Bash call", () => {
     assert.deepEqual(due("{ npm test -- a.test.ts | tail -1; }"), [], "the group's end is no command");
     assert.deepEqual(due("if x; then npm test -- a.test.ts; else ls; fi"), [], "nor is another branch");
     assert.deepEqual(due("npm test -- a.test.ts | tail -5 || true"), []);
+    const warning = WARNINGS.find((rule: { id: string }) => rule.id === "check-then-verify");
+    assert.match(warning.text, /Put `echo "exit \$\?"` right after the last check, before any `tail`/);
+    assert.match(warning.text, /read a failed row check's log from its top/);
   });
 
   it("warns once at the start baseline's snapshot what to do while it builds, not at a wait or a scoped check", () => {

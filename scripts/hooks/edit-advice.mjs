@@ -109,7 +109,9 @@ export const WARNINGS = [
     text:
       "check-then-verify: a `;` or a pipe after `npm test` or `grammar-rows -- --check` drops its exit code, so the next check runs though this one " +
       "failed: join it to the next check with `&&`, redirect it (`> tmp/scratch/check.log 2>&1`) rather than pipe it, and read the log when the " +
-      "next check does not start. A subagent other than the phase owner sends two long checks as two calls.",
+      "next check does not start. Put `echo \"exit $?\"` right after the last check, before any `tail`, since a trailing command makes a stopped chain " +
+      "end with code 0, and read a failed row check's log from its top, where the findings are. " +
+      "A subagent other than the phase owner sends two long checks as two calls.",
   },
   {
     id: "function-alias",
