@@ -296,8 +296,9 @@ export function listGloss(term: Extract<MeaningTerm, { kind: "list" }>, pos: Lea
     if (!values) return members;
     const allShared = perPart ? (part.shared ?? []) : i === parts.length - 1 ? (term.sharedDetails ?? []) : [];
     // A shared extra-noun hook (of-relations.md: `zual ul banaham`) follows the whole list, outside its unit, as it reads;
-    // on a landmark list it is inside, as the parser brackets a pair on the landmark before it (`blodozel blogozel bal el blohahal`).
-    const isOutside = (detail: MeaningDetail): boolean => !style.landmark && sharedHook(detail);
+    // one on the `/b/` word to its left (`onLeft`) is inside, as the parser brackets a pair on what it describes
+    // (`bodozel bogozel bal el blohahal`, and a landmark list's `blodozel blogozel bal el blohahal`).
+    const isOutside = (detail: MeaningDetail): boolean => sharedHook(detail) && !detail.values["onLeft"];
     const hooks = allShared.filter(isOutside);
     if (hooks.length && i !== parts.length - 1) throw noRule("a shared extra-noun hook on a fence before the last");
     outside.push(...hooks.map((detail) => attempt(detail.key, () => sharedWord(detail, writers), PLACEHOLDER)));
