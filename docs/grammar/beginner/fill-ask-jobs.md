@@ -14,7 +14,7 @@ Page shape read by code:
 - cheat-sheet markers (3): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 Sections named by data:
-- #what-kind: 1 construction home, 13 grammar row cites (src/grammar/)
+- #what-kind: 1 construction home, 14 grammar row cites (src/grammar/)
 - #when: 14 grammar row cites (src/grammar/)
 - #where: 12 grammar row cites (src/grammar/)
 - #whose: 1 rejection, 9 grammar row cites (src/grammar/)
