@@ -731,9 +731,9 @@ set-joins.md#set-joins-with-one-item-or-none,7a86c68419e0,agent,2026-12-27,"Put 
 set-joins.md#set-joins-with-one-item-or-none,96e472c261a2,agent,2026-12-27,"The kind word takes no `-x`, because *any cat* offers the ca"
 social-ties.md#genitive,11ba8fa55ce4,agent,2026-12-27,After a verb or at the start of a full sentence there is no 
 social-ties.md#genitive,1de265ca4017,agent,2026-12-27,In `zodozel om blazozon veruvol.` it follows `zodozel`; move
+social-ties.md#genitive,32f70e51ed29,agent,2027-01-02,"When the items share another word after the join, such as th"
 social-ties.md#genitive,b1156123eed3,agent,2026-12-27,`om` always needs a noun on its left: it belongs to the near
 social-ties.md#genitive,b33ec3c15649,agent,2026-12-30,After the [join word](joins.md#right-close) of a list of nou
-social-ties.md#genitive,f300e6fe469f,agent,2026-12-30,"When the items share another word after the join, such as th"
 social-ties.md#genitive,f3bfd5746448,agent,2026-12-25,`gegunum` after a person is odd in the same way: `zazozon ge
 span-nesting.md#close-forms-complete-editorial-close-all,9636d26ef256,agent,2026-12-30,**`|`** closes every cite and aside still open around it at 
 span-nesting.md#close-forms-complete-editorial-close-all,d150787e15df,agent,2026-12-30,"Each mark is written once, just inside the closing bracket, "
@@ -834,15 +834,16 @@ tag-pronouns.md#naming-with-a-tag,b3451a6f7ffc,agent,2026-12-27,"A role pointer 
 tag-pronouns.md#naming-with-a-tag,cf3c86770d23,agent,2026-12-27,"With no phrase before it, `zwalx` brings in a group as a pla"
 tag-pronouns.md#naming-with-a-tag,ebcafc031626,agent,2026-12-27,A tag with `-r` or `-m` and no assignment earlier in the con
 tag-pronouns.md#tag-pairs,5636e45003ad,agent,2026-12-27,"A pair never names a phrase: to tag two things, tag each one"
+tag-pronouns.md#tag-pairs,d13d3ad6f47a,agent,2027-01-02,"After that, one word brings both back, and one word names wh"
 tone-marks.md#showing-your-tone,22ab92a21040,agent,2026-12-27,"Each mark can appear at most twice in a stack, so `!!!` isn'"
 tone-marks.md#showing-your-tone,81a275c76fec,agent,2026-12-27,Marks written together with no space between them are a stac
 tone-marks.md#showing-your-tone,9aaab695069a,agent,2026-12-30,"Moving a word adds no stress, so `&` is the only way to sing"
 tone-marks.md#showing-your-tone,c8167cb3afa9,agent,2026-12-30,"A mark can go on any word, including an act word, and the ac"
 topic.md#topic,1212ca59172c,agent,2026-12-25,Any [compound](/compounds) works the same way: a hyphenated 
 topic.md#topic,1931a3ca9b9a,agent,2026-12-25,"`/x/` takes the speaker, listener, interlocutors, or people "
-topic.md#topic,8593e8578310,agent,2026-12-30,A topic word takes the same adjectives as any noun (`xodozel
+topic.md#topic,9ad7edb0c4be,agent,2027-01-02,A topic word takes the same adjectives as any noun (`xodozel
 topic.md#topic,d7e8f4bd7109,agent,2026-12-29,"A hook that starts a clause, such as [`ul blarl` *since*](/h"
-topic.md#topic,eb94dcf8882f,agent,2026-12-29,It takes a hook with its `bl-`{data-form=form.roleLetter.ext
+topic.md#topic,d896789d54d3,agent,2027-01-02,It takes a hook with its `bl-` noun too (`xodozel om blazozo
 topic.md#topic-pronoun,179905c822d1,agent,2026-12-30,Only an `/x/` word or a goodbye does.
 topic.md#topic-pronoun,197f5739adc9,agent,2026-12-25,"A thing works as a topic the same way, here with `dalen`:"
 topic.md#topic-pronoun,4406152e292e,agent,2026-12-29,"Adjectives on the topic word describe that same thing, so he"
