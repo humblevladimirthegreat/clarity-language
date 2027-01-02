@@ -12,12 +12,13 @@ const path = require("node:path");
 const { syncBuiltinESMExports } = require("node:module");
 const { fileURLToPath } = require("node:url");
 
+// As they are before the wraps below: what this file looks up itself is no read of the process it watches.
+const { existsSync, readFileSync, statSync } = fs;
 const out = process.env.DOC_READS_OUT;
 const root = process.env.DOC_READS_ROOT;
 if (out && root && !globalThis.__docReadsPatched) {
   globalThis.__docReadsPatched = true;
   const append = fs.appendFileSync;
-  const statSync = fs.statSync;
   const seen = new Set();
 
   // The errors fileURLToPath throws on a URL that names no local file; the fs call it stands for throws the same.
@@ -151,6 +152,7 @@ if (out && root && !globalThis.__docReadsPatched) {
 // With DOC_READS_EVENTS set (a job of a build), also log, one `kind detail` line each, what a read log cannot
 // show and what makes a job's result rest on more than its files (scripts/lib/build-job-cache.ts reads them):
 //   spawn <command> [followed]  a process started; `followed` when it is Node with this preload, so its reads are logged too
+//   loose <script>              a script of the checkout that Node was started on without this preload, so its reads are lost
 //   bundle <file>               an entry point esbuild bundles: esbuild reads that file's imports itself
 //   git <path>                  a read under .git/
 //   tmp <path>                  a read under tmp/
@@ -160,7 +162,6 @@ const eventsFile = process.env.DOC_READS_EVENTS;
 if (eventsFile && root && !globalThis.__docReadsEventsPatched) {
   globalThis.__docReadsEventsPatched = true;
   const append = fs.appendFileSync;
-  const readFile = fs.readFileSync;
   const seen = new Set();
   const preload = __filename;
   const log = (line) => {
@@ -196,11 +197,11 @@ if (eventsFile && root && !globalThis.__docReadsEventsPatched) {
   const isNode = (command) => {
     const base = path.basename(command);
     if (command === process.execPath || base === "node") return true;
-    const full = command.includes("/") ? path.resolve(command) : (process.env.PATH ?? "").split(path.delimiter).map((dir) => path.join(dir, command)).find((p) => fs.existsSync(p));
+    const full = command.includes("/") ? path.resolve(command) : (process.env.PATH ?? "").split(path.delimiter).map((dir) => path.join(dir, command)).find((p) => existsSync(p));
     if (!full) return false;
     let head;
     try {
-      head = readFile(fs.realpathSync(full)).subarray(0, 64).toString();
+      head = readFileSync(fs.realpathSync(full)).subarray(0, 64).toString();
     } catch (error) {
       if (error?.code === "ENOENT" || error?.code === "EISDIR" || error?.code === "EACCES") return false;
       throw error;
@@ -216,6 +217,15 @@ if (eventsFile && root && !globalThis.__docReadsEventsPatched) {
     }
     return { command, shell: false };
   };
+  /** The first argument that names a file of the checkout, from the folder the process starts in: the script Node runs. */
+  const scriptOf = (args, cwd) => {
+    const base = cwd instanceof URL ? fileURLToPath(cwd) : (cwd ?? process.cwd());
+    for (const arg of args) {
+      const r = typeof arg === "string" && !arg.startsWith("-") ? relOf(path.resolve(base, arg)) : null;
+      if (r && !/(^|\/)node_modules\/|^tmp\//.test(r) && statSync(path.join(root, r), { throwIfNoEntry: false })?.isFile()) return r;
+    }
+    return null;
+  };
   const noteSpawn = (command, args, options) => {
     if (typeof command !== "string") return;
     args = Array.isArray(args) ? args : [];
@@ -223,13 +233,16 @@ if (eventsFile && root && !globalThis.__docReadsEventsPatched) {
     const carries = String(env.NODE_OPTIONS ?? "").includes(preload) && env.DOC_READS_EVENTS === eventsFile;
     const { command: run } = program(command, args);
     const name = run.includes("/") ? relOf(run) ?? path.basename(run) : run;
-    log(`spawn ${name}${carries && isNode(run) ? " followed" : ""}`);
+    const node = isNode(run);
+    log(`spawn ${name}${carries && node ? " followed" : ""}`);
+    const script = node && !carries ? scriptOf(args, options?.cwd) : null;
+    if (script) log(`loose ${script}`);
   };
   const cp = require("node:child_process");
   for (const name of ["spawn", "spawnSync", "execFile", "execFileSync", "fork"]) {
     const original = cp[name];
     cp[name] = function patched(command, args, options, ...rest) {
-      if (name === "fork") noteSpawn(process.execPath, [], Array.isArray(args) ? options : args);
+      if (name === "fork") noteSpawn(process.execPath, [String(command)], Array.isArray(args) ? options : args);
       else if (Array.isArray(args)) noteSpawn(command, args, options);
       else noteSpawn(command, [], args);
       return original.call(this, command, args, options, ...rest);

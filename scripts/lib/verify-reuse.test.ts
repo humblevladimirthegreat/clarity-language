@@ -8,7 +8,8 @@ import { LINT_JOBS } from "./changed-scope.ts";
 import { replay } from "./git-replay.ts";
 import { SCENES } from "./git-scenes/verify-reuse.ts";
 import { EPICS_DIR, IDEAS_DIR, PLANS_ACTIVE_DIR, PLANS_ROOT, STORIES_DIR } from "../../.runner/node_modules/story-runner/src/exports/backlog-paths.ts";
-import { LAST_FULL_REL, READER_JOBS, readerPaths, recordFullRun, reusedBaseline, reusedKeys, reuseDecision, unkeyedFailure, type LastFull } from "./verify-reuse.ts";
+import type { JobRecord } from "./build-job-cache.ts";
+import { LAST_FULL_REL, READER_JOBS, readerPaths, recordFullRun, reusedBaseline, reusedKeys, reuseDecision, unkeyedFailure, unlistedReaders, type LastFull } from "./verify-reuse.ts";
 
 const record: LastFull = { saved: "2026-12-01T00:00:00.000Z", head: "0123456789abcdef0123456789abcdef01234567", keys: ["tsc | x"] };
 
@@ -37,6 +38,17 @@ describe("reuseDecision", () => {
 describe("READER_JOBS", () => {
   it("names lint jobs build.mjs runs, under their build labels", () => {
     for (const job of READER_JOBS) assert.ok(LINT_JOBS.some((j) => j.label === job), job);
+  });
+
+  it("holds each job whose record reads the backlog or plan folders, or the build names it", () => {
+    const record = (...reads: string[]): JobRecord => ({ reads, bundles: [], spawns: [], trees: ["./"], git: false, tmp: [], net: [] });
+    const lines = unlistedReaders({
+      "lint anchors": record(`${STORIES_DIR}/s.md`),
+      "lint game": record("docs/meta/wizard-game.md", "docs/"),
+      "lint sidebar": record(`${PLANS_ACTIVE_DIR}/p.md`, `${STORIES_DIR}/`, "docs/grammar/clause.md"),
+    });
+    assert.equal(lines.length, 1);
+    assert.ok(lines[0]!.includes(`READER_JOBS leaves out \`lint sidebar\`, which reads ${STORIES_DIR}/ and 1 more paths`), lines[0]);
   });
 });
 

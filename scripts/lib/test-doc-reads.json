@@ -1272,7 +1272,7 @@
     "tracked": true
   },
   "scripts/lib/doc-reads.test.ts": {
-    "hash": "785741b12bdb",
+    "hash": "1e7f8342b62f",
     "reads": [
       ".runner/project.json",
       "tsconfig.json"
@@ -2218,7 +2218,7 @@
     "tracked": true
   },
   "scripts/lib/run-bundled.test.ts": {
-    "hash": "86ba7283af39",
+    "hash": "cc896d2d7a88",
     "reads": [
       "package.json",
       "scripts/build.mjs",
@@ -2949,7 +2949,7 @@
     "tracked": true
   },
   "scripts/lib/verify-reuse.test.ts": {
-    "hash": "a865ba133cb4",
+    "hash": "c50d16f4b787",
     "reads": [
       ".runner/project.json",
       "package.json",
@@ -9263,7 +9263,7 @@
     "tracked": true
   },
   "src/lint/grammar-literals.test.ts": {
-    "hash": "53d91edf7757",
+    "hash": "af0d1797d696",
     "reads": [
       "package.json",
       "src/grammar/",

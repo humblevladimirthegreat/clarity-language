@@ -27,7 +27,8 @@ import { fileURLToPath } from "node:url";
 import { defineCli } from "../src/define-cli.mjs";
 import { buildFooter, exitNote } from "./lib/build-output.ts";
 import { BUILD_JOBS, guardLimitMb, jobsAtOnce, runBuildJobs, splitParts } from "./lib/build-jobs.ts";
-import { openRecording, planJobs, saveResults } from "./lib/build-job-cache.ts";
+import { lastRecords, openRecording, planJobs, saveResults } from "./lib/build-job-cache.ts";
+import { unlistedReaders } from "./lib/verify-reuse.ts";
 import { fullRunRefusal } from "../.runner/node_modules/story-runner/src/exports/plain.mjs";
 import { guardJob, holdHeavyLock } from "../.runner/node_modules/story-runner/src/exports/plain-locks.mjs";
 import { mtime } from "./lib/run-bundled.mjs";
@@ -231,5 +232,12 @@ if (recording) {
     console.log(line);
   }
   recording.close();
+  // A job that starts to read the backlog or plan folders is listed as one that does, or a change there alone would leave it out.
+  const unlisted = unlistedReaders(lastRecords(root, plan, runs));
+  if (unlisted.length) {
+    const out = `${unlisted.join("\n")}\n`;
+    report("reader jobs", 1, out, "0.0");
+    results.push({ label: "reader jobs", code: 1, out });
+  }
 }
 finish(results.filter((r) => r.code !== 0));

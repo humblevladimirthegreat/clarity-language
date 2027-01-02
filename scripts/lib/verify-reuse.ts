@@ -19,6 +19,7 @@ import { dirname, join } from "node:path";
 import { changedFilesBetween } from "./git-diff.ts";
 import type { GitRun } from "./git-run.ts";
 import { BACKLOG_ROOT, PLANS_ROOT } from "../../.runner/node_modules/story-runner/src/exports/backlog-paths.ts";
+import type { JobRecords } from "./build-job-cache.ts";
 import { fileSharedRecord, readSharedRecord, STORE_GIT, treeInputsKey, VERIFY_STORE } from "./shared-store.ts";
 import type { ErrorKey } from "./verify.ts";
 
@@ -39,11 +40,24 @@ export const REUSABLE_ROOTS = [BACKLOG_ROOT, PLANS_ROOT, "tmp/"] as const;
 /**
  * The repo-wide lint jobs of build.mjs that read the backlog or plan folders, by their build labels: `lint anchors`
  * checks the links in `docs/backlog/` (not `done/`), `lint meta docs`'s `cite-backlog` rule reads every file name
- * in both, `lint workarounds` looks for each marked function in `docs/backlog/`, and `lint ageben marks` walks both with
- * the inputs of a retie (`formsRetieInputs`). A reuse reruns them on the tree as it is and drops the record's keys of
- * these jobs; a scoped check of a {@link backlogOnly} change runs no other lint.
+ * in both, and `lint workarounds` looks for each marked function in `docs/backlog/`. A reuse reruns them on the tree as it
+ * is and drops the record's keys of these jobs; a scoped check of a {@link backlogOnly} change runs no other lint. A build
+ * fails on a job that reads them and is not listed ({@link unlistedReaders}).
  */
-export const READER_JOBS: readonly string[] = ["lint ageben marks", "lint anchors", "lint meta docs", "lint workarounds"];
+export const READER_JOBS: readonly string[] = ["lint anchors", "lint meta docs", "lint workarounds"];
+
+/**
+ * The jobs whose records say they read a file or a folder under the backlog or plan folders and that
+ * {@link READER_JOBS} leaves out, each as the line a build fails with. A glob from a folder above them counts by the
+ * files the job went on to read.
+ */
+export function unlistedReaders(records: JobRecords): string[] {
+  return Object.entries(records).flatMap(([label, { reads }]) => {
+    const [first, ...rest] = READER_JOBS.includes(label) ? [] : readerPaths(reads);
+    if (first === undefined) return [];
+    return [`scripts/lib/verify-reuse.ts: READER_JOBS leaves out \`${label}\`, which reads ${first}${rest.length ? ` and ${rest.length} more paths` : ""} of the backlog and plan folders: have the job read less, or list it, so that a change to those folders alone still runs it`];
+  });
+}
 
 export function outsideReusable(path: string): boolean {
   return !REUSABLE_ROOTS.some((root) => path.startsWith(root));

@@ -16,7 +16,7 @@ import { join } from "node:path";
 import { defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath } from "../src/tmp-paths.js";
-import { normalizeReads, recorded, sourceHash, statedReads, type DocReads } from "./lib/doc-reads.ts";
+import { looseScripts, normalizeReads, readsCover, recorded, sourceHash, statedReads, type DocReads } from "./lib/doc-reads.ts";
 import { changedFiles } from "./lib/git-diff.ts";
 import { git } from "./lib/git-run.ts";
 import { readTree } from "./lib/test-cache.ts";
@@ -27,19 +27,23 @@ import { holdRunTmp } from "./lib/test-tmpdir.ts";
 export const DOC_READS_FILE = join(REPO_ROOT, "scripts", "lib", "test-doc-reads.json");
 const PRELOAD = join(REPO_ROOT, "scripts", "lib", "doc-reads-preload.cjs");
 
-/** Runs one test file alone: each path it read and each script a process of it ran, as logged, and whether it passed. */
-function recordOne(test: string, dir: string): Promise<{ reads: string[]; scripts: string[]; ok: boolean }> {
+/**
+ * Runs one test file alone: each path it read and each script a process of it ran, as logged, each script of the
+ * checkout it started Node on without the preload (`loose`), and whether it passed.
+ */
+function recordOne(test: string, dir: string): Promise<{ reads: string[]; scripts: string[]; loose: string[]; ok: boolean }> {
   const out = join(dir, `${test.replaceAll("/", "__")}.txt`);
   const ran = join(dir, `${test.replaceAll("/", "__")}.scripts.txt`);
-  for (const file of [out, ran]) rmSync(file, { force: true });
+  const events = join(dir, `${test.replaceAll("/", "__")}.events.txt`);
+  for (const file of [out, ran, events]) rmSync(file, { force: true });
   const lines = (file: string): string[] => (existsSync(file) ? readFileSync(file, "utf8").split("\n").filter(Boolean) : []);
   return new Promise((resolve) => {
     const child = spawn(join(REPO_ROOT, "node_modules", ".bin", "tsx"), ["--test", test], {
       cwd: REPO_ROOT,
       stdio: "ignore",
-      env: { ...testEnv(), DOC_READS_OUT: out, DOC_READS_SCRIPTS: ran, DOC_READS_ROOT: REPO_ROOT, NODE_OPTIONS: `${process.env["NODE_OPTIONS"] ?? ""} --require ${PRELOAD}`.trim() },
+      env: { ...testEnv(), DOC_READS_OUT: out, DOC_READS_SCRIPTS: ran, DOC_READS_EVENTS: events, DOC_READS_ROOT: REPO_ROOT, NODE_OPTIONS: `${process.env["NODE_OPTIONS"] ?? ""} --require ${PRELOAD}`.trim() },
     });
-    child.on("close", (code) => resolve({ reads: lines(out), scripts: [...new Set(lines(ran))].sort(), ok: code === 0 }));
+    child.on("close", (code) => resolve({ reads: lines(out), scripts: [...new Set(lines(ran))].sort(), loose: looseScripts(lines(events)), ok: code === 0 }));
   });
 }
 
@@ -126,6 +130,7 @@ async function main(): Promise<void> {
   const dir = tmpPath("scratch", "doc-reads");
   mkdirSync(dir, { recursive: true });
   const failed: string[] = [];
+  const loose: string[] = [];
   let next = 0;
   const worker = async () => {
     while (next < todo.length) {
@@ -137,6 +142,8 @@ async function main(): Promise<void> {
       const scripts = result.scripts.filter((script) => kept(script) && !reads.includes(script));
       map[test] = { hash: hashOf(test), reads, ...(scripts.length ? { scripts } : {}), tracked: true };
       if (!result.ok) failed.push(test);
+      const missed = result.loose.filter((script) => !readsCover(stated.get(test)!, script));
+      if (missed.length) loose.push(`  ${test} starts ${missed.join(", ")} without the recorder, so the record misses what it reads: pass the test's own NODE_OPTIONS and DOC_READS_* on in the env it starts it with, or state the script and its reads on a \`// reads:\` line`);
     }
   };
   await Promise.all(Array.from({ length: Number(flags.jobs) }, worker));
@@ -146,6 +153,7 @@ async function main(): Promise<void> {
   writeFileSync(DOC_READS_FILE, `${JSON.stringify(sorted, null, 2)}\n`);
   const readers = Object.values(sorted).filter((e) => e.reads.length).length;
   console.log(`test-doc-reads: recorded ${todo.length} test file(s); ${readers} of ${Object.keys(sorted).length} read a file they do not import`);
+  for (const line of loose.sort()) console.log(line);
   for (const t of failed.sort()) console.log(`  failed while recording (entry kept): ${t}`);
 }
 

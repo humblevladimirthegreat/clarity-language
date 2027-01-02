@@ -293,6 +293,17 @@ export function saveResults(root: string, plan: JobPlan, runs: ReadonlyMap<strin
   return why;
 }
 
+/** What each job of the plan read when it last ran: in this build, or in the pass kept for one that was skipped. */
+export function lastRecords(root: string, plan: JobPlan, runs: ReadonlyMap<string, JobRun>): JobRecords {
+  const passes = readResults(join(root, RESULTS_FILE)).jobs;
+  const records: Record<string, JobRecord> = {};
+  for (const { label } of plan.jobs) {
+    const record = runs.has(label) ? runs.get(label)!.record : passes[label]?.record;
+    if (record) records[label] = record;
+  }
+  return records;
+}
+
 /**
  * A file outside the tree (ignored, or a cache under tmp/cache/) that the job read and that was written since the plan was
  * made, unless the plan hashed the same content: nothing says what the job read.

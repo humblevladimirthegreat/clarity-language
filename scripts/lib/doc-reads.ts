@@ -47,6 +47,11 @@ export function statedReads(source: string): string[] {
   return [...source.matchAll(/^\/\/ reads: (.+)$/gm)].flatMap((line) => line[1]!.trim().split(/\s+/));
 }
 
+/** The scripts of the checkout a run started Node on without the preload, from its event log (the preload's `loose` lines): what they read is in no record. */
+export function looseScripts(events: readonly string[]): string[] {
+  return events.filter((line) => line.startsWith("loose ")).map((line) => line.slice("loose ".length)).sort();
+}
+
 /** Whether a recorded read list covers the path: the file itself, or a listed directory above it. */
 export function readsCover(reads: readonly string[], path: string): boolean {
   return reads.some((r) => r === path || r === "./" || (r.endsWith("/") && path.startsWith(r)));
