@@ -17,6 +17,7 @@
  * then the denial's, `already(neg(T))`.
  */
 import { ENDING, SERIES } from "../grammar/jobs.generated.js";
+import { lapsed, stageOf } from "./adjective-words.js";
 import { predicateAbility, verbAbility } from "./translate-ability.js";
 import { PHASE_KEYS, over, ownChannel, str } from "./translate-helpers.js";
 import { only } from "./translate-holder.js";
@@ -24,27 +25,16 @@ import { pool as poolClaim } from "./translate-conditions.js";
 import { ruleText, rowRules } from "./translate-rows.js";
 import { claimIds, type Ctx, type Frames, type Literal, type PhaseName, type Why, type Wrap } from "./translate-types.js";
 import type { Head, Translator } from "./translate.js";
-import type { Detail, Frame, Reading } from "./types.js";
+import type { Frame, Reading } from "./types.js";
 import { phraseHookOf } from "./value.js";
 
 export type PhaseWrap = Extract<Wrap, { kind: "phase" }>;
-
-/** A stage's term name by the first part of its word's gloss (`no-longer.for-now` is *no longer*). */
-const STAGES: Readonly<Record<string, PhaseName>> = { already: "already", still: "still", "no-longer": "nolonger", "not-yet": "notyet" };
-
-/** The stage a phase word names, or undefined for a gloss the row does not read. */
-export function stageOf(f: Frame): PhaseName | undefined {
-  return STAGES[(f.values["gloss"] ?? "").split(".")[0]!];
-}
 
 /**
  * Whether a frame is the plain *already* (`havem`), which says no more than its claim does, since what is so has come.
  * After a denied verb it is inside the denial, and *hasn't already walked* (`vowurol vul havem`) is the plain denial.
  */
 export const plainAlready = (f: Frame): boolean => f.key === "overlay:phasal:adverb" && stageOf(f) === "already" && f.values["ending"] === ENDING.abstract && !f.hosted && !f.details?.length;
-
-/** Whether a stage says the claim or adjective under it is not so now: *no longer* and *not yet*. */
-export const lapsed = (stage: PhaseName | undefined): boolean => stage === "nolonger" || stage === "notyet";
 
 /**
  * Row 72: the reading's phase word (`frames.phase`) as a wrap, when it is the reading's one frame (a channel of your
@@ -70,15 +60,6 @@ export function phaseOf(tr: Translator, reading: Reading, frames: Frames): Phase
   if ([...(denied ? [] : [claim.verb]), claim.roles.subject, claim.roles.object, claim.roles.extraNoun, ...claim.predicate, ...inPlace].some((t) => t?.kind === "list")) return bad;
   tr.use(f);
   return { kind: "phase", name };
-}
-
-/**
- * Row 72 on `/w/`: the stage word before an adjective (`wawum guzemel`), when it is the detail's one frame; undefined
- * for any other detail.
- */
-export function detailPhase(d: Detail): PhaseName | undefined {
-  const f = d.frames?.length === 1 ? d.frames[0]! : undefined;
-  return f?.key === "overlay:phasal:nextDescriber" && d.key === "slot:adj" && !f.hosted && !f.inner?.length && !f.content?.length ? stageOf(f) : undefined;
 }
 
 /** Whether a stage asks for nothing beside the claim: *already* in a question, since what is so has come. */

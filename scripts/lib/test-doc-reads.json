@@ -7740,6 +7740,17 @@
     ],
     "tracked": true
   },
+  "src/interpret/adjective-words.test.ts": {
+    "hash": "1c5e8a42b127",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/interpret/ask.test.ts": {
     "hash": "3d69acfb67d8",
     "reads": [
@@ -8315,7 +8326,7 @@
     "tracked": true
   },
   "src/interpret/solve-taught-sentences.test.ts": {
-    "hash": "09208b413eff",
+    "hash": "fd4ee1d55d0c",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8725,7 +8736,7 @@
     "tracked": true
   },
   "src/interpret/translate-phase.test.ts": {
-    "hash": "6a41926b36cb",
+    "hash": "62a0a1712afc",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

@@ -122,7 +122,7 @@ describe("translate: the phase row (row 72, already-still-yet.md#stage-of-change
     assert.deepEqual(leftKeys(ab("zazozon havem vazuvol har.")), ["noRow overlay:phasal:adverb"]);
     assert.deepEqual(leftKeys(ab("zazozon havem vazuvol hal.")), ["noRow overlay:phasal:adverb"]);
     // On `/w/` before a verbless claim's predicate the word would cover the claim, which the `/h/` word says.
-    assert.deepEqual(leftKeys(ab("zazozon wuvum guzemel.")), ["noRow slot:adj"]);
+    assert.deepEqual(leftKeys(ab("zazozon wuvum guzemel.")), ["noRow overlay:phasal:nextDescriber"]);
     assert.deepEqual(leftKeys(ab("zazozon huvum guzemel.")), []);
     assert.deepEqual(leftKeys(ab("zazozon huvum hwuvam vowurol.")), []);
   });

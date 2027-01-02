@@ -25,6 +25,7 @@ import { kinNumber } from "../parse/kin-number.js";
 import { pronounRoot } from "../parse/pronoun-parts.js";
 import { against, boundRange, detailNumber, type End, hedgeOf, howOften, inRange, isNameInstance, isPlural, keptEnds, liesBetween, numberFits, numberRange, phraseHookOf, possibly, sameLiteral, sameNumberKind, termNumber, unclaimed, unsaidEnds, wholeDetails, wordStem, wordValue } from "./value.js";
 import { asMember, claimMemberLists, collective, compoundHeads, contentKind, eventPart, firstPlace, isExistenceVerb, throughAntecedent, pickedMember, universalInstance, unnamedMember, type ListTerm, type StepLexicon } from "./steps.js";
+import { wordsFit } from "./adjective-words.js";
 import { builtFits } from "./built-kind.js";
 import { hookFits, looserDetail, opensHinge } from "./looser.js";
 import { isNumericPrefix, keepsKind } from "./numeric-kind.js";
@@ -245,22 +246,6 @@ export function plainWords(d: Detail): string {
   return isMemberJob("form.vowelSeries", vowel) ? withoutBuiltVowel(words, memberText("form.vowelSeries", vowel)) : raws(words);
 }
 
-/** An adjective graded by `wewem`: it names the scale and claims only the match (relations.md#likeness). */
-const graded = (d: Detail): boolean => d.key === "slot:adj" && !!d.details?.some((x) => x.key === "slot:likeness");
-
-/**
- * The stage a phase word on `/w/` gives its adjective (already-still-yet.md#stage-of-change), by the first part of its
- * gloss: `wawum guzemel` is *still*.
- */
-const stageFrame = (d: Detail): Frame | undefined => d.frames?.find((f) => f.key === "overlay:phasal:nextDescriber");
-const stage = (d: Detail): string | undefined => stageFrame(d)?.values["gloss"]?.split(".")[0];
-
-/**
- * The ability vowel on an adjective (can-and-cant.md#ability): built into it or `oda` on `/w/` before it, which the
- * normal reading gives one frame (`xFamily:ability`).
- */
-const ability = (d: Detail): string | undefined => d.frames?.find((f) => f.key === "xFamily:ability")?.values["stanceVowel"];
-
 /** The sake word on `/ɡ/` that a detail is, with the `bl-` party it may name (`gawethal blalazun`). */
 const sakeWord = (d: Detail): Frame | undefined => d.frames?.find((f) => f.key === "lexReading:sake:adjective");
 
@@ -339,22 +324,13 @@ function detailMatch(query: Detail, target: Detail, state: State, at: string): b
   if (query.hosted?.kind === "blank" && detailNumber(query)) return numberBlank(query, target, state, at);
   if (switchOn(state, "infer") && tryIn(state, () => meetsRange(query, target, state, at))) return true;
   if ((query.key !== target.key || !sameDetailWords(query, target)) && !opensHinge(query, target)) return false;
-  // A plain adjective never fits a graded one: *about as big as a house* does not say *big*.
-  if (graded(target) && !graded(query)) return false;
-  // Nor does a rank among some fit the rank alone (*first in the morning*), or a count's range an end of it (*three to five cats*).
+  // The words before the two adjectives (adjective-words.ts): *about as big as a house* does not say *big*.
+  if (!wordsFit(query, target, state.wrapped.has(query) || state.wrapped.has(target))) return false;
+  // A rank among some does not fit the rank alone (*first in the morning*), or a count's range an end of it (*three to five cats*).
   const count = detailNumber(target);
   if (count && target.hosted && !query.hosted && wordValue(count)?.kind === "rank") return false;
   if (numberRange(target) && !numberRange(query)) return false;
-  // An adjective that is not yet or no longer so does not say the adjective, and a stage asked for is the stage stated.
-  const [asked, stated] = [stage(query), stage(target)];
-  if (asked !== stated && (asked || stated === "not-yet" || stated === "no-longer")) return false;
-  // An end of the settled-to-passing scale is asked for by its ending; the middle `-m` is the best guess of whoever is not sure (knowing.md#when-unsure).
-  const grade = stageFrame(query)?.values["ending"];
-  if (grade !== undefined && grade !== ENDING.abstract && grade !== stageFrame(target)?.values["ending"]) return false;
   if (!sakesFit(query, target, state, at)) return false;
-  // Row 61: what can or can't be so (`wodaxam guzemel`, `guzemexam`) does not say the adjective, nor the plain adjective
-  // what can be; an ability asked for is the ability stated. A verbless claim's wrap states its predicate's.
-  if (ability(query) !== ability(target) && !state.wrapped.has(query) && !state.wrapped.has(target)) return false;
   if (query.hosted && !(target.hosted && sidesFit(query, target) && termMatch(query.hosted, target.hosted, state, `${at}/hosted`))) return false;
   return detailsSubset(query.details ?? [], target.details ?? [], state, at);
 }

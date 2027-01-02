@@ -14,7 +14,8 @@ import { talkRules, duringOf, duringRules, noteHeldHooks } from "./translate-lin
 import { exceptAnchor, markRows } from "./translate-marks.js";
 import { bareCtx, toldApart } from "./translate-members.js";
 import { readingPair } from "./translate-pairs.js";
-import { phaseOf, lapsed, impliedStage } from "./translate-phase.js";
+import { lapsed } from "./adjective-words.js";
+import { phaseOf, impliedStage } from "./translate-phase.js";
 import { hookedClaims, type HookMark } from "./translate-phrase-hooks.js";
 import { askersSakes, motivesOf, sakeAbout, withoutUsual, motiveRow, askersSakeParts } from "./translate-sake.js";
 import { sayNoLonger, sayData, wrapOf, alsoSays, groundsOf, channelFacts } from "./translate-say.js";

@@ -20,6 +20,7 @@
  * Row 105 (sakes.md#personal-possession): on a noun that is not yours the sake word goes on `/w/` right before `goyom`,
  * with the same term ({@link stimulusSake}).
  */
+import { plainSake, sakeBefore } from "./adjective-words.js";
 import { pool } from "./translate-conditions.js";
 import { invariant } from "../assert.js";
 import { carriedOf } from "./reply-record.js";
@@ -45,27 +46,11 @@ import type { Ending } from "../parse/types.js";
 export type NounSake = { detail: Detail; frame: Frame; party?: Term };
 export type SakeClaim = NounSake & { thing: Term };
 
-/** The values a plain sake word carries: no feeling tail (`horizon`, `locus`). */
-const SAKE_VALUES: ReadonlySet<string> = new Set(["root", "pos", "stanceVowel", "ending"]);
-
-/** The values of a plain sake word: its sake, its stance vowel and its ending, with no feeling tail. */
-const plainSake = (f: Frame): boolean => Object.keys(f.values).every((k) => SAKE_VALUES.has(k)) && !!f.values["root"] && !!f.values["stanceVowel"] && !!f.values["ending"];
-
-/** Whether a frame is a plain sake word on `/w/`, with no frame or detail of its own. */
-const plainBefore = (f: Frame): boolean =>
-  f.key === "lexReading:sake" && f.values["pos"] === ROLE.nextDescriber && plainSake(f) && !f.content?.length && !f.hosted && !f.inner?.length && !f.details?.length;
-
-/** The `/w/` sake word right before an adjective (`wodetham gohamul`), the detail's one frame; undefined for any other detail. */
-export function detailSake(d: Detail): Frame | undefined {
-  const f = d.frames?.length === 1 ? d.frames[0]! : undefined;
-  return f && d.key === "slot:adj" && plainBefore(f) ? f : undefined;
-}
-
 /** The `/w/` sake word right before `goyom` *as stimulus* (`wawethal goyom`), on a noun that is not yours, with the party after `goyom`; undefined with none, with two, or for any other detail. */
 export function stimulusSake(d: Detail): NounSake | undefined {
   const own = d.frames?.find((f) => f.key === d.key);
   const [frame, ...more] = d.frames?.filter((f) => f !== own) ?? [];
-  if (d.key !== "overlay:stimulus:adjective" || !own || !frame || more.length || !plainBefore(frame) || frame.party) return undefined;
+  if (d.key !== "overlay:stimulus:adjective" || !own || !frame || more.length || !sakeBefore(frame) || frame.party) return undefined;
   if (own.content?.length || own.hosted || own.inner?.length || own.details?.length) return undefined;
   return { detail: d, frame, ...(own.party && { party: own.party }) };
 }

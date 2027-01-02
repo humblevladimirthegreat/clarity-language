@@ -34,17 +34,19 @@ import { dropAsides } from "./translate-aside.js";
 import { fillStandIns, useCarried } from "./translate-next-sentence.js";
 import { askedWe, isSoft, SOFT_WE_WHY, softWeOf, softWeRows } from "./translate-soft-we.js";
 import { unsolved } from "./solver-form.js";
-import { bareFrames, becauseDenied, claimTerms, detailRange, existenceClaim, fragment, heldBack, hingeDenied, holderId, isEmptyClaim, isOrList, joinOf, looserCounts, mayDenied, name, nounHinge, over, ownChannel, placeOf, plainView, predicatePlace, replaceTerm, SAY_RANK, sayRules, sharedAdjectives, statementAct, str, termDetails, termFrames, undeniedLandmark, unsureVerb, valueTerm, seamVowelOf } from "./translate-helpers.js";
+import { bareFrames, becauseDenied, claimTerms, detailRange, existenceClaim, fragment, heldBack, hingeDenied, holderId, isEmptyClaim, isOrList, joinOf, looserCounts, mayDenied, name, nounHinge, over, ownChannel, placeOf, plainView, predicatePlace, replaceTerm, SAY_RANK, sayRules, sharedAdjectives, statementAct, str, termDetails, termFrames, undeniedLandmark, unsureVerb, valueTerm } from "./translate-helpers.js";
 import { type Range } from "./value.js";
 import { answerAgain, clauseList, excepted, heldHooks, linkedListener, namesException, openlyExcepted, pooled, resumedDetails, talkOf, topicSaid, unreadException, withdrawUnread, withdrawn } from "./translate-links.js";
 import { reportedQuestion, zoneOf } from "./translate-say.js";
 import { filledHeads, filledRules, viewClashes, viewWrap, type RuleFill } from "./translate-rows.js";
-import { detailSake, loneSakeOf, loneSakeRow, nounSakeOf, prescriptionOf, prescriptionRow, propertySakes, sakeBesideVerb, sakeOf, sakeParts, sakeRow, stimulusSake } from "./translate-sake.js";
+import { loneSakeOf, loneSakeRow, nounSakeOf, prescriptionOf, prescriptionRow, sakeBesideVerb, sakeOf, sakeParts, sakeRow, stimulusSake } from "./translate-sake.js";
 import { bidOf, bidRow, openingBidRow, openingBids } from "./translate-bid.js";
 import { although } from "./translate-although.js";
 import { soResult } from "./translate-result.js";
 import { thing } from "./read-context.js";
-import { ABILITY_TITLE, abilityDetail, abilitySection, abilityTermFrame, detailAbility, predicateAbility, unnamedAct } from "./translate-ability.js";
+import { adjectiveWord } from "./adjective-words.js";
+import { readsWord, wordText } from "./translate-adjective.js";
+import { ABILITY_TITLE, abilitySection, abilityTermFrame, predicateAbility, unnamedAct } from "./translate-ability.js";
 import { formerBarOf } from "./translate-climate.js";
 import { bareClaimsOf, marginRows } from "./translate-margin.js";
 import { type ClosedVerb, closedDenial, closedVerbs, everyone, turnPerson } from "./translate-closed.js";
@@ -53,12 +55,12 @@ import { type Filler, fillers, nobody, noteFiller, onlyFiller, shutOut, unnamed,
 import { answerBeside, answeredTurns, withDoer } from "./translate-answers.js";
 import { personTerms } from "./read-reply.js";
 import { deniedMemberRows, likenessPairs, memberClaimRows, memberClaimsOf, memberRows, ofOneAlone, relatesMembers, toldEach, toldRows } from "./translate-members.js";
-import { gradeOf, POSSIBLE, timeRules } from "./translate-marks.js";
+import { POSSIBLE, timeRules } from "./translate-marks.js";
 import { bringsClaims, type HookedClaim } from "./translate-phrase-hooks.js";
 import { recastHeads, recastListed } from "./translate-recast.js";
 import { reciprocalOf, reciprocalRows } from "./translate-reciprocal.js";
 import { UNDER_WAY_TITLE, underWaySection } from "./translate-under-way.js";
-import { detailPhase, plainAlready, STAGE_TITLE, stageRows, stageSection } from "./translate-phase.js";
+import { plainAlready, STAGE_TITLE, stageRows, stageSection } from "./translate-phase.js";
 import { contentText, NoRow, saidTerm, sentenceTerm } from "./translate-speech-acts.js";
 import { detailKind, noteKind, rootName, shutOutCounts, thingKind } from "./translate-numeric.js";
 import { plainVerb } from "./built-kind.js";
@@ -681,21 +683,16 @@ export class Translator {
     // A hook that brings claims of its own is written by them (row 99): as a detail of the claim it says nothing of its B.
     if (!bringsClaims(detail)) this.wrote.add(detail);
     const number = detailNumber(detail);
-    // Row 61: the vowel on the adjective, or `oda` on `/w/` before it, grades it, `able(V, Adj)`, by its plain word
-    // (`dogozel guzemexal` and `dogozel wodaxal guzemel` write `able(open, "guzemel")`).
+    // By its plain word: `dogozel guzemexal` and `dogozel wodaxal guzemel` both write `able(open, "guzemel")`.
     const plain = number ? this.value(number) : (detailKind(this, detail) ?? str(plainWords(detail)));
-    const able = detailAbility(detail);
-    // Row 72: a phase word on `/w/` grades it the same way, `still(Adj)`.
-    const stage = detailPhase(detail);
-    // A frame of the detail's own word (a sake word on `/ɡ/`) is written with the word, and a sake word on `/w/` before
-    // it as a mark beside the claim (translate-marks.ts). Any other (`blugorum womam grugel`,
-    // *maybe three hours*) takes something back, and has no row.
+    const word = adjectiveWord(detail);
+    // A frame of the detail's own word (a sake word on `/ɡ/`) is written with the word, and a word right before it as its
+    // entry says (adjective-words.ts). Any other (`blugorum womam grugel`, *maybe three hours*) has no row.
     for (const f of detail.frames ?? []) {
-      if (!able && !stage && !detailSake(detail) && !stimulusSake(detail) && !f.words.every((w) => detail.words.includes(w))) throw new NoRow({ construction: f.construction, key: f.key, reason: "noRow" });
+      if (!word && !stimulusSake(detail) && !f.words.every((w) => detail.words.includes(w))) throw new NoRow({ construction: f.construction, key: f.key, reason: "noRow" });
       this.wrote.add(f);
     }
-    const staged = stage && wrapText({ kind: "phase", name: stage }, plain);
-    const words = able ? wrapText({ kind: "ability", vowel: seamVowelOf(able, "stanceVowel")! }, plain) : staged ? (gradeOf(detail.frames![0]!, staged) ?? staged) : plain;
+    const words = wordText(word, plain);
     // A sake word on a noun is about one person's stake, and on `/ɡ/` about their noun, so its detail names both (rows 109 and 110).
     const sake = sakeParts(this, detail, ctx);
     const hosted = detail.hosted ? this.term(detail.hosted, `${detail.kind}`, { ...ctx, asserted: false }) : sake?.who;
@@ -868,13 +865,12 @@ export class Translator {
     const terms = claimTerms(reading.claim);
     for (const t of terms) {
       // R4c-3 (D7): `ue` with a verb denies each listed item, as `u` does.
-      // Row 61: the ability vowel in the verb, and on an adjective (also a verbless claim's one predicate word), where
-      // the normal reading puts `oda` on `/w/` too. Row 69: FORMER as the bar.
-      // Row 72: a phase word on `/w/` before an adjective of a role's noun; on a predicate's it would cover the claim.
-      // Row 100: a sake word there, on either. Rows 109 and 110: a sake word on `/ɡ/` or before `goyom`, on a noun beside a verb.
+      // Row 61: the ability vowel in the verb. Row 69: FORMER as the bar.
+      // A word right before an adjective, where its entry reads it (adjective-words.ts). Rows 109 and 110: a sake word on
+      // `/ɡ/` or before `goyom`, on a noun beside a verb.
       for (const f of termFrames(t)) if (!(t.kind === "list" && (f.key === "joinSeries:not" || (f.key === "joinSeries:anythingBut" && reading.claim.verb))) && !abilityTermFrame(reading, t, f, own) && f !== formerBarOf(reading.claim)) return { construction: f.construction, key: f.key, reason: "noRow" };
-      for (const d of termDetails(t)) if ((d.frames?.length && !abilityDetail(reading.claim, t, d, own) && !(t.kind === "thing" && !reading.claim.predicate.includes(t) && detailPhase(d)) && !(own && detailSake(d) && propertySakes(reading)) && !sakeBesideVerb(reading.claim, t, d)) || (d.content?.length && d !== verbContent(reading.claim))) {
-        const { construction, key } = detailAbility(d) ?? d;
+      for (const d of termDetails(t)) if ((d.frames?.length && !readsWord(reading, t, d, own) && !sakeBesideVerb(reading.claim, t, d)) || (d.content?.length && d !== verbContent(reading.claim))) {
+        const { construction, key } = adjectiveWord(d)?.frame ?? d;
         return { construction, key, reason: "noRow" };
       }
     }
