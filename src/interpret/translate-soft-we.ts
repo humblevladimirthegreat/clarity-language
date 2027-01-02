@@ -10,6 +10,7 @@
  * In a question the listener is asked about both of you, so the asked sentence reads the word as `zayan`, and it is
  * denied where the act is denied of the speaker alone ({@link askedWe}).
  */
+import { ELSE } from "./translate-closed.js";
 import { bareFrames, claimTerms, replaceTerm } from "./translate-helpers.js";
 import { saidTerm } from "./translate-speech-acts.js";
 import type { Ctx, Frames, Why } from "./translate-types.js";
@@ -40,15 +41,22 @@ export function softWeOf(tr: Translator, reading: Reading, claim: Claim, frames:
   return we;
 }
 
-/** An asked soft *we*: we do not both do it where I do not, `holds(neg(T)) :- holds(neg(T[I]))`, beside the question whatever it asks. */
+/**
+ * An asked soft *we*, beside the question whatever it asks: we do not both do it where I do not,
+ * `holds(neg(T)) :- holds(neg(T[I]))`, and we do where I do and so does whoever the log does not name
+ * ({@link ELSE}), as after *everyone but Azozon walks*.
+ */
 export function askedWe(tr: Translator, reading: Reading, claim: Claim, heads: readonly Head[], ctx: Ctx): void {
   const we = claimTerms(claim).find(isSoft);
   if (!we || reading.id !== tr.options.asked || ctx.wrap) return;
   const me = meOf(we);
-  const mine: Ctx = { ...ctx, asserted: false, subst: new Map([...ctx.subst, [we, { text: tr.turnPerson(me, "speaker", tr.people.get(we) ?? reading.id), term: me }]]) };
+  const as = (who: { text: string; term?: Term }): Ctx => ({ ...ctx, asserted: false, subst: new Map([...ctx.subst, [we, who]]) });
+  const mine = as({ text: tr.turnPerson(me, "speaker", tr.people.get(we) ?? reading.id), term: me });
   for (const h of heads) {
-    const denied = `neg(${tr.claim(h.claim, mine)})`;
+    const own = tr.claim(h.claim, mine);
+    const denied = `neg(${own})`;
     tr.witness(ctx, `neg(${h.text})`, "holds", [{ atom: `holds(${denied})`, premise: denied }]);
+    tr.witness(ctx, h.text, "holds", [own, tr.claim(h.claim, as({ text: ELSE }))].map((premise) => ({ atom: `holds(${premise})`, premise })));
   }
 }
 

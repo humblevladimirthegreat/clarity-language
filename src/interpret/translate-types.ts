@@ -277,9 +277,10 @@ export type HingeSet = { list: Term; kind: string | undefined; word: LexWord | u
  * R4b-16, R4b-17: a hinge on a closed universal, whose slots `c(Id, M)` / `o(Id, M)` are built per stated member M, and
  * over two sets `c(Id, M, N)` / `o(Id, M, N)` per pair a claim names. `bound`: the condition's words that name a member,
  * each with its set. `items`: the condition's *and* list, item by item (row 98), and `listTerms` its lists' terms, with
- * `X` (and `Y`). `template`: its claimed term, `member`: a member's, with `X` (and `Y`).
+ * `X` (and `Y`). `template`: its claimed term, `member`: a member's, with `X` (and `Y`). `defines`: on a definition, the
+ * kind the lexicon files its fence under, so that it runs over whoever the log names too.
  */
-export type EveryHinge = { reading: Reading; condSite: Reading; ctx: Ctx; cond: Claim; bound: ReadonlyMap<Term, HingeSet>; items?: ConditionItems | undefined; listTerms: ReadonlyMap<Term, { text: string }>; out: Claim; sets: readonly HingeSet[]; member: string; template: string; conditional: Omit<Conditional, "id"> };
+export type EveryHinge = { reading: Reading; condSite: Reading; ctx: Ctx; cond: Claim; bound: ReadonlyMap<Term, HingeSet>; items?: ConditionItems | undefined; listTerms: ReadonlyMap<Term, { text: string }>; out: Claim; sets: readonly HingeSet[]; member: string; template: string; conditional: Omit<Conditional, "id">; defines?: string };
 export type Why = { construction: string; key?: string | undefined; reason: string };
 /**
  * Where MAY sits against a hinge: over it (a gate), under it (the outcome), right before *because* or *although* (only

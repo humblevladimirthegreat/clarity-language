@@ -39,7 +39,7 @@ describe("translate: soft *we* (row 95, collectives.md#addressing-several-people
   });
 
   it("asked, is so where everyone does it, and not where I do not", async () => {
-    for (const [said, right] of [[ab("zual vowurol."), "yes"], [ab("zal vowurol."), "no"], [ab("zuwen vowurol vul."), "no"], [ab("zazozon zal vowurol."), "no"], [ab("zuwen vowurol."), "unknown"], [ab("zayam vowurol."), "unknown"]] as const) assert.equal(await ask(said, ab("zayam vowurol.")), right, said);
+    for (const [said, right] of [[ab("zual vowurol."), "yes"], [ab("zal vowurol."), "no"], [ab("zuwen vowurol vul."), "no"], [ab("zazozon zal vowurol."), "no"], [ab("zuwen vowurol."), "unknown"], [ab("zayam vowurol."), "unknown"], [ab("zazozon zalazun zal vowurol vul."), "yes"], [ab("zazozon zalazun zam vowurol vul."), "unknown"], [ab("zazozon zuwen zal vowurol vul."), "no"]] as const) assert.equal(await ask(said, ab("zayam vowurol.")), right, said);
     assert.equal(await ask(ab("zayam vowurol."), ab("zazozon zal vowurol.")), "no");
     assert.equal(await ask(ab("zayam vowurol."), ab("zahelan zal vowurol.")), "unknown");
   });

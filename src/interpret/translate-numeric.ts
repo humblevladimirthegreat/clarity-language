@@ -21,9 +21,10 @@ import { BUILT_PARTS, type BuiltValues, labelReach, roleAbility } from "./built-
 import { isNumericPrefix, keepsKind, type NumericValues } from "./numeric-kind.js";
 import { sensedRoot } from "./sense.js";
 import { ENDING, SERIES } from "../grammar/jobs.generated.js";
+import { collective, throughAntecedent } from "./steps.js";
 import { pool as poolClaim } from "./translate-conditions.js";
-import { detailRange, name, replaceTerm, stemTerm, str } from "./translate-helpers.js";
-import type { Translator } from "./translate.js";
+import { claimTerms, detailRange, name, replaceTerm, stemTerm, str } from "./translate-helpers.js";
+import type { Translator, UniversalTemplate } from "./translate.js";
 import type { Detail, Term } from "./types.js";
 import { detailNumber, inRange, isPlural, wordValue } from "./value.js";
 
@@ -111,28 +112,55 @@ function countsOver(t: Term, most: number): boolean {
   });
 }
 
+/** Whether a thing that is no more than `most` is as many: by its number, or, where there is one at most, with none said. */
+const countsAll = (t: Term, most: number): boolean =>
+  countsOver(t, most - 1) || (most === 1 && t.kind === "thing" && !isPlural(t) && !t.details.some((d) => detailRange(d) || detailNumber(d)));
+
+/**
+ * The set `of` is the members of the closed list of `t`, so what the log claims of it, it claims of each of them, but an
+ * act done together (`-x`), which is the set's: `holds(C[M]) :- holds(C[G]), holds(T[G]), on(Id).`, T the list's claim.
+ * A list of who does an act is of people, so a set of anything else (*two dogs walk*) gives them no more than the act.
+ */
+function sameSet(tr: Translator, t: UniversalTemplate, of: { text: string; term: Term; claim: string }): void {
+  const { list } = t;
+  if (list.kind !== "list") return;
+  const people = of.claim.startsWith("isa(") || (of.term.kind === "thing" && tr.options.lexicon?.published.get(of.term.root)?.kind === "person");
+  const out: string[] = [];
+  const one = { atom: `holds(${tr.w(t.ctx, of.claim)})`, premise: tr.w(t.ctx, of.claim) };
+  for (const [text, { reading, claim }] of [...tr.terms]) {
+    const own = text === of.claim;
+    const named = claimTerms(claim, false).filter((u) => throughAntecedent(u) === of.term);
+    if (!named.length || collective(claim) || /\bjoint\b/.test(text) || (own ? list.values["series"] === SERIES.and : t.ctx.wrap || !people)) continue;
+    list.members.forEach((m, i) => {
+      const said = text.split(of.text).join(t.leftovers![i]!);
+      tr.rule({ ...t.ctx, out }, tr.w(t.ctx, said), own ? [one] : [{ atom: `holds(${text})`, premise: text }, one]);
+      poolClaim(tr, tr.byId.get(reading)!, said, named.reduce((c, u) => replaceTerm(c, u, m), claim), 1);
+    });
+  }
+  tr.lines.push(...out);
+}
+
 /**
  * A set of more than a closed list lets in, shut out (joins.md#join-endings): *just Azozon walks* and *two police walk*
  * clash, whoever the police are, and *exactly one of Azozon and Alazun, and nobody else* lets in one. A list with a word
- * for a group in it (`-x`) names no number of people. A set of as many as an *and/or* list names is all of them: *Azozon
- * and/or Alazun walks, and nobody else* and *two police walk* say that both do.
+ * for a group in it (`-x`) names no number of people. A set of as many as the list names is all of them, unless the list
+ * is of just one of its items: *Azozon and/or Alazun walks, and nobody else* and *two police walk* say that both walk
+ * and that both are police.
  */
 export function shutOutCounts(tr: Translator): void {
   for (const t of tr.templates) {
     const { list } = t;
     if (!t.named || t.sign > 0 || list.kind !== "list" || list.values["ending"] !== ENDING.concrete) continue;
     if (list.members.some((m) => m.kind !== "thing" || isPlural(m))) continue;
-    const most = list.values["series"] === SERIES.orExactlyOne ? 1 : new Set(t.leftovers).size;
+    const pick = list.values["series"] === SERIES.orExactlyOne;
+    const most = pick ? 1 : new Set(t.leftovers).size;
     for (const [text, term] of [...tr.individuals]) {
       const over = countsOver(term, most);
-      if (!text.startsWith("nm(") || !(over || (list.values["series"] === SERIES.andOr && countsOver(term, most - 1)))) continue;
+      if (!text.startsWith("nm(") || !(over || (!pick && countsAll(term, most)))) continue;
       const out: string[] = [];
-      const of = (who: { text: string; term: Term }): string => tr.claim(t.claim, { ...t.ctx, subst: new Map(t.ctx.subst).set(list, who), asserted: false });
-      const claim = of({ text, term });
+      const claim = tr.claim(t.claim, { ...t.ctx, subst: new Map(t.ctx.subst).set(list, { text, term }), asserted: false });
       if (!over) {
-        const premise = tr.w(t.ctx, claim);
-        list.members.forEach((m, i) => tr.rule({ ...t.ctx, out }, tr.w(t.ctx, of({ text: t.leftovers![i]!, term: m })), [{ atom: `holds(${premise})`, premise }]));
-        tr.lines.push(...out);
+        sameSet(tr, t, { text, term, claim });
         continue;
       }
       tr.rule({ ...t.ctx, out }, tr.w(t.ctx, `neg(${claim})`), []);

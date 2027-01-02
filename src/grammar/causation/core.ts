@@ -221,7 +221,7 @@ export const grammar: GrammarFile = {
           title: "Iff",
           keys: "as row 5 (`thewum`)",
           anchors: "`causation.md#only-if`",
-          program: "`holds(iff(c(Id), o(Id))) :- on(Id).` and the rules of rows 5 and 6 with `holds(iff(c(Id), o(Id)))` in their body; a definition (*a person is a K if and only if they do P*, K a kind the lexicon files under *person*) writes row 8's rule for K too",
+          program: "`holds(iff(c(Id), o(Id))) :- on(Id).` and the rules of rows 5 and 6 with `holds(iff(c(Id), o(Id)))` in their body; a definition (*a person is a K if and only if they do P*, K a kind the lexicon files under *person*) writes row 8's rule for K too, and row 22's over `member(c(Id), X, N)`, whoever the log names but one it puts in a kind of another sort",
         },
       },
       truth: [

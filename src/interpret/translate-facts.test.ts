@@ -117,6 +117,18 @@ describe("translate: a definition gives the general claim (usually-vs-must.md#ho
     });
   });
 
+  it("whoever has the property is of the kind, and whoever is not of it has not, stated a person or not", async () => {
+    const define = ab("zual geyel gebayol thewum blarl zeyer vozuyel.");
+    const [sings, police] = [ab("zahelan vozuyel."), ab("zahelan gebayol.")];
+    for (const list of [ab("zazozon zalazun zal gebayol."), ab("zazozon zalazun zael gebayol."), ab("zazozon zalazun zel gebayol.")]) for (const said of [`${list} ${define}`, `${define} ${list}`]) await check(said, { [sings]: "no", [police]: "no" });
+    await check(`${sings} ${define}`, { [police]: "yes", [ab("zazozon gebayol.")]: "unknown" });
+    await check(`${ab("zahelan vowurol.")} ${define}`, { [police]: "unknown" });
+    // A cat called Ahelan is no person, and a dog may sing; sleepy is no kind.
+    await check(`${ab("zahelan gogozel. zazozon zalazun zal gebayol.")} ${define}`, { [sings]: "unknown" });
+    await check(`${ab("zodozel vozuyel.")} ${define}`, { [ab("zodozer gebayol.")]: "unknown" });
+    await check(`${ab("zahelan guzemel.")} ${sings} ${define}`, { [police]: "yes" });
+  });
+
   it("*if* alone does not, nor a quality or a kind that others than the fence's may be", async () => {
     await check(ab("zual geyel gebayol thohem blarl zeyer vozuyel."), { [ab("zual gebayol vozuyel.")]: "unknown" });
     await check(ab("zual geyel guzemel thewum blarl zeyer vozuyel."), { [ab("zual guzemel vozuyel.")]: "unknown" });

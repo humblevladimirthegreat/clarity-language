@@ -85,6 +85,19 @@ describe("translate: a recast resume (rows 82 and 83, resume-sense.md#resuming-i
     assert.equal(await ask([ab("zazozon vowurol. zalazun zal gowurol.")], ab("zazozon vowurol.")), "yes");
   });
 
+  it("row 83: of an *or* list each item's act goes with that item (joins.md#join-endings)", async () => {
+    const cases: [string, Record<string, string>][] = [
+      [ab("zazozon vowurol. zalazun zahelan zel gowuror."), { [ab("zazozon vowurol.")]: "both", [ab("zalazun vowurol.")]: "unknown", [ab("zalon vowurol.")]: "no" }],
+      [ab("zazozon vowurol. zalazun zahelan zael gowuror."), { [ab("zazozon vowurol.")]: "both" }],
+      [ab("zazozon vowurol. zalazun zahelan zaem gowuror."), { [ab("zazozon vowurol.")]: "yes", [ab("zalazun vowurol.")]: "unknown", [ab("zalon vowurol.")]: "unknown" }],
+      [ab("zazozon vowurol. zalazun zahelan zaem gowuror. zahelan vowurol vul."), { [ab("zalazun vowurol.")]: "yes" }],
+      // Just one of the two does it, so Alazun doesn't.
+      [ab("zazozon vowurol. zazozon zalazun zel gowuror."), { [ab("zazozon vowurol.")]: "yes", [ab("zalazun vowurol.")]: "no" }],
+      [ab("zazozon vowurol. zalazun vowurol. zazozon zalazun zael gowuror."), { [ab("zazozon vowurol.")]: "yes" }],
+    ];
+    for (const [said, answers] of cases) for (const [asked, right] of Object.entries(answers)) assert.equal(await ask([said], asked), right, `${said} ? ${asked}`);
+  });
+
   it("a same-role resume is neither", () => {
     const t = tr(ab("zazozon vehohel. zalazun vehoher."));
     assert.deepEqual([...heads(t.program, "involving"), ...heads(t.program, "sameevent")], []);

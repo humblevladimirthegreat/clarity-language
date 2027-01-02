@@ -110,6 +110,22 @@ describe("a closed list shuts out everyone it does not name", () => {
     await check([ab("zebayolx gradol vozuyel."), ab("zazozon zalazun zael vowurol.")], { [ab("zazozon vowurol.")]: "unknown" });
   });
 
+  it("so what the log says of a set of as many as a closed list names, it says of each (joins.md#join-endings)", async () => {
+    const two = ab("zebayolx gradol vowurol.");
+    const [A, B, C] = [ab("zazozon vowurol."), ab("zalazun vowurol."), ab("zahelan vowurol.")];
+    for (const list of [ab("zazozon zalazun zal gebayol."), ab("zazozon zalazun zael gebayol.")]) for (const said of [[list, two], [two, list]]) await check(said, { [A]: "yes", [B]: "yes", [C]: "unknown" });
+    await check([ab("zazozon zalazun zael gebayol."), two, ab("zebayorx vehohel.")], { [ab("zazozon vehohel.")]: "yes" });
+    await check([ab("zazozon zalazun zael gebayol."), ab("zahelan debayolx gradol vayebel.")], { [ab("zahelan dalazun vayebel.")]: "yes" });
+    await check([ab("zazozon zal gebayol."), ab("zebayol vowurol.")], { [A]: "yes", [B]: "unknown" });
+    // One of two, a list that may go on, more names than the set, and one act together.
+    for (const said of [[ab("zazozon zalazun zal gebayol."), ab("zebayol vowurol.")], [ab("zazozon zalazun zam gebayol."), two], [ab("zazozon zalazun zahelan zael gebayol."), two], [ab("zazozon zalazun zal gebayol."), ab("zebayolx gradol vowurolx.")]]) await check(said, { [A]: "unknown" });
+    // Who does an act is of people: two police who walk are the two, and two dogs are not.
+    for (const [said, asked, right] of [[two, ab("zazozon gebayol."), "yes"], [ab("zodozelx gradol vowurol."), ab("zazozon godozel."), "unknown"]] as const) {
+      const log = read(ab("zazozon zalazun zael vowurol."), said);
+      assert.equal((await follows(log, readText(asked, tables)[0]!, { lexicon: tables })).verdict, right, said);
+    }
+  });
+
   it("in each clause of a *because*, which claims both (because-and-iff.md#choosing-a-hinge)", async () => {
     await check([ab("zazozon vowurol thahum blarl zalazun zal vozuyel.")], { [ab("zazozon vozuyel.")]: "no", [ab("zalazun vozuyel.")]: "yes", [ab("zalazun vowurol.")]: "unknown" });
     await check([ab("zazozon zalazun zael vowurol thahum blarl zahelan vozuyel.")], { [ab("zalon vowurol.")]: "no", [ab("zazozon vowurol.")]: "unknown", [ab("zahelan vowurol.")]: "no" });
