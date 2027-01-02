@@ -35,7 +35,7 @@ import { listWriters } from "./terms-list.js";
 import { unpickedPieces } from "./unpicked.js";
 import { relationWord } from "./details-likeness.js";
 import { withoutLifted } from "./terms-range.js";
-import { afterNounSpan, degreeSpan } from "./details-g-span.js";
+import { afterNounSpan, degreeSpan, degreeSpanFrame, isDegreeSpanFrame } from "./details-g-span.js";
 import { degreeLabel } from "../parse/morph-gloss-tables.js";
 import { spanVerb } from "./terms-literal.js";
 import { besideHost, hostSide } from "./rows.js";
@@ -277,7 +277,11 @@ export function plainWord(detail: MeaningDetail, pos: LeafFront, root: string | 
   // A hosted party (social-ties.md: `gegunum blazozon`, viewpoint.md: `hoduhol bledalol`) is the `bl-` word after it.
   if (detail.content) throw noRule(`${detail.key} with a hosted word or frame`);
   const restrictors = (detail.frames ?? []).filter((frame) => frame.key === "lexReading:restrictor:nextDescriber");
-  const moods = (detail.frames ?? []).filter((frame) => !restrictors.includes(frame) && !tones.includes(frame)).flatMap((frame) => unpickedPieces(frame, (own) => moodWord(own, tables, style)));
+  // A cite or a loan word on `/w/` (spans.md#pos) sits where a degree word does; the view holds it apart from the word's
+  // other `/w/` words, so its place among them is not known.
+  const spans = (detail.frames ?? []).filter(isDegreeSpanFrame);
+  if (spans.length && (detail.details?.length || detail.frames!.length > spans.length + tones.length)) throw noRule(`${detail.key} with a /w/ cite or loan word and another word before it`);
+  const moods = (detail.frames ?? []).filter((frame) => !restrictors.includes(frame) && !tones.includes(frame) && !spans.includes(frame)).flatMap((frame) => unpickedPieces(frame, (own) => moodWord(own, tables, style)));
   if (moods.length && (pos !== ROLE.adjective || detail.details?.length || restrictors.length)) throw noRule(`${detail.key} with a mood word that is not alone before a /ɡ/ word`);
   // An as-of pair on the adjective (as-of.md#as-of: `wenam b_#22,7 gamahum`), right before it, its time in `/b/`; or a
   // likeness pair (relations.md#likeness: `wewem blohahal gelazem`), its model a `bl-` word.
@@ -290,7 +294,7 @@ export function plainWord(detail: MeaningDetail, pos: LeafFront, root: string | 
   });
   // A `/w/` restrictor's occasions are the adjective's own `/w/` words, which the restrictor writes right before it.
   const occasions = new Set(restrictors.flatMap((frame) => frame.occasions ?? []));
-  const degrees = (detail.details ?? []).filter((d) => !asOf.includes(d) && !occasions.has(d)).map((d) => degreeLeaf(d, detail.key, tables, style));
+  const degrees = [...spans.map((frame) => degreeSpanFrame(frame, tables)), ...(detail.details ?? []).filter((d) => !asOf.includes(d) && !occasions.has(d)).map((d) => degreeLeaf(d, detail.key, tables, style))];
   // A built word (built.ts) is its front and its stem, which the reader records as `root`, parts joined at `x`.
   const built = detail.values["built"];
   // A hook prefix on a listed hook compound (hook-compounds.md#hook-compounds) labels its stem, the root and its hook,
@@ -338,8 +342,8 @@ function lateralWord(detail: MeaningDetail, pos: LeafFront, root: string, tables
 /**
  * One degree word of `on` as its `/w/` leaf: a number (special-values.md: `wruwul gonumul`) as the number's leaf on `/w/`,
  * the asked number on -r (digitless-exponents.md#how-many: `wrar`) hosting a blank as a count's blank does; a numeric
- * prefix (numeric-derivation.md) from its stem; an aside on `/w/` (spans.md#pos: `w(zazozon vezuyol) gerulol`) as the
- * `/w/` word it stands for (details-g-span.ts); else the plain `/w/` word.
+ * prefix (numeric-derivation.md) from its stem; a span on `/w/` (spans.md#pos: `w(zazozon vezuyol) gerulol`,
+ * `w[azozon] wal guzemel`) as the `/w/` word it stands for (details-g-span.ts); else the plain `/w/` word.
  */
 export function degreeLeaf(d: MeaningDetail, on: string, tables: ClassifyTables, style: ListStyle = STANDALONE): string {
   if (d.key === "lexReading:number" && (!d.hosted || d.hosted.kind === "blank")) return refront(numberDetailLeaf(d), ROLE.nextDescriber);

@@ -3,12 +3,12 @@
  * vowurol.`, `zodozel g<rouge> vowurol.`): one with no `side` (a span before its noun has `side` `gl`), written among
  * the noun's adjectives as the `/ɡ/` word it stands for: an aside as `g-ASIDE[…]`, its sentence a reading of its own,
  * and a loan word by its payload (`g-OPAQUE["rouge"]`); one before its noun (`gl(gerulol) zodozel`, `side` `gl`) the same
- * under `gl`, before the noun's head (terms-thing.ts).
+ * under `gl`, before the noun's head (terms-thing.ts). A `/w/` span, before the word it is on, is written here too.
  */
 import type { ClassifyTables } from "../parse/classify.js";
 import { claimGloss } from "./claim.js";
 import { Unrealized } from "./gaps.js";
-import type { MeaningDetail } from "./meaning.js";
+import type { MeaningDetail, MeaningFrame } from "./meaning.js";
 import { payloadGloss } from "./terms-literal.js";
 import { ROLE } from "../grammar/jobs.generated.js";
 import { frontText, frontLeaf, LEFT_BOUND, type LeafFront } from "../forms/leaf-front.js";
@@ -47,12 +47,27 @@ function asideGloss(detail: MeaningDetail, pos: LeafFront, tables: ClassifyTable
   return frontLeaf(pos, `ASIDE[${claimGloss(content, tables)}]`);
 }
 
+/** Whether a detail or frame is a span on `/w/`. */
+const isDegreeSpan = (view: MeaningDetail | MeaningFrame): boolean => view.key === "unit:writingSpan" && view.values["pos"] === ROLE.nextDescriber && view.values["side"] === undefined;
+
 /**
- * A `/w/` aside among an adjective's degree words (spans.md: `zodozel w(zazozon vezuyol) gerulol`,
- * `[w-ASIDE[z-Azozon | v-tell] | g-red]`), or `undefined` when `detail` is not one.
+ * A `/w/` span among an adjective's degree words, or `undefined` when `detail` is not one: an aside (spans.md:
+ * `zodozel w(zazozon vezuyol) gerulol`, `[w-ASIDE[z-Azozon | v-tell] | g-red]`), or a cite or a loan word that is a
+ * restrictor's occasion (restrictors.md#on-the-following-adjective-w: `w[azozon] wal guzemel`), by its payload.
  */
 export function degreeSpan(detail: MeaningDetail, tables: ClassifyTables): string | undefined {
-  if (detail.key !== "unit:writingSpan" || detail.values["pos"] !== ROLE.nextDescriber || detail.values["side"] !== undefined || detail.kind !== "aside") return undefined;
+  if (!isDegreeSpan(detail)) return undefined;
   if (detail.details?.length) throw new Unrealized("noRule", "a /w/ span with words on it");
-  return asideGloss(detail, ROLE.nextDescriber, tables);
+  if (detail.kind === "aside") return asideGloss(detail, ROLE.nextDescriber, tables);
+  if (detail.content || detail.hosted || detail.frames?.length) throw new Unrealized("noRule", "a /w/ cite or loan word with its own parts");
+  return payloadGloss(ROLE.nextDescriber, detail.values, tables);
+}
+
+/** Whether `frame` is a cite or a loan word on `/w/` that is no restrictor's occasion (spans.md#pos: `w[azozon] guzemel`). */
+export const isDegreeSpanFrame = (frame: MeaningFrame): boolean => frame.family === "quote" && isDegreeSpan(frame);
+
+/** A `/w/` span the view keeps as its word's frame ({@link isDegreeSpanFrame}), by its payload. */
+export function degreeSpanFrame(frame: MeaningFrame, tables: ClassifyTables): string {
+  if (frame.party || frame.content || frame.hosted || frame.inner?.length || frame.details?.length) throw new Unrealized("noRule", "a /w/ cite or loan word with its own parts");
+  return payloadGloss(ROLE.nextDescriber, frame.values, tables);
 }
