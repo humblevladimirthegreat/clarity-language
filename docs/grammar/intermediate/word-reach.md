@@ -20,7 +20,7 @@ Page shape read by code:
 Sections named by data:
 - #word-reach: 1 grammar row cite (src/grammar/)
 - #reach-sizes: 45 grammar row cites (src/grammar/)
-- #earlier-covers-later: 37 grammar row cites (src/grammar/), 2 truth check reach quotes (truth-check/reach.ts)
+- #earlier-covers-later: 39 grammar row cites (src/grammar/), 2 truth check reach quotes (truth-check/reach.ts)
 - #layer: 7 grammar row cites (src/grammar/), 1 solver law quote (solver-laws/lists.ts)
 - #boxes: 1 pair-table rule, 29 grammar row cites (src/grammar/)
 - #whose-it-is: 10 grammar row cites (src/grammar/)

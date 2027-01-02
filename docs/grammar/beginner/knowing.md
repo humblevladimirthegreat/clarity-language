@@ -43,7 +43,7 @@ Sections named by data:
 - #knowing: 1 grammar row cite (src/grammar/)
 - #may: 1 rejection, 1 overlay row, 1 interpreter class, 1 frame key, 21 grammar row cites (src/grammar/)
 - #follow-up-endings-may: 2 overlay rows, 12 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts), 1 solver law quote (solver-laws/lists.ts)
-- #when-unsure: 3 rejections, 1 overlay row, 1 interpreter class, 63 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts), 1 solver law quote (solver-laws/lists.ts)
+- #when-unsure: 3 rejections, 1 overlay row, 1 interpreter class, 64 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts), 1 solver law quote (solver-laws/lists.ts)
 - #ending-traits: 10 grammar row cites (src/grammar/)
 - #live-vs-memory: 1 rejection, 2 overlay rows, 1 interpreter class, 1 frame key, 20 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- knowing.md
