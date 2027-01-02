@@ -11,7 +11,7 @@
     "language"
   ],
   "kind": "root-cause",
-  "audit": "auto"
+  "audit": "review"
 }
 ---
 Moves the code of the grammar tables to a folder of its own, so that where a file sits says what it may hold.
@@ -85,3 +85,5 @@ The refill settled these by its own recommendation (`agent-ideas.md#settled-deci
 - `npm run engine-diff -- --save --reuse` ran before the first edit, and `npm run engine-diff -- --diff` shows no change.
 - `npm run round-trip -- --check`, `npm run build` and `npm test` pass.
 - `npm run verify -- --changed` passes.
+
+**Audit:** moved to review: its `areas` name only `language` and leave out `tooling`, which owns `src/lint/`: the story changes the rule that the grammar-literal lint goes by, and a script rewrites the imports of the moved files, 189 lines of them under `scripts/` and 31 in `engine`'s `src/interpret/`, both major changes by `backlog.md#areas`. Its figures reproduce (25 commits changed `EXEMPT`), and its kind rules and its effort hold.
