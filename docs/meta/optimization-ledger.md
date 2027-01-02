@@ -500,10 +500,10 @@ Notified is none until the first notice.
 
 ### runner-repository-has-no-scoped-check
 
-- **Cause:** the runner's repository has no check scoped to a change, so an owner picks the test files by hand or runs the whole suite; in `runner-changes-anywhere` P2 ran it at calls 62, 66 and 71 (2.2 to 2.7 minutes each) and P3 at call 41 (3.3 minutes) and again at its end, where the early runs failed on tests of files just changed and on lint-like ones (medium confidence)
-- **Estimate:** about 8 critical-path minutes per run that changes the runner over several clusters, 1 retro, about 8 critical-path minutes in total
+- **Cause:** the runner's repository has no check scoped to a change, so an owner picks the test files by hand or runs the whole suite; in `runner-changes-anywhere` P2 ran it at calls 62, 66 and 71 (2.2 to 2.7 minutes each) and P3 at call 41 (3.3 minutes) and again at its end, where the early runs failed on tests of files just changed and on lint-like ones (medium confidence); in `runner-reports-follow-ups-2026-12-29` P1 ran the whole suite twice on one small fix that has one test file (calls 76 and 79, 7.8 minutes, about 6 of them avoidable), then `npm run check` once more (medium confidence)
+- **Estimate:** about 6 to 8 critical-path minutes per run that changes the runner, 2 retros, about 14 critical-path minutes in total (runner-changes-anywhere 8, runner-reports-follow-ups-2026-12-29 6)
 - **Fix size:** medium, `npm test -- --changed` in the runner's own repository: the tests of the changed files, those that import them, and the lint-like tests that read every file; an owner runs it before a cluster's commit, and `npm run check` once at the phase's end (medium confidence)
-- **Source:** `tips-from_runner-changes-anywhere.md`
+- **Source:** `tips-from_runner-changes-anywhere.md`, `tips-from_runner-reports-follow-ups-2026-12-29.md`
 - **Notified:** none
 - **Status:** open
 
