@@ -282,14 +282,14 @@ export const WARNINGS = [
     text:
       "claims-typecheck: while the claims still change, run `npm run claims -- --only PAGE#ID…` alone each round: it names a group or a fill that " +
       "does not exist, in seconds, where a type check can take 40 s. `node scripts/reading.mjs probe FILE` runs without the type check and answers in seconds too, " +
-      "so run it alone each round. Run `npm run -s typecheck` once, before the cluster's commit.",
+      "so run it alone each round. `npm run -s claims -- --words '{\"group\":\"plan\"}'` prints the words that a group or a slot picks, so look there, not in `data/lexicon-overlays.csv`. Run `npm run -s typecheck` once, before the cluster's commit.",
   },
   {
     id: "claims-whole",
     command: (command) =>
       commandsIn(command).some((c) => {
         const run = npmCall(c);
-        return run?.script === "claims" && !run.args.some((a) => /^--(?:only|every-word|help)(?:=|$)|^-h$/.test(a));
+        return run?.script === "claims" && !run.args.some((a) => /^--(?:only|words|every-word|help)(?:=|$)|^-h$/.test(a));
       }),
     text:
       "claims-whole: while the claims still change, try the sections you changed with `npm run claims -- --only PAGE#ID…`, then the same with " +

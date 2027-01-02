@@ -448,7 +448,7 @@
     "tracked": true
   },
   "scripts/hooks/edit-advice.test.ts": {
-    "hash": "28dde7c2edec",
+    "hash": "9b83019446aa",
     "reads": [
       ".runner/project.json",
       "package.json",
@@ -921,8 +921,12 @@
     "tracked": true
   },
   "scripts/lib/claims-shard.test.ts": {
-    "hash": "d6a736750b04",
+    "hash": "11865eb61f04",
     "reads": [
+      "data/closed-words.csv",
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
       "package.json",
       "tsconfig.json"
     ],

@@ -3,9 +3,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { setImmediate } from "node:timers/promises";
 
+import { namedRoots } from "../../src/grammar/claim-words.js";
 import { isSolved, type ClaimRun, type FiledClaim } from "../../src/grammar/claims.js";
 import type { Claim } from "../../src/grammar/claim-types.ts";
-import { claimsNamed, firstFailure, flagClash, onlyNote, triesAll } from "../claims.ts";
+import { loadDefaultTables } from "../../src/parse/default-tables.js";
+import { claimsNamed, fillWords, firstFailure, flagClash, onlyNote, triesAll } from "../claims.ts";
 import { runClaims, type Answerer } from "./claims-run.ts";
 import { claimsInParts, dealByWeight, FEWEST_TO_FORK, partsFor, SPLIT, type PartRun, type SentClaim, type TryPart } from "./claims-shard.ts";
 
@@ -139,6 +141,21 @@ test("`--every-word` goes with neither `--jobs` nor `--solver`", () => {
   assert.match(flagClash({ jobs: "1", "every-word": true }) ?? "", /--every-word .* not go with --jobs/);
   assert.match(flagClash({ solver: true, "every-word": true }) ?? "", /--every-word .* not go with --solver/);
   for (const flags of [{}, { jobs: "2" }, { solver: true }, { solver: true, jobs: "4" }, { "every-word": true }]) assert.equal(flagClash(flags), undefined);
+});
+
+test("`--words` prints the words of each kind a fill picks, says when it finds none, and goes with no other flag", () => {
+  const options = { tables: loadDefaultTables(), roots: namedRoots([]) };
+  const plan = fillWords('{"group":"plan"}', options);
+  assert.match(plan[0]!, /^\{"group":"plan"\}: 3 word\(s\) of 3 kind\(s\)$/);
+  assert.equal(plan.length, 4);
+  const both = fillWords('[{"group":"plan","as":"bare"},{"group":"noun","as":"subject"}]', options);
+  assert.equal(both[0], '{"group":"plan","as":"bare"} finds no word to try');
+  assert.match(both[2]!, /^ {2}\S+ \S+ \S+ and \d+ more$/);
+  assert.match(both.at(-1)!, /^ {2}and \d+ more kind\(s\)/);
+  assert.throws(() => fillWords('{"group":"none"}', options), /no group none; the groups: noun, /);
+  assert.throws(() => fillWords('{"group":"noun"}', options), /says where its words stand/);
+  assert.throws(() => fillWords("5", options), /5 is no pick/);
+  for (const other of [{ solver: true }, { jobs: "2" }, { only: ["topic.md#topic"] }, { "every-word": true }, { "no-cache": true }]) assert.match(flagClash({ words: "{}", ...other }) ?? "", /--words .* no other flag/);
 });
 
 test("the last line of an `--only` run says which whole run is still to come, and before which check", () => {

@@ -6,7 +6,8 @@
 import { join } from "node:path";
 
 import { defineCli } from "../src/define-cli.mjs";
-import { namedRoots } from "../src/grammar/claim-words.js";
+import { kindsFor, namedRoots, SPELLED_GROUPS, type KindOptions } from "../src/grammar/claim-words.js";
+import type { WordPick } from "../src/grammar/claim-types.js";
 import { claimsOf, isSolved, isTried, parserOutcome, type FiledClaim } from "../src/grammar/claims.js";
 import { GRAMMAR_FILES, GRAMMAR_SOURCES } from "../src/grammar/index.js";
 import type { GrammarFile } from "../src/grammar/types.js";
@@ -26,6 +27,9 @@ const PASSES_FILE = tmpRel("cache", "claims.json");
 const SOLVER_PASSES_FILE = tmpRel("cache", "claims-solver.json");
 /** How many claims `--every-word` samples. */
 const SAMPLE = 12;
+/** How many words of a kind `--words` prints, and how many kinds of a pick. */
+const WORDS_SHOWN = 3;
+const KINDS_SHOWN = 40;
 
 const cli = defineCli({
   summary:
@@ -45,6 +49,11 @@ const cli = defineCli({
       gathers: true,
       help: "try only the claims of the sections named (topic.md#topic), as in a round that changes a few; the other passes stay as they are, and the last line counts the claims it did not try. A run without it still has to pass",
     },
+    words: {
+      type: "string",
+      value: "FILL",
+      help: `print the words a fill picks, as JSON ('{"group":"plan"}', or a slot, or a list of them), and try no claim: a line for each kind, with its first ${WORDS_SHOWN} words, in seconds`,
+    },
     "every-word": {
       type: "boolean",
       help: `the slow check of the kinds, which nothing runs on its own: tries every word of ${SAMPLE} claims, spread over the files,\nand fails when two words of one kind get different answers`,
@@ -57,7 +66,8 @@ export const solverBuiltFrom = (root: string, files: readonly GrammarFile[], tab
   hash(solverKey(root, files, tables, () => false) + builtFrom(["scripts/lib/claims-solver.ts"], root, files));
 
 /** Why the flags given do not go together, if they don't. */
-export function flagClash(flags: { solver?: boolean; jobs?: string | undefined; "every-word"?: boolean; only?: readonly string[] | undefined }): string | undefined {
+export function flagClash(flags: { solver?: boolean; jobs?: string | undefined; "every-word"?: boolean; only?: readonly string[] | undefined; words?: string | undefined; "no-cache"?: boolean }): string | undefined {
+  if (flags.words !== undefined && (flags.solver || flags.jobs !== undefined || flags["every-word"] || flags.only || flags["no-cache"])) return "--words tries no claim, so it goes with no other flag";
   if (flags.only?.length === 0) return "--only wants a section (PAGE#ID)";
   if (flags.only && flags["every-word"]) return "--every-word picks its own sample, so it does not go with --only";
   if (flags.jobs !== undefined && flags["every-word"]) return "--every-word tries its sample in one process, so it does not go with --jobs";
@@ -75,6 +85,24 @@ export function claimsNamed(claims: readonly FiledClaim[], only: readonly string
   return { named, unknown: only.filter((name) => !named.some(({ claim }) => claim.cite.anchor === name)) };
 }
 
+/** What `--words` prints for a fill written as JSON: each pick's kinds, a line each. Throws, saying why, on one that is no fill. */
+export function fillWords(fill: string, options: KindOptions): string[] {
+  const picks = [JSON.parse(fill) as unknown].flat();
+  return picks.flatMap((pick) => {
+    if (typeof pick !== "object" || pick === null) throw new Error(`${JSON.stringify(pick)} is no pick: write {"group":…} or a slot`);
+    if ("group" in pick && !Object.hasOwn(SPELLED_GROUPS, String(pick.group))) throw new Error(`no group ${String(pick.group)}; the groups: ${Object.keys(SPELLED_GROUPS).join(", ")}`);
+    const kinds = [...kindsFor(pick as WordPick, options).values()];
+    const name = JSON.stringify(pick);
+    if (kinds.length === 0) return [`${name} finds no word to try`];
+    const count = kinds.reduce((n, words) => n + words.length, 0);
+    return [
+      `${name}: ${count} word(s) of ${kinds.length} kind(s)`,
+      ...kinds.slice(0, KINDS_SHOWN).map((words) => `  ${words.slice(0, WORDS_SHOWN).map(({ text }) => text).join(" ")}${words.length > WORDS_SHOWN ? ` and ${words.length - WORDS_SHOWN} more` : ""}`),
+      ...(kinds.length > KINDS_SHOWN ? [`  and ${kinds.length - KINDS_SHOWN} more kind(s): narrow the pick to see them`] : []),
+    ];
+  });
+}
+
 /** What the last line of an `--only` run adds: the claims it left out, and when to try them all. */
 export const onlyNote = (left: number, solver: boolean): string =>
   `; --only: the other ${left} claim(s) not tried: after a change to the parser${solver ? " or the solver" : ""}, run \`npm run claims${solver ? " -- --solver" : ""}\` whole before the ${solver ? "full `verify`" : "first scoped check"}`;
@@ -86,6 +114,16 @@ async function main(): Promise<number> {
   const { flags } = cli.parse(process.argv.slice(2));
   const clash = flagClash(flags);
   if (clash) return cli.refuse(clash);
+  if (flags.words !== undefined) {
+    let lines: string[];
+    try {
+      lines = fillWords(flags.words, { tables: loadDefaultTables(), roots: namedRoots(GRAMMAR_FILES) });
+    } catch (error) { // fallback: the fill is typed by hand, and what is wrong with it is reported
+      return cli.refuse(`--words: ${(error as Error).message}`);
+    }
+    for (const line of lines) console.log(line);
+    return 0;
+  }
   const claims = claimsOf(GRAMMAR_SOURCES);
   const { named, unknown } = claimsNamed(claims, flags.only);
   if (unknown.length) return cli.refuse(`--only: no claim is of ${unknown.join(", ")}; name PAGE#ID`);

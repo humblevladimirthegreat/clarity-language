@@ -589,6 +589,7 @@ describe("edit-advice: this project's advice at an edit or a Bash call", () => {
       assert.ok(!warned(other), other);
     const { text } = WARNINGS.find((rule: { id: string }) => rule.id === "claims-typecheck");
     assert.match(text, /`node scripts\/reading\.mjs probe FILE` runs without the type check/);
+    assert.match(text, /`npm run -s claims -- --words '\{"group":"plan"\}'` prints the words/);
     assert.match(text, /Run `npm run -s typecheck` once, before the cluster's commit/);
   });
 
@@ -606,6 +607,7 @@ describe("edit-advice: this project's advice at an edit or a Bash call", () => {
       "npm run claims -- --only topic.md#topic",
       "npm run -s claims -- --solver --only topic.md#topic",
       "npm run claims -- --every-word",
+      `npm run -s claims -- --words '{"group":"plan"}'`,
       "npm run claims -- --help",
       "echo 'npm run claims'",
       "npm run grammar-rows -- --claims clause.md",
